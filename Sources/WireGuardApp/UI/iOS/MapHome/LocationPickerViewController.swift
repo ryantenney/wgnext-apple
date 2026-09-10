@@ -3,29 +3,73 @@
 
 import UIKit
 
-/// Searchable city picker used to assign a location to a tunnel endpoint or
-/// to set the user's own location on the Map Home screen.
+/// What the user picked on the location picker.
+enum LocationChoice {
+    /// The "no specific location" row — clears the assignment.
+    case clear
+    /// A city from the bundled database.
+    case city(MapCity)
+    /// A pin dropped on the map, already reverse-geocoded.
+    case pinned(EndpointLocation)
+    /// Track the device's own position via CoreLocation ("my location" only).
+    case currentDevice
+}
+
+/// Searchable city picker used to assign a location to a tunnel endpoint or to
+/// set the user's own location on the Map Home screen. Above the city list it
+/// offers the clear option, optionally "Use Current Location", and a
+/// "Choose on Map…" row that pushes `MapPinPickerViewController`.
 class LocationPickerViewController: UITableViewController {
 
     /// Title for the "no specific location" row shown above the city list
     /// (e.g. "Automatic (Time Zone)"), or nil to offer no such row.
     private let clearOptionTitle: String?
-    private let onSelect: (MapCity?) -> Void
+    /// Whether to offer the CoreLocation option (only meaningful for "my location").
+    private let offersCurrentLocation: Bool
+    /// Existing assignment, used to centre the map picker.
+    private let initialLocation: EndpointLocation?
+    private let onSelect: (LocationChoice) -> Void
 
     private let searchController = UISearchController(searchResultsController: nil)
     private var filteredCities = MapCityDatabase.cities
+
+    /// Rows in the section above the city list, in display order.
+    private enum OptionRow {
+        case clear(String)
+        case currentDevice
+        case chooseOnMap
+    }
 
     private var isSearching: Bool {
         let searchText = searchController.searchBar.text ?? ""
         return !searchText.isEmpty
     }
 
-    private var hasClearSection: Bool {
-        return clearOptionTitle != nil && !isSearching
+    /// The options section is hidden while searching so results fill the screen.
+    private var optionRows: [OptionRow] {
+        guard !isSearching else { return [] }
+        var rows = [OptionRow]()
+        if let clearOptionTitle = clearOptionTitle {
+            rows.append(.clear(clearOptionTitle))
+        }
+        if offersCurrentLocation {
+            rows.append(.currentDevice)
+        }
+        rows.append(.chooseOnMap)
+        return rows
     }
 
-    init(clearOptionTitle: String?, onSelect: @escaping (MapCity?) -> Void) {
+    private var hasOptionSection: Bool {
+        return !optionRows.isEmpty
+    }
+
+    init(clearOptionTitle: String?,
+         offersCurrentLocation: Bool = false,
+         initialLocation: EndpointLocation? = nil,
+         onSelect: @escaping (LocationChoice) -> Void) {
         self.clearOptionTitle = clearOptionTitle
+        self.offersCurrentLocation = offersCurrentLocation
+        self.initialLocation = initialLocation
         self.onSelect = onSelect
         super.init(style: .insetGrouped)
     }
@@ -56,8 +100,8 @@ class LocationPickerViewController: UITableViewController {
         dismiss(animated: true)
     }
 
-    private func finish(with city: MapCity?) {
-        onSelect(city)
+    private func finish(with choice: LocationChoice) {
+        onSelect(choice)
         if let navController = navigationController, navController.viewControllers.first !== self {
             navController.popViewController(animated: true)
         } else {
@@ -65,15 +109,43 @@ class LocationPickerViewController: UITableViewController {
         }
     }
 
+    private func presentMapPinPicker() {
+        let pinPickerVC = MapPinPickerViewController(initialLocation: initialLocation) { [weak self] location in
+            // The pin picker pops itself; hand the result on without popping again.
+            self?.onSelect(.pinned(location))
+        }
+        pinPickerVC.title = title
+        navigationController?.pushViewController(pinPickerVC, animated: true)
+    }
+
+    /// Choosing device location is only useful if it can actually be read, so
+    /// send the user to Settings rather than silently doing nothing.
+    private func selectCurrentDeviceLocation() {
+        guard !DeviceLocationProvider.shared.isDenied else {
+            let alert = UIAlertController(title: tr("mapHomeLocationUnavailableTitle"),
+                                          message: tr("mapHomeLocationDeniedMessage"),
+                                          preferredStyle: .alert)
+            if let settingsURL = URL(string: UIApplication.openSettingsURLString) {
+                alert.addAction(UIAlertAction(title: tr("mapHomeOpenSettings"), style: .default) { _ in
+                    UIApplication.shared.open(settingsURL)
+                })
+            }
+            alert.addAction(UIAlertAction(title: tr("actionOK"), style: .cancel))
+            present(alert, animated: true)
+            return
+        }
+        finish(with: .currentDevice)
+    }
+
     // MARK: - Table view
 
     override func numberOfSections(in tableView: UITableView) -> Int {
-        return hasClearSection ? 2 : 1
+        return hasOptionSection ? 2 : 1
     }
 
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        if hasClearSection && section == 0 {
-            return 1
+        if hasOptionSection && section == 0 {
+            return optionRows.count
         }
         return filteredCities.count
     }
@@ -81,11 +153,25 @@ class LocationPickerViewController: UITableViewController {
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: "LocationCell")
             ?? UITableViewCell(style: .subtitle, reuseIdentifier: "LocationCell")
+        cell.accessoryType = .none
 
-        if hasClearSection && indexPath.section == 0 {
-            cell.textLabel?.text = clearOptionTitle
-            cell.detailTextLabel?.text = nil
-            cell.imageView?.image = UIImage(systemName: "location.slash")
+        if hasOptionSection && indexPath.section == 0 {
+            switch optionRows[indexPath.row] {
+            case .clear(let title):
+                cell.textLabel?.text = title
+                cell.detailTextLabel?.text = nil
+                cell.imageView?.image = UIImage(systemName: "location.slash")
+            case .currentDevice:
+                cell.textLabel?.text = tr("mapHomeUseCurrentLocation")
+                cell.detailTextLabel?.text = tr("mapHomeUseCurrentLocationSubtitle")
+                cell.imageView?.image = UIImage(systemName: "location.fill")
+            case .chooseOnMap:
+                cell.textLabel?.text = tr("mapHomeChooseOnMap")
+                cell.detailTextLabel?.text = nil
+                cell.imageView?.image = UIImage(systemName: "mappin.and.ellipse")
+                cell.accessoryType = .disclosureIndicator
+            }
+            cell.detailTextLabel?.textColor = .secondaryLabel
             return cell
         }
 
@@ -100,10 +186,17 @@ class LocationPickerViewController: UITableViewController {
 
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        if hasClearSection && indexPath.section == 0 {
-            finish(with: nil)
+        if hasOptionSection && indexPath.section == 0 {
+            switch optionRows[indexPath.row] {
+            case .clear:
+                finish(with: .clear)
+            case .currentDevice:
+                selectCurrentDeviceLocation()
+            case .chooseOnMap:
+                presentMapPinPicker()
+            }
         } else {
-            finish(with: filteredCities[indexPath.row])
+            finish(with: .city(filteredCities[indexPath.row]))
         }
     }
 }

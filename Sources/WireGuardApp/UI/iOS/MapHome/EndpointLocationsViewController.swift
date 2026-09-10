@@ -91,11 +91,7 @@ class EndpointLocationsViewController: UITableViewController {
         switch Section(rawValue: indexPath.section) {
         case .myLocation:
             cell.textLabel?.text = tr("mapHomeMyLocationTitle")
-            if let override = EndpointLocationStore.userLocationOverride {
-                cell.detailTextLabel?.text = override.flaggedDisplayName
-            } else {
-                cell.detailTextLabel?.text = tr("mapHomeAutomaticTimeZone")
-            }
+            cell.detailTextLabel?.text = UserLocationProvider.modeDescription
         case .tunnels:
             let tunnel = tunnelsManager.tunnel(at: indexPath.row)
             cell.textLabel?.text = tunnel.name
@@ -115,16 +111,20 @@ class EndpointLocationsViewController: UITableViewController {
 
         switch Section(rawValue: indexPath.section) {
         case .myLocation:
-            let pickerVC = LocationPickerViewController(clearOptionTitle: tr("mapHomeAutomaticTimeZone")) { city in
-                EndpointLocationStore.userLocationOverride = city.map { EndpointLocation(city: $0) }
+            let pickerVC = LocationPickerViewController(clearOptionTitle: tr("mapHomeAutomaticTimeZone"),
+                                                        offersCurrentLocation: true,
+                                                        initialLocation: EndpointLocationStore.userLocationOverride) { choice in
+                EndpointLocationStore.applyUserLocationChoice(choice)
             }
             pickerVC.title = tr("mapHomeMyLocationTitle")
             navigationController?.pushViewController(pickerVC, animated: true)
         case .tunnels:
             let tunnel = tunnelsManager.tunnel(at: indexPath.row)
             let tunnelName = tunnel.name
-            let pickerVC = LocationPickerViewController(clearOptionTitle: tr("mapHomeNoLocation")) { city in
-                EndpointLocationStore.setLocation(city.map { EndpointLocation(city: $0) }, forTunnelNamed: tunnelName)
+            let existing = EndpointLocationStore.location(forTunnelNamed: tunnelName)
+            let pickerVC = LocationPickerViewController(clearOptionTitle: tr("mapHomeNoLocation"),
+                                                        initialLocation: existing) { choice in
+                EndpointLocationStore.applyEndpointChoice(choice, forTunnelNamed: tunnelName)
             }
             pickerVC.title = tunnelName
             navigationController?.pushViewController(pickerVC, animated: true)

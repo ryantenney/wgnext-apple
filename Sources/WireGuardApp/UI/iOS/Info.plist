@@ -144,7 +144,7 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>Localized</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Location access is used to record where speed tests were run and to read the current Wi-Fi network name.</string>
+	<string>Location access is used to place you on the map screen, to record where speed tests were run, and to read the current Wi-Fi network name. Your location stays on this device.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Local network access is used to run speed tests against servers on your network.</string>
 	<key>NSAppTransportSecurity</key>

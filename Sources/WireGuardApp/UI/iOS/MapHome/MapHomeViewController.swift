@@ -233,6 +233,9 @@ class MapHomeViewController: UIViewController {
         }
         startPolling()
         refreshUI(animated: false)
+        // In device-location mode the dot should reflect where the user is now,
+        // not where they were when they last opened the map. No-op otherwise.
+        UserLocationProvider.refreshDeviceLocationIfNeeded()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -745,9 +748,8 @@ class MapHomeViewController: UIViewController {
 
     @objc private func unlocatedChipTapped() {
         guard let firstName = lastScene?.unlocatedTunnelNames.first else { return }
-        presentLocationPicker(title: firstName, clearOptionTitle: nil) { city in
-            guard let city = city else { return }
-            EndpointLocationStore.setLocation(EndpointLocation(city: city), forTunnelNamed: firstName)
+        presentLocationPicker(title: firstName, clearOptionTitle: nil) { choice in
+            EndpointLocationStore.applyEndpointChoice(choice, forTunnelNamed: firstName)
         }
     }
 
@@ -763,8 +765,11 @@ class MapHomeViewController: UIViewController {
     // MARK: - Pickers
 
     private func presentMyLocationPicker() {
-        presentLocationPicker(title: tr("mapHomeMyLocationTitle"), clearOptionTitle: tr("mapHomeAutomaticTimeZone")) { city in
-            EndpointLocationStore.userLocationOverride = city.map { EndpointLocation(city: $0) }
+        presentLocationPicker(title: tr("mapHomeMyLocationTitle"),
+                              clearOptionTitle: tr("mapHomeAutomaticTimeZone"),
+                              offersCurrentLocation: true,
+                              initialLocation: EndpointLocationStore.userLocationOverride) { choice in
+            EndpointLocationStore.applyUserLocationChoice(choice)
         }
     }
 
@@ -773,8 +778,15 @@ class MapHomeViewController: UIViewController {
         presentInDarkNavigationController(locationsVC)
     }
 
-    private func presentLocationPicker(title: String, clearOptionTitle: String?, onSelect: @escaping (MapCity?) -> Void) {
-        let pickerVC = LocationPickerViewController(clearOptionTitle: clearOptionTitle, onSelect: onSelect)
+    private func presentLocationPicker(title: String,
+                                       clearOptionTitle: String?,
+                                       offersCurrentLocation: Bool = false,
+                                       initialLocation: EndpointLocation? = nil,
+                                       onSelect: @escaping (LocationChoice) -> Void) {
+        let pickerVC = LocationPickerViewController(clearOptionTitle: clearOptionTitle,
+                                                    offersCurrentLocation: offersCurrentLocation,
+                                                    initialLocation: initialLocation,
+                                                    onSelect: onSelect)
         pickerVC.title = title
         presentInDarkNavigationController(pickerVC)
     }

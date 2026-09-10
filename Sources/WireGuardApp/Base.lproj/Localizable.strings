@@ -1075,5 +1075,15 @@
 "mapHomeLocationNotSet" = "Not set";
 "mapHomeMyLocationFooter" = "Used as the starting point of the connection arcs on the map. The automatic setting derives an approximate position from the device time zone; no location permission is used.";
 "mapHomeSearchPlaceholder" = "Search cities or countries";
+"mapHomeChooseOnMap" = "Choose on Map…";
+"mapHomeUseCurrentLocation" = "Use Current Location";
+"mapHomeUseCurrentLocationSubtitle" = "Updates each time the map opens";
+"mapHomeCurrentLocationValue (%@)" = "Current Location · %@";
+"mapHomePinPickerHint" = "Tap the map to drop a pin";
+"mapHomePinPickerLocateMe" = "Centre on my location";
+"mapHomeLocationUnavailableTitle" = "Location Unavailable";
+"mapHomeLocationDeniedMessage" = "Allow location access for WGnext in Settings to place yourself on the map. Your location stays on this device.";
+"mapHomeLocationUnavailableMessage" = "Couldn’t get a location fix. Try again in a moment, or choose a city or pin instead.";
+"mapHomeOpenSettings" = "Open Settings";
 
 "tunnelDetailExportConfigButtonTitle" = "Export config";

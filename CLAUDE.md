@@ -197,7 +197,8 @@ Optional map-based landing page (Proton VPN–inspired), additive to the classic
 
 - `Sources/WireGuardApp/UI/iOS/MapHome/` — all screens, the CoreAnimation map renderer (`ConnectionMapView`), scene model (`MapScene`), location store (`EndpointLocationStore`), and generated data (world landmasses, city database, time zone table)
 - Entry: globe button in the tunnels list; optional open-at-launch setting
-- Endpoint locations are user-assigned per tunnel (app group defaults); user location is approximated from the time zone (no location permission, no geo-IP)
+- Endpoint locations are user-assigned per tunnel (app group defaults), by city search or by dropping a pin on a MapKit map (`MapPinPickerViewController`); no geo-IP
+- User location has three modes (`UserLocationMode`): time zone (default, permission-free), a one-shot CoreLocation fix refreshed when the map opens (opt-in, `DeviceLocationProvider`), or a manually chosen city/pin
 - Shows animated flow arcs; two chained arcs for tunnel-in-tunnel; standby + hot-spare arcs for failover groups (live via group state IPC)
 - Regenerate embedded map data with `python3 scripts/generate-map-data.py`
 

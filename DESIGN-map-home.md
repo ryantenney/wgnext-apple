@@ -54,10 +54,29 @@ public IP (when IP Discovery is enabled).
   `EndpointLocation`, persisted as JSON in the shared app group defaults
   (`EndpointLocationStore`, same pattern as `RecentTunnelsTracker`; kept in
   sync on rename/remove/cleanup from `TunnelsManager`).
-- **User location is approximate and permission-free**: manual override if
-  set, else the device time zone's representative coordinates
-  (`TimeZoneLocationTable`, from tzdb `zone1970.tab`), else a rough
-  longitude from the GMT offset. No CoreLocation, no network lookups.
+- **User location has three modes** (`UserLocationMode`, resolved by
+  `UserLocationProvider`):
+  - `.timeZone` — the default. The device time zone's representative
+    coordinates (`TimeZoneLocationTable`, from tzdb `zone1970.tab`), else a
+    rough longitude from the GMT offset. No CoreLocation, no network lookups,
+    no permission prompt.
+  - `.deviceLocation` — opt-in. A one-shot CoreLocation fix
+    (`DeviceLocationProvider`), refreshed from `MapHomeViewController`'s
+    `viewDidAppear` and cached in the app group so the map draws immediately.
+    Requires "when in use" authorization; if that is revoked the mode falls
+    back to `.timeZone` rather than showing a stale fix.
+  - `.manual` — a city from the bundled database, or a pin dropped on the map.
+- **Picking a location**: `LocationPickerViewController` offers the clear
+  option, "Use Current Location" (my-location only), "Choose on Map…", and the
+  searchable city list. "Choose on Map…" pushes `MapPinPickerViewController`,
+  a MapKit screen where tapping drops (or drags) a pin. Results come back as a
+  `LocationChoice`, applied via `EndpointLocationStore.applyUserLocationChoice`
+  / `applyEndpointChoice`.
+- **Reverse geocoding is best-effort and time-boxed** (4 s): a pin or fix
+  commits with its coordinates regardless, degrading the label to
+  "48.86°N, 2.35°E" when the network is unavailable. The position is what
+  places the dot; the name is a nicety.
+- Nothing leaves the device: no geo-IP, and no location is sent anywhere.
 
 ## Embedded Data (no bundle resources)
 
@@ -86,5 +105,6 @@ activation errors alert on top of the map.
 
 - macOS UI (the store/scene model are UIKit-free except the map view, so a
   macOS port can reuse them).
-- Map gestures (pan/zoom) — the camera is automatic.
+- Map gestures (pan/zoom) on the landing page — the camera is automatic.
+  (The pin picker is a real MapKit map and is fully interactive.)
 - Automatic endpoint geolocation.
