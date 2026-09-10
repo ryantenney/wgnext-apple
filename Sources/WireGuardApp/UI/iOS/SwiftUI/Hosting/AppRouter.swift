@@ -8,8 +8,9 @@ import NetworkExtension
 
 /// Bridges the SwiftUI screens to UIKit navigation and to the existing UIKit
 /// flows that the redesign does not (yet) cover: tunnel/group editors, the QR
-/// scanner, file import, the log viewer and session history. SwiftUI views call
-/// these methods through `@EnvironmentObject`.
+/// scanner, file import, the log viewer, session history, connection details,
+/// warm spare and Map Home. SwiftUI views call these methods through
+/// `@EnvironmentObject`.
 final class AppRouter: NSObject, ObservableObject {
     let theme: AppTheme
     @Published var store: TunnelStore?
@@ -317,6 +318,41 @@ final class AppRouter: NSObject, ObservableObject {
 
     func showSessionHistory() {
         pushOnSettings(SessionHistoryViewController())
+    }
+
+    // MARK: - Detail-screen routes
+
+    /// The "nerd view", pushed from a tunnel, failover group or TiT detail screen.
+    func showConnectionDetails(for node: TunnelNode) {
+        guard let manager = manager else { return }
+        pushOnDetail(ConnectionDiagnosticsTableViewController(tunnelsManager: manager, tunnel: node.container))
+    }
+
+    /// Warm spare cellular failover settings for a single tunnel.
+    func showWarmSpare(for node: TunnelNode) {
+        guard let manager = manager else { return }
+        pushOnDetail(WarmSpareViewController(tunnelsManager: manager, tunnel: node.container))
+    }
+
+    /// Read-only list of the SSIDs an on-demand rule is scoped to.
+    func showSSIDDetail(title: String, ssids: [String]) {
+        pushOnDetail(SSIDOptionDetailTableViewController(title: title, ssids: ssids))
+    }
+
+    /// Map Home, presented modally over whichever screen is showing.
+    func presentMapHome() {
+        (hostController as? TunnelsHomeHostingController)?.presentMapHome(animated: true)
+    }
+
+    /// Push onto the navigation stack the user is currently looking at, so a
+    /// screen opened from a detail view stacks on top of it rather than
+    /// replacing the split view's detail column.
+    private func pushOnDetail(_ viewController: UIViewController) {
+        if let navigation = visibleTopViewController?.navigationController {
+            navigation.pushViewController(viewController, animated: true)
+        } else {
+            push(viewController)
+        }
     }
 
     /// Push a UIKit screen onto the Settings tab, restoring its navigation bar

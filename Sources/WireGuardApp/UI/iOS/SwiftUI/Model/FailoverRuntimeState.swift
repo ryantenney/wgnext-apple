@@ -18,6 +18,11 @@ struct FailoverRuntimeState {
     var hotSpareActive: Bool
     var hotSpareConfigIndex: Int?
     var hotSpareHandshakeAge: TimeInterval?
+    /// The underlying network is captive or offline, so the monitor is holding
+    /// instead of cycling configs. See `DESIGN-captive-portal-handling.md`.
+    var networkBlocked: Bool
+    var captivePortalDetected: Bool
+    var networkBlockedSince: Date?
 
     init?(dictionary: [String: Any]?) {
         guard let dict = dictionary else { return nil }
@@ -39,9 +44,23 @@ struct FailoverRuntimeState {
         hotSpareActive = (dict["hotSpareActive"] as? Bool) ?? false
         hotSpareConfigIndex = dict["hotSpareConfigIndex"] as? Int
         hotSpareHandshakeAge = dict["hotSpareHandshakeAge"] as? Double
+        networkBlocked = (dict["networkBlocked"] as? Bool) ?? false
+        captivePortalDetected = (dict["captivePortalDetected"] as? Bool) ?? false
+        if let ts = dict["networkBlockedSince"] as? Double, ts > 0 {
+            networkBlockedSince = Date(timeIntervalSince1970: ts)
+        }
     }
 
     var isHealthy: Bool { txWithoutRxSince == nil }
+
+    /// Text for the blocked-network status line, e.g. "Wi-Fi sign-in required · 42s".
+    var blockedNetworkDescription: String? {
+        guard networkBlocked else { return nil }
+        let reason = captivePortalDetected ? tr("failoverGroupHealthCaptive") : tr("failoverGroupHealthOffline")
+        guard let since = networkBlockedSince else { return reason }
+        let duration = Int(Date().timeIntervalSince(since))
+        return tr(format: "failoverGroupHealthBlockedDuration (%1$@ and %2$d)", reason, duration)
+    }
 
     // MARK: - Per-member health
 
@@ -51,6 +70,8 @@ struct FailoverRuntimeState {
     enum MemberHealth {
         case carrying
         case unhealthy
+        case signInRequired
+        case waitingForNetwork
         case hotSpareReady
         case hotSpareWaiting
         case probing
@@ -65,6 +86,11 @@ struct FailoverRuntimeState {
         guard groupIsActive else { return .standby }
 
         if let active = activeConfig, active == name {
+            // A blocked underlying network is not the member's fault — the
+            // monitor is holding rather than cycling, so say so.
+            if networkBlocked {
+                return captivePortalDetected ? .signInRequired : .waitingForNetwork
+            }
             return isHealthy ? .carrying : .unhealthy
         }
         if let hotIndex = hotSpareConfigIndex, hotIndex == index {

@@ -12,9 +12,12 @@ struct SettingsView: View {
 
     @State private var notifyOnDisconnect = NotificationSettings.isDisconnectNotificationEnabled
     @State private var notifyOnFailover = NotificationSettings.isFailoverNotificationEnabled
+    @State private var notifyOnCaptivePortal = NotificationSettings.isCaptivePortalNotificationEnabled
     @State private var ipDiscovery = IPDiscoverySettings.isEnabled
     @State private var backgroundProbeDefault = FailoverDefaults.useBackgroundProbes
     @State private var defaultSensitivity = FailoverDefaults.sensitivity
+    @State private var recordSessionHistory = SessionHistoryStore.isRecordingEnabled
+    @State private var mapHomeAtLaunch = MapHomeSettings.isShownAtLaunch
 
     var body: some View {
         ZStack {
@@ -30,6 +33,7 @@ struct SettingsView: View {
                     appearanceSection
                     failoverDefaultsSection
                     notificationsSection
+                    mapHomeSection
                     dataAndLogsSection
                     aboutSection
                 }
@@ -123,13 +127,19 @@ struct SettingsView: View {
                 ToggleRow(title: tr("settingsViewNotifyOnDisconnect"),
                           isOn: Binding(
                             get: { notifyOnDisconnect },
-                            set: { handleNotificationToggle($0, isDisconnect: true) }),
+                            set: { handleNotificationToggle($0, kind: .disconnect) }),
                           accent: theme.accent.color)
                 RowDivider()
                 ToggleRow(title: tr("settingsViewNotifyOnFailover"),
                           isOn: Binding(
                             get: { notifyOnFailover },
-                            set: { handleNotificationToggle($0, isDisconnect: false) }),
+                            set: { handleNotificationToggle($0, kind: .failover) }),
+                          accent: theme.accent.color)
+                RowDivider()
+                ToggleRow(title: tr("settingsNotifyOnCaptivePortal"),
+                          isOn: Binding(
+                            get: { notifyOnCaptivePortal },
+                            set: { handleNotificationToggle($0, kind: .captivePortal) }),
                           accent: theme.accent.color)
                 RowDivider()
                 ToggleRow(title: tr("settingsViewDiscoverPublicIP"),
@@ -141,24 +151,42 @@ struct SettingsView: View {
         }
     }
 
-    private func handleNotificationToggle(_ isOn: Bool, isDisconnect: Bool) {
-        if isDisconnect { notifyOnDisconnect = isOn } else { notifyOnFailover = isOn }
-        if isOn {
-            requestNotificationPermission { granted in
-                if granted {
-                    if isDisconnect {
-                        NotificationSettings.isDisconnectNotificationEnabled = true
-                    } else {
-                        NotificationSettings.isFailoverNotificationEnabled = true
-                    }
-                } else {
-                    if isDisconnect { notifyOnDisconnect = false } else { notifyOnFailover = false }
-                }
+    private enum NotificationKind {
+        case disconnect
+        case failover
+        case captivePortal
+    }
+
+    /// Enabling a notification needs authorization first; if the user denies it
+    /// the toggle springs back and the preference stays off.
+    private func handleNotificationToggle(_ isOn: Bool, kind: NotificationKind) {
+        setToggleState(isOn, kind: kind)
+        guard isOn else {
+            setPreference(false, kind: kind)
+            return
+        }
+        requestNotificationPermission { granted in
+            if granted {
+                setPreference(true, kind: kind)
+            } else {
+                setToggleState(false, kind: kind)
             }
-        } else if isDisconnect {
-            NotificationSettings.isDisconnectNotificationEnabled = false
-        } else {
-            NotificationSettings.isFailoverNotificationEnabled = false
+        }
+    }
+
+    private func setToggleState(_ isOn: Bool, kind: NotificationKind) {
+        switch kind {
+        case .disconnect: notifyOnDisconnect = isOn
+        case .failover: notifyOnFailover = isOn
+        case .captivePortal: notifyOnCaptivePortal = isOn
+        }
+    }
+
+    private func setPreference(_ isOn: Bool, kind: NotificationKind) {
+        switch kind {
+        case .disconnect: NotificationSettings.isDisconnectNotificationEnabled = isOn
+        case .failover: NotificationSettings.isFailoverNotificationEnabled = isOn
+        case .captivePortal: NotificationSettings.isCaptivePortalNotificationEnabled = isOn
         }
     }
 
@@ -180,6 +208,20 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: - Map Home
+
+    private var mapHomeSection: some View {
+        section(tr("settingsSectionMapHome")) {
+            GroupedCard {
+                ToggleRow(title: tr("settingsMapHomeAtLaunch"),
+                          isOn: Binding(
+                            get: { mapHomeAtLaunch },
+                            set: { mapHomeAtLaunch = $0; MapHomeSettings.isShownAtLaunch = $0 }),
+                          accent: theme.accent.color)
+            }
+        }
+    }
+
     // MARK: - Data & logs
 
     private var dataAndLogsSection: some View {
@@ -190,6 +232,12 @@ struct SettingsView: View {
                 DisclosureRow(title: tr("settingsViewViewLog")) { router.viewLog() }
                 RowDivider()
                 DisclosureRow(title: tr("settingsViewSessionHistory")) { router.showSessionHistory() }
+                RowDivider()
+                ToggleRow(title: tr("settingsSessionHistoryRecording"),
+                          isOn: Binding(
+                            get: { recordSessionHistory },
+                            set: { recordSessionHistory = $0; SessionHistoryStore.isRecordingEnabled = $0 }),
+                          accent: theme.accent.color)
             }
         }
     }

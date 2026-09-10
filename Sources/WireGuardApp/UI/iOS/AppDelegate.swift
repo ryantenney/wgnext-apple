@@ -111,14 +111,10 @@ extension AppDelegate {
         guard let vcIdentifier = identifierComponents.last else { return nil }
         if vcIdentifier.hasPrefix("TunnelDetailVC:") {
             let tunnelName = String(vcIdentifier.suffix(vcIdentifier.count - "TunnelDetailVC:".count))
-            if let tunnelsManager = mainVC?.tunnelsManager {
-                if let tunnel = tunnelsManager.tunnel(named: tunnelName) {
-                    return TunnelDetailTableViewController(tunnelsManager: tunnelsManager, tunnel: tunnel)
-                }
-            } else {
-                // Show it when tunnelsManager is available
-                mainVC?.showTunnelDetailForTunnel(named: tunnelName, animated: false, shouldToggleStatus: false)
-            }
+            // The detail screen is SwiftUI now, so it can't be handed back here.
+            // Route through the home host instead, which pushes it once the
+            // tunnels manager is ready.
+            mainVC?.showTunnelDetailForTunnel(named: tunnelName, animated: false, shouldToggleStatus: false)
         }
         return nil
     }

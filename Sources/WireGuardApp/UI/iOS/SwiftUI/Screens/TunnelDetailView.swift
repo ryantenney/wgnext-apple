@@ -4,7 +4,8 @@
 import SwiftUI
 
 /// Tunnel detail: status hero, the interface and peer tables (with live
-/// handshake and data transfer), and export/delete actions.
+/// handshake and data transfer), on-demand and warm spare, connection details,
+/// and export/delete actions.
 struct TunnelDetailView: View {
     @ObservedObject var node: TunnelNode
     @EnvironmentObject var store: TunnelStore
@@ -12,9 +13,16 @@ struct TunnelDetailView: View {
     @EnvironmentObject var theme: AppTheme
 
     @State private var showDeleteConfirmation = false
+    @State private var discoveredIP: String?
 
     private var configuration: TunnelConfiguration? {
         node.runtimeConfiguration ?? node.container.tunnelConfiguration
+    }
+
+    /// Rebuilt on every body evaluation so it tracks on-demand changes made
+    /// elsewhere (the editor, or the Settings app).
+    private var onDemandViewModel: ActivateOnDemandViewModel {
+        ActivateOnDemandViewModel(tunnel: node.container)
     }
 
     var body: some View {
@@ -23,20 +31,29 @@ struct TunnelDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     statusHero
+                    discoveredIPSection
                     if let configuration = configuration {
                         interfaceSection(configuration.interface)
                         ForEach(Array(configuration.peers.enumerated()), id: \.offset) { index, peer in
                             peerSection(peer, number: index, total: configuration.peers.count)
                         }
                     }
+                    onDemandSection
+                    diagnosticsSection
                     actionButtons
                 }
                 .padding(.horizontal, 18)
                 .padding(.bottom, 24)
             }
         }
-        .onAppear { store.startPolling(node) }
+        .onAppear {
+            store.startPolling(node)
+            discoveredIP = IPDiscoverySettings.discoveredIP
+        }
         .onDisappear { store.stopPolling(node) }
+        .onReceive(node.$runtimeConfiguration) { _ in
+            discoveredIP = IPDiscoverySettings.discoveredIP
+        }
         .alert("Delete \(node.name)?", isPresented: $showDeleteConfirmation) {
             Button(tr("actionCancel"), role: .cancel) {}
             Button(tr("actionDelete"), role: .destructive) { router.delete(node) }
@@ -134,7 +151,26 @@ struct TunnelDetailView: View {
         if let listenPort = interface.listenPort {
             rows.append(Row(key: tr("tunnelDetailKeyListenPort"), value: String(listenPort)))
         }
+        if !interface.excludedIPs.isEmpty {
+            rows.append(Row(key: tr("tunnelInterfaceExcludedIPs"),
+                            value: interface.excludedIPs.map { $0.stringRepresentation }.joined(separator: ", ")))
+        }
+        if interface.excludeLocalNetwork {
+            rows.append(Row(key: tr("tunnelInterfaceExcludeLocalNetwork"),
+                            value: tr("tunnelInterfaceExcludeLocalNetworkEnabled")))
+        }
         return rows
+    }
+
+    // MARK: - Discovered public IP
+
+    @ViewBuilder private var discoveredIPSection: some View {
+        if let discoveredIP = discoveredIP, node.isActive {
+            GroupedCard {
+                KeyValueRow(key: tr("tunnelDiscoveredIP"), value: discoveredIP)
+            }
+            .padding(.bottom, 18)
+        }
     }
 
     // MARK: - Peer
@@ -180,11 +216,18 @@ struct TunnelDetailView: View {
         var rows = [PeerRow]()
         let publicKey = peer.publicKey.base64Key
         rows.append(PeerRow(key: tr("tunnelDetailKeyPublicKey"), value: WGFormat.abbreviatedKey(publicKey), copyable: true, copyValue: publicKey))
+        if peer.preSharedKey != nil {
+            rows.append(PeerRow(key: tr("tunnelPeerPreSharedKey"), value: tr("tunnelPeerPresharedKeyEnabled")))
+        }
         if let endpoint = peer.endpoint?.stringRepresentation {
             rows.append(PeerRow(key: tr("tunnelDetailKeyEndpoint"), value: endpoint))
         }
         if !peer.allowedIPs.isEmpty {
             rows.append(PeerRow(key: tr("tunnelDetailKeyAllowedIPs"), value: peer.allowedIPs.map { $0.stringRepresentation }.joined(separator: ", ")))
+        }
+        if let keepAlive = peer.persistentKeepAlive {
+            rows.append(PeerRow(key: tr("tunnelPeerPersistentKeepalive"),
+                                value: tr(format: "tunnelPeerPersistentKeepaliveValue (%@)", String(keepAlive))))
         }
         if peer.rxBytes != nil || peer.txBytes != nil {
             rows.append(PeerRow(key: tr("tunnelDetailKeyDataTransfer"), isDataTransfer: true))
@@ -208,6 +251,54 @@ struct TunnelDetailView: View {
         }
         .padding(.horizontal, 15)
         .padding(.vertical, 12)
+    }
+
+    // MARK: - On-Demand and warm spare
+
+    private var onDemandSection: some View {
+        let model = onDemandViewModel
+        return VStack(alignment: .leading, spacing: 0) {
+            SectionHeader(title: tr("tunnelSectionTitleOnDemand"))
+            GroupedCard {
+                KeyValueRow(key: tr("tunnelOnDemandKey"), value: model.localizedInterfaceDescription, monoValue: false)
+                if model.isWiFiInterfaceEnabled {
+                    RowDivider()
+                    if model.ssidOption == .anySSID {
+                        KeyValueRow(key: tr("tunnelOnDemandSSIDsKey"), value: model.ssidOption.localizedUIString, monoValue: false)
+                    } else {
+                        DisclosureRow(title: tr("tunnelOnDemandSSIDsKey"), value: model.localizedSSIDDescription) {
+                            router.showSSIDDetail(title: model.ssidOption.localizedUIString, ssids: model.selectedSSIDs)
+                        }
+                    }
+                }
+                RowDivider()
+                DisclosureRow(title: tr("warmSpareTitle"), value: warmSpareSummary) {
+                    router.showWarmSpare(for: node)
+                }
+            }
+        }
+        .padding(.bottom, 18)
+    }
+
+    /// Mirrors the warm spare row's subtitle: unavailable unless the tunnel is
+    /// on-demand for any interface ("Always On").
+    private var warmSpareSummary: String {
+        guard node.container.onDemandOption.supportsWarmSpare else {
+            return tr("warmSpareSummaryRequiresAlwaysOn")
+        }
+        let isEnabled = store.manager.warmSpareSettings(for: node.container)?.enabled == true
+        return isEnabled ? tr("warmSpareSummaryOn") : tr("warmSpareSummaryOff")
+    }
+
+    // MARK: - Connection details
+
+    private var diagnosticsSection: some View {
+        GroupedCard {
+            DisclosureRow(title: tr("groupDetailConnectionDetailsTitle")) {
+                router.showConnectionDetails(for: node)
+            }
+        }
+        .padding(.bottom, 18)
     }
 
     // MARK: - Actions

@@ -38,25 +38,34 @@ struct TunnelsHomeView: View {
     // MARK: - Header
 
     private var header: some View {
-        HStack {
+        HStack(spacing: 10) {
             Text(tr("homeTitleTunnels"))
                 .font(.appSans(32, .bold))
                 .foregroundColor(Palette.primaryText)
             Spacer()
-            Button {
-                router.presentAddTunnel()
-            } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 20, weight: .regular))
-                    .foregroundColor(theme.accent.color)
-                    .frame(width: 34, height: 34)
-                    .background(Circle().fill(Palette.cardSurface))
-                    .shadow(color: Color.black.opacity(0.06), radius: 2, x: 0, y: 1)
+            headerButton(systemName: "globe.americas.fill", label: tr("homeButtonMapHome")) {
+                router.presentMapHome()
             }
-            .buttonStyle(.plain)
+            headerButton(systemName: "plus", label: tr("homeButtonAddTunnel")) {
+                router.presentAddTunnel()
+            }
         }
         .padding(.top, 8)
         .padding(.bottom, 14)
+    }
+
+    /// Circular icon button in the Home header (globe, plus).
+    private func headerButton(systemName: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 18, weight: .regular))
+                .foregroundColor(theme.accent.color)
+                .frame(width: 34, height: 34)
+                .background(Circle().fill(Palette.cardSurface))
+                .shadow(color: Color.black.opacity(0.06), radius: 2, x: 0, y: 1)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 
     // MARK: - Layout decisions
@@ -417,8 +426,10 @@ private struct MemberRow: View {
         switch health {
         case .carrying:
             PulseDot(color: accent, size: 11)
-        case .unhealthy, .probing:
+        case .unhealthy, .probing, .signInRequired:
             SolidDot(color: Palette.warning, size: 11)
+        case .waitingForNetwork:
+            SolidDot(color: Palette.idle, size: 11)
         case .hotSpareReady, .hotSpareWaiting, .standby:
             RingDot(color: Palette.healthy, size: 11)
         case .idle:
@@ -441,6 +452,8 @@ private struct MemberRow: View {
             }
             return tr("memberSubtitleCarryingTraffic")
         case .unhealthy: return tr("memberSubtitleUnhealthy")
+        case .signInRequired: return tr("failoverGroupMemberStatusSignInRequired")
+        case .waitingForNetwork: return tr("failoverGroupMemberStatusWaitingForNetwork")
         case .hotSpareReady: return tr("memberSubtitleHotSpareWarm")
         case .hotSpareWaiting: return tr("memberSubtitleHotSpareConnecting")
         case .probing: return tr("memberSubtitleProbingPrimary")
@@ -452,7 +465,7 @@ private struct MemberRow: View {
     private func color(for health: FailoverRuntimeState.MemberHealth) -> Color {
         switch health {
         case .carrying: return accent
-        case .unhealthy, .probing: return Palette.warning
+        case .unhealthy, .probing, .signInRequired: return Palette.warning
         default: return Palette.mutedText
         }
     }

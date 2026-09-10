@@ -657,6 +657,10 @@
 
 "warmSpareTitle" = "Warm Spare";
 
+"warmSpareSummaryOn" = "On";
+"warmSpareSummaryOff" = "Off";
+"warmSpareSummaryRequiresAlwaysOn" = "Requires Always On";
+
 "warmSpareSectionPolicy" = "Warming Policy";
 "warmSpareSectionThresholds" = "Probing & Switching";
 "warmSpareSectionStatus" = "Status";
@@ -922,6 +926,8 @@
 // MARK: - SwiftUI home (iOS)
 
 "homeTitleTunnels" = "Tunnels";
+"homeButtonMapHome" = "Map";
+"homeButtonAddTunnel" = "Add tunnel";
 "homeSectionOtherTunnels" = "Other Tunnels";
 "homeEmptyTitle" = "No tunnels yet";
 "homeEmptySubtitle" = "Add a tunnel to get started.";

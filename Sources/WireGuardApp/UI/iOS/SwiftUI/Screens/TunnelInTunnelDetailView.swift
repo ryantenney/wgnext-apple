@@ -9,6 +9,7 @@ import SwiftUI
 struct TunnelInTunnelDetailView: View {
     @ObservedObject var node: TunnelNode
     @EnvironmentObject var store: TunnelStore
+    @EnvironmentObject var router: AppRouter
     @EnvironmentObject var theme: AppTheme
 
     private let stackedColor = Color(rgb: 0xC084FC)
@@ -21,6 +22,7 @@ struct TunnelInTunnelDetailView: View {
                     header
                     pathSection
                     layerCardsSection
+                    diagnosticsSection
                 }
                 .padding(.horizontal, 18)
                 .padding(.bottom, 24)
@@ -206,6 +208,17 @@ struct TunnelInTunnelDetailView: View {
             layerStatCard(title: tr("titViewLayerCarrier"), stats: node.titState?.outer)
             layerStatCard(title: tr("titViewLayerExit"), stats: node.titState?.inner)
         }
+    }
+
+    // MARK: - Connection details
+
+    private var diagnosticsSection: some View {
+        GroupedCard {
+            DisclosureRow(title: tr("groupDetailConnectionDetailsTitle")) {
+                router.showConnectionDetails(for: node)
+            }
+        }
+        .padding(.top, 18)
     }
 
     private func layerStatCard(title: String, stats: TiTRuntimeState.LayerStats?) -> some View {

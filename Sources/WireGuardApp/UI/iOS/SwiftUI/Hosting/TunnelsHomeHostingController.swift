@@ -99,7 +99,9 @@ final class TunnelsHomeHostingController: UIHostingController<AnyView> {
         }
     }
 
-    private func presentMapHome(animated: Bool) {
+    /// Presents Map Home. Called by `AppRouter` for the globe button on Home,
+    /// and by `presentMapHomeAtLaunch()` for the open-at-launch setting.
+    func presentMapHome(animated: Bool) {
         guard let manager = router.store?.manager else { return }
         guard presentedViewController == nil else { return }
         present(MapHomeViewController(tunnelsManager: manager), animated: animated)

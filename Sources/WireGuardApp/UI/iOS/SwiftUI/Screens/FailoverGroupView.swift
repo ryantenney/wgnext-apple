@@ -8,6 +8,7 @@ import SwiftUI
 struct FailoverGroupView: View {
     @ObservedObject var node: TunnelNode
     @EnvironmentObject var store: TunnelStore
+    @EnvironmentObject var router: AppRouter
     @EnvironmentObject var theme: AppTheme
 
     var body: some View {
@@ -18,6 +19,7 @@ struct FailoverGroupView: View {
                     headerBlock
                     prioritySection
                     behaviorSection
+                    diagnosticsSection
                     recentSection
                 }
                 .padding(.horizontal, 18)
@@ -48,13 +50,19 @@ struct FailoverGroupView: View {
         let accent = theme.accent.color
         return Group {
             if node.isActive {
-                let healthy = node.failoverState?.isHealthy ?? true
-                let path = node.failoverState?.activeConfig ?? node.failoverMemberNames.first ?? "—"
-                (Text(healthy ? tr("failoverViewHealthy") : tr("failoverViewUnhealthy"))
-                    + Text(node.isOnDemandEnabled ? tr("failoverViewArmedPathSuffix") : tr("failoverViewPathSuffix"))
-                    + Text(path).foregroundColor(accent))
-                    .font(.appMono(12))
-                    .foregroundColor(Palette.secondaryText)
+                if let blocked = node.failoverState?.blockedNetworkDescription {
+                    Text(blocked)
+                        .font(.appMono(12))
+                        .foregroundColor(Palette.secondaryText)
+                } else {
+                    let healthy = node.failoverState?.isHealthy ?? true
+                    let path = node.failoverState?.activeConfig ?? node.failoverMemberNames.first ?? "—"
+                    (Text(healthy ? tr("failoverViewHealthy") : tr("failoverViewUnhealthy"))
+                        + Text(node.isOnDemandEnabled ? tr("failoverViewArmedPathSuffix") : tr("failoverViewPathSuffix"))
+                        + Text(path).foregroundColor(accent))
+                        .font(.appMono(12))
+                        .foregroundColor(Palette.secondaryText)
+                }
             } else {
                 Text(node.switchIsOn ? tr("failoverViewArmedWaiting") : tr("failoverViewDisconnected"))
                     .font(.appMono(12))
@@ -65,6 +73,9 @@ struct FailoverGroupView: View {
 
     private var healthColor: Color {
         guard node.isActive else { return Palette.idle }
+        if let state = node.failoverState, state.networkBlocked {
+            return state.captivePortalDetected ? Palette.warning : Palette.idle
+        }
         return (node.failoverState?.isHealthy ?? true) ? Palette.healthy : Palette.warning
     }
 
@@ -142,6 +153,17 @@ struct FailoverGroupView: View {
             })
     }
 
+    // MARK: - Connection details
+
+    private var diagnosticsSection: some View {
+        GroupedCard {
+            DisclosureRow(title: tr("groupDetailConnectionDetailsTitle")) {
+                router.showConnectionDetails(for: node)
+            }
+        }
+        .padding(.bottom, 18)
+    }
+
     // MARK: - Recent
 
     @ViewBuilder private var recentSection: some View {
@@ -207,8 +229,10 @@ private struct PriorityCard: View {
         switch health {
         case .carrying:
             PulseDot(color: accent, size: 13)
-        case .unhealthy, .probing:
+        case .unhealthy, .probing, .signInRequired:
             SolidDot(color: Palette.warning, size: 13)
+        case .waitingForNetwork:
+            SolidDot(color: Palette.idle, size: 13)
         case .hotSpareReady, .hotSpareWaiting, .standby:
             RingDot(color: Palette.healthy, size: 13)
         case .idle:
@@ -231,6 +255,8 @@ private struct PriorityCard: View {
             }
             return tr("memberSubtitleCarryingTraffic")
         case .unhealthy: return tr("memberSubtitleUnhealthyTxNoRx")
+        case .signInRequired: return tr("failoverGroupMemberStatusSignInRequired")
+        case .waitingForNetwork: return tr("failoverGroupMemberStatusWaitingForNetwork")
         case .hotSpareReady: return tr("memberSubtitleProbeHealthyWarm")
         case .hotSpareWaiting: return tr("memberSubtitleHotSpareConnecting")
         case .probing: return tr("memberSubtitleProbingPrimary")
