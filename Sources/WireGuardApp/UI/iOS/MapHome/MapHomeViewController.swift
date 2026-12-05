@@ -50,6 +50,11 @@ class MapHomeViewController: UIViewController {
     private let mapPaneGuide = UILayoutGuide()
     private let controlPaneGuide = UILayoutGuide()
     private let visibleMapGuide = UILayoutGuide()
+    private let visibleControlGuide = UILayoutGuide()
+
+    /// Widest the card gets on wide displays (iPhone Duo inner display,
+    /// landscape). Matches the card on the widest portrait iPhone.
+    private static let maxCardWidth: CGFloat = 440
     private var mapPaneLeft: NSLayoutConstraint?
     private var mapPaneRight: NSLayoutConstraint?
     private var mapPaneBottom: NSLayoutConstraint?
@@ -151,6 +156,16 @@ class MapHomeViewController: UIViewController {
         let label = UILabel()
         label.font = .systemFont(ofSize: 13, weight: .regular)
         label.textColor = UIColor(white: 1, alpha: 0.55)
+        return label
+    }()
+
+    /// Live traffic for an active connection, on its own line so the
+    /// location or route in `selectionDetailLabel` never truncates it.
+    private let selectionStatsLabel: UILabel = {
+        let label = UILabel()
+        label.font = .monospacedDigitSystemFont(ofSize: 13, weight: .regular)
+        label.textColor = UIColor(white: 1, alpha: 0.55)
+        label.isHidden = true
         return label
     }()
 
@@ -324,7 +339,7 @@ class MapHomeViewController: UIViewController {
         view.addSubview(menuButton)
         menuButton.translatesAutoresizingMaskIntoConstraints = false
 
-        let selectionTextStack = UIStackView(arrangedSubviews: [selectionNameLabel, selectionDetailLabel])
+        let selectionTextStack = UIStackView(arrangedSubviews: [selectionNameLabel, selectionDetailLabel, selectionStatsLabel])
         selectionTextStack.axis = .vertical
         selectionTextStack.alignment = .leading
         selectionTextStack.spacing = 2
@@ -368,12 +383,19 @@ class MapHomeViewController: UIViewController {
         self.controlPaneRight = controlPaneRight
         self.controlPaneTop = controlPaneTop
 
-        // The card hugs the safe area unless the control pane is narrower,
-        // in which case it stays inside the pane.
-        let cardLeadingPreferred = cardView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 16)
-        cardLeadingPreferred.priority = .defaultHigh
-        let cardTrailingPreferred = cardView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16)
-        cardTrailingPreferred.priority = .defaultHigh
+        // 48 pt unless the text needs more (the stats line while connected).
+        let selectorRowCompact = selectorRow.heightAnchor.constraint(equalToConstant: 48)
+        selectorRowCompact.priority = .defaultLow
+
+        // The part of the control pane outside the safe-area insets. The card
+        // fills it, up to `maxCardWidth`, and centers on it.
+        view.addLayoutGuide(visibleControlGuide)
+        let visibleControlLeftHug = visibleControlGuide.leftAnchor.constraint(equalTo: controlPaneGuide.leftAnchor)
+        visibleControlLeftHug.priority = .defaultLow
+        let visibleControlRightHug = visibleControlGuide.rightAnchor.constraint(equalTo: controlPaneGuide.rightAnchor)
+        visibleControlRightHug.priority = .defaultLow
+        let cardFillsPane = cardView.widthAnchor.constraint(equalTo: visibleControlGuide.widthAnchor, constant: -32)
+        cardFillsPane.priority = .defaultHigh
         // Laptop pose: keep the card below the fold if it fits.
         let cardBelowFold = cardView.topAnchor.constraint(greaterThanOrEqualTo: controlPaneGuide.topAnchor, constant: 12)
         cardBelowFold.priority = .defaultHigh
@@ -402,12 +424,18 @@ class MapHomeViewController: UIViewController {
             controlPaneLeft, controlPaneRight, controlPaneTop,
             controlPaneGuide.bottomAnchor.constraint(equalTo: view.bottomAnchor),
 
-            cardLeadingPreferred,
-            cardTrailingPreferred,
-            cardView.leadingAnchor.constraint(greaterThanOrEqualTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 16),
-            cardView.trailingAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
-            cardView.leftAnchor.constraint(greaterThanOrEqualTo: controlPaneGuide.leftAnchor, constant: 16),
-            cardView.rightAnchor.constraint(lessThanOrEqualTo: controlPaneGuide.rightAnchor, constant: -16),
+            visibleControlGuide.leftAnchor.constraint(greaterThanOrEqualTo: controlPaneGuide.leftAnchor),
+            visibleControlGuide.leftAnchor.constraint(greaterThanOrEqualTo: view.safeAreaLayoutGuide.leftAnchor),
+            visibleControlGuide.rightAnchor.constraint(lessThanOrEqualTo: controlPaneGuide.rightAnchor),
+            visibleControlGuide.rightAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.rightAnchor),
+            visibleControlGuide.topAnchor.constraint(equalTo: controlPaneGuide.topAnchor),
+            visibleControlGuide.bottomAnchor.constraint(equalTo: controlPaneGuide.bottomAnchor),
+            visibleControlLeftHug, visibleControlRightHug,
+
+            cardView.centerXAnchor.constraint(equalTo: visibleControlGuide.centerXAnchor),
+            cardView.widthAnchor.constraint(lessThanOrEqualTo: visibleControlGuide.widthAnchor, constant: -32),
+            cardView.widthAnchor.constraint(lessThanOrEqualToConstant: MapHomeViewController.maxCardWidth),
+            cardFillsPane,
             cardBelowFold,
 
             mapView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -454,6 +482,7 @@ class MapHomeViewController: UIViewController {
 
             selectionTextStack.leadingAnchor.constraint(equalTo: kindIconContainer.trailingAnchor, constant: 12),
             selectionTextStack.centerYAnchor.constraint(equalTo: selectorRow.centerYAnchor),
+            selectionTextStack.topAnchor.constraint(greaterThanOrEqualTo: selectorRow.topAnchor),
             selectionTextStack.trailingAnchor.constraint(lessThanOrEqualTo: selectorChevronView.leadingAnchor, constant: -8),
 
             selectorChevronView.trailingAnchor.constraint(equalTo: selectorRow.trailingAnchor, constant: -4),
@@ -464,7 +493,8 @@ class MapHomeViewController: UIViewController {
             selectorButton.topAnchor.constraint(equalTo: selectorRow.topAnchor),
             selectorButton.bottomAnchor.constraint(equalTo: selectorRow.bottomAnchor),
 
-            selectorRow.heightAnchor.constraint(equalToConstant: 48),
+            selectorRow.heightAnchor.constraint(greaterThanOrEqualToConstant: 48),
+            selectorRowCompact,
             connectButton.heightAnchor.constraint(equalToConstant: 52),
 
             cardStack.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 16),
@@ -746,6 +776,7 @@ class MapHomeViewController: UIViewController {
             kindIconView.image = UIImage(systemName: "lock.shield")
             selectionNameLabel.text = tr("mapHomeNoTunnelsTitle")
             selectionDetailLabel.text = tr("mapHomeNoTunnelsDetail")
+            setSelectionStats(nil)
             connectButton.setTitle("Connect", for: .normal)
             connectButton.isEnabled = false
             connectButton.backgroundColor = UIColor(white: 1, alpha: 0.1)
@@ -762,7 +793,9 @@ class MapHomeViewController: UIViewController {
         case nil:
             kindIconView.image = UIImage(systemName: "lock.shield")
         }
-        selectionDetailLabel.text = selectionDetailText(for: tunnel)
+        let detail = selectionDetailText(for: tunnel)
+        selectionDetailLabel.text = detail.text
+        setSelectionStats(detail.stats)
 
         switch tunnel.status {
         case .inactive:
@@ -788,9 +821,19 @@ class MapHomeViewController: UIViewController {
         }
     }
 
-    private func selectionDetailText(for tunnel: TunnelContainer) -> String {
+    private func setSelectionStats(_ stats: String?) {
+        selectionStatsLabel.text = stats
+        if selectionStatsLabel.isHidden != (stats == nil) {
+            selectionStatsLabel.isHidden = stats == nil
+        }
+    }
+
+    /// The card's second line (location, route or group state) and, for an
+    /// active connection, its traffic for the third line.
+    private func selectionDetailText(for tunnel: TunnelContainer) -> (text: String, stats: String?) {
         let locations = EndpointLocationStore.locationsByTunnelName()
         var parts = [String]()
+        var stats: String?
 
         switch tunnel.groupKind {
         case .failover:
@@ -805,9 +848,8 @@ class MapHomeViewController: UIViewController {
                     parts.append("spare ready")
                 }
                 if let rxBytes = lastGroupState?["rxBytes"] as? UInt64,
-                   let txBytes = lastGroupState?["txBytes"] as? UInt64,
-                   let stats = MapHomeViewController.statsText(rxBytes: rxBytes, txBytes: txBytes) {
-                    parts.append(stats)
+                   let txBytes = lastGroupState?["txBytes"] as? UInt64 {
+                    stats = MapHomeViewController.statsText(rxBytes: rxBytes, txBytes: txBytes)
                 }
             } else {
                 parts.append("Failover · \(members.count) connections")
@@ -820,9 +862,8 @@ class MapHomeViewController: UIViewController {
             parts.append("via \(outerDisplay) → \(innerDisplay)")
             if tunnel.status == .active,
                let rxBytes = lastGroupState?["innerRxBytes"] as? UInt64,
-               let txBytes = lastGroupState?["innerTxBytes"] as? UInt64,
-               let stats = MapHomeViewController.statsText(rxBytes: rxBytes, txBytes: txBytes) {
-                parts.append(stats)
+               let txBytes = lastGroupState?["innerTxBytes"] as? UInt64 {
+                stats = MapHomeViewController.statsText(rxBytes: rxBytes, txBytes: txBytes)
             }
         case nil:
             if let location = locations[tunnel.name] {
@@ -830,11 +871,11 @@ class MapHomeViewController: UIViewController {
             } else {
                 parts.append("No location set")
             }
-            if tunnel.status == .active, let stats = runtimeStatsText {
-                parts.append(stats)
+            if tunnel.status == .active {
+                stats = runtimeStatsText
             }
         }
-        return parts.joined(separator: " · ")
+        return (parts.joined(separator: " · "), stats)
     }
 
     private func updateUnlocatedChip(unlocatedNames: [String]) {
