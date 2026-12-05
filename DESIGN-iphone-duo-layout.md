@@ -1,0 +1,169 @@
+# iPhone Duo Layout Support (iOS)
+
+Plan for making the iOS app behave well on iPhone Duo: a compact outer display,
+a large inner display, and partially folded poses in between. The existing UI
+stays. Apple's guidance is to let an adaptive layout expand into the available
+space, and the app's container structure (`UITabBarController` →
+`UISplitViewController` → `UINavigationController`s hosting SwiftUI and UIKit
+screens) is the structure the system adapts for us. The work is a set of
+targeted fixes where the app makes its own navigation or chrome decisions.
+
+## References
+
+- Preparing your app for iPhone Duo (Apple developer documentation, 2026):
+  https://developer.apple.com/documentation/technologyoverviews/preparing-your-app-for-iphone-duo
+- Designing for iPhone Duo (HIG, 2026):
+  https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo
+- TN3187, Migrating to the UIKit scene-based life cycle:
+  https://developer.apple.com/documentation/technotes/tn3187-migrating-to-the-uikit-scene-based-life-cycle
+- Apple Developer Forums threads 848047 (size classes, no device checks) and
+  847854 (reserved regions are the API for manual fold layout).
+
+## What the platform does for us
+
+- **Size classes.** The outer display is compact width; the inner display is
+  regular width. A split view collapses to one column on the outer display and
+  expands on the inner display, exactly as it does between compact and regular
+  environments today. Folding and unfolding is therefore a live
+  collapse/expand transition while the app is running, often with a detail
+  screen on screen.
+- **Fold-aware containers.** Standard split views adjust column widths and
+  margins to the fold.
+- **Vertical bars.** On the outer display, and on the inner display in
+  landscape, tab bars and toolbars move to a vertical strip at the side. This
+  only applies to bars that navigation containers own (`navigationItem`,
+  `toolbarItems`, SwiftUI `.toolbar`). Custom bars drawn in content do not
+  move.
+- **Full-bleed only with the new SDK.** Apps built with Xcode 26 or earlier do
+  not extend under the status bar and camera on iPhone Duo.
+
+## Audit of the current app
+
+| Area | Current state | Duo impact |
+| --- | --- | --- |
+| Device checks | No `userInterfaceIdiom` or orientation checks drive layout | Nothing to do |
+| Orientations | iPhone supports portrait + both landscapes | Matches Apple's "support all orientations" |
+| Window | `AppDelegate` builds `UIWindow(frame: UIScreen.main.bounds)` | Needs scenes (see step 3) |
+| Split view | Classic API: `viewControllers = [masterNC, detailNC]`, `preferredDisplayMode = .allVisible`, `collapseSecondary` delegate only | Detail stack is not moved back to the detail column when the device unfolds |
+| Routing | `AppRouter.push()` / `dismissDetail()` choose a column by reading `isCollapsed` at tap time | Same root cause: the choice goes stale after a fold |
+| Home header | `TunnelsHomeView.header` draws globe and + buttons in an `HStack`; host hides the nav bar | Buttons stay a horizontal row when the system wants side bars |
+| Settings | `SettingsView` host hides the nav bar and draws its own title | Same as Home |
+| Add Tunnel sheet | Draws its own grabber | Use the system sheet grabber and placement |
+| Map Home | `ConnectionMapView` sizes from its bounds; card and camera insets are fixed (44 pt sides) | Scales fine; card and arcs can land on the crease when half-folded |
+| SwiftUI fixed frames | Icon and glyph sizes only | Nothing to do |
+| UIKit editors / detail tables | Standard navigation controllers and table views | Expected to adapt unchanged |
+
+`TunnelsListTableViewController` under `UI/iOS/ViewController/` still has
+classic split-view code but is no longer instantiated on iOS (the SwiftUI Home
+replaced it). It is out of scope here.
+
+## Plan
+
+### Step 1: Column-style split view and router cleanup
+
+The highest-risk item, and worth doing for any iPhone that rotates between
+compact and regular widths (Plus/Max in landscape).
+
+- `MainViewController` uses `UISplitViewController(style: .doubleColumn)` and
+  installs its stacks with `setViewController(_:for: .primary/.secondary)`.
+- `.allVisible` (deprecated) becomes `preferredDisplayMode =
+  .oneBesideSecondary` with `preferredSplitBehavior = .tile`, which keeps the
+  Settings-app look on wide displays. The display-mode toggle button stays
+  hidden, as it is today.
+- The empty detail placeholder becomes its own `EmptyDetailViewController`
+  class instead of a bare `UIViewController` compared by type.
+- Delegate: `splitViewController(_:topColumnForCollapsingToProposedTopColumn:)`
+  returns `.primary` when the detail column holds the placeholder and
+  `.secondary` otherwise, replacing `collapseSecondary` (which only applies to
+  classic split views). `displayModeForExpandingToProposedDisplayMode` returns
+  `.oneBesideSecondary`.
+- `AppRouter.push()` always installs the detail through
+  `setViewController(_:for: .secondary)` followed by `show(.secondary)`. It no
+  longer pushes onto the primary stack when collapsed, so UIKit owns which
+  column a detail lives in across fold/unfold. `dismissDetail()` restores the
+  placeholder and shows `.primary`.
+
+Verification (Xcode 27 simulator, iPhone Duo):
+
+1. Inner display: open a tunnel, fold to the outer display. The tunnel detail
+   is on top with a back button to Home.
+2. Outer display: open a failover group, push Connection Details, unfold. The
+   group is in the detail column with Connection Details still pushed; Home is
+   in the primary column.
+3. Delete or rename the tunnel being shown, in both states.
+4. Open a tunnel from a Home Screen quick action on each display.
+5. Repeat 1–2 on a non-Duo iPhone Pro Max by rotating.
+
+### Step 2: System bars instead of custom headers
+
+- Home: move the globe and + buttons into `navigationItem` bar button items
+  (or SwiftUI `.toolbar`) and stop hiding the navigation bar. Keep the large
+  "Tunnels" title through `navigationItem.largeTitleDisplayMode` /
+  `.navigationTitle`.
+- Settings: same treatment; drop `hidesNavigationBar = true` and the custom
+  title.
+- Add Tunnel sheet: remove the hand-drawn grabber, use
+  `sheetPresentationController.prefersGrabberVisible`, and let the system
+  choose placement.
+- Where an item should stay visible when bars compress vertically, set
+  `UIBarButtonItem.visibilityPriority` / SwiftUI `ToolbarItemVisibilityPriority`
+  behind an availability check.
+
+The visual design of the cards and lists does not change.
+
+### Step 3: UIScene life cycle
+
+Required independently of Duo: building with the iOS 27 SDK (needed for
+full-bleed on Duo) makes the scene-based life cycle mandatory, or the app
+fails to launch (TN3187). Single scene only; multiple windows are not a goal.
+
+- Add `SceneDelegate` and `UIApplicationSceneManifest` to the iOS Info.plist
+  (`UIApplicationSupportsMultipleScenes = false`).
+- Create the window from the `UIWindowScene` in
+  `scene(_:willConnectTo:options:)`; build `RootTabBarController` there.
+- Move entry points from `AppDelegate`:
+  `application(_:open:options:)` → `scene(_:openURLContexts:)`;
+  shortcut items → `windowScene(_:performActionFor:completionHandler:)` plus
+  `connectionOptions.shortcutItem`; foreground refresh and quick-action
+  rebuilding → `sceneDidBecomeActive` / `sceneWillResignActive`. Cold-launch
+  file opens arrive in `connectionOptions.urlContexts`.
+- Notification taps (captive portal) keep `UNUserNotificationCenterDelegate`
+  on `AppDelegate` but resolve the root controller through the active scene.
+- The app-level restoration hooks (`shouldSaveApplicationState`,
+  `viewControllerWithRestorationIdentifierPath`) are not called for
+  scene-based apps. The only thing they restore today is the last tunnel
+  detail; reimplement that with `stateRestorationActivity(for:)` and
+  `connectionOptions` / `scene.session.stateRestorationActivity`, or drop it.
+
+### Step 4: Map Home and the fold
+
+- Read `view.reservedRegions(kind: .division)` (behind `#available`) in
+  `MapHomeViewController.viewDidLayoutSubviews()`.
+- When a horizontal division exists (laptop pose), keep the status header and
+  map camera in the top half and the card in the bottom half, with the camera
+  insets derived from the division rect instead of the fixed 44 pt.
+- When a vertical division exists (book pose), place the card on the trailing
+  side of the division and frame the camera in the leading side.
+- With no active division the current layout is used unchanged.
+
+Apple provides no layout guide for the fold; reserved regions are the API for
+manual layout (forum thread 847854).
+
+## Toolchain and CI
+
+- The deployment target stays iOS 15. Every Duo-specific API
+  (`reservedRegions`, vertical bar behaviors, visibility priorities) is gated
+  with `if #available`.
+- `.github/workflows/build.yml` needs a macOS runner image with Xcode 27 to
+  build against the iOS 27 SDK.
+- `scripts/linux-swift/typecheck.sh` only parses UIKit files, so each step
+  needs a CI build (`workflow_dispatch`) and a simulator pass.
+
+## Out of scope
+
+- Widgets and the Network Extension (no UI layout to adapt).
+- Multiple windows / scenes.
+- macOS.
+- Arrangement views (`UIArrangementViewController`). Apple advises against
+  putting them inside a split view, and the app's split view already covers
+  the two-pane case.
