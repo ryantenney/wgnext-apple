@@ -61,13 +61,14 @@ class RootTabBarController: UITabBarController {
             let root = SettingsView()
                 .environmentObject(homeHost.theme)
                 .environmentObject(homeHost.router)
-            let host = ThemedHostingController(rootView: AnyView(root))
-            host.hidesNavigationBar = true
-            settingsHost = host
+            settingsHost = ThemedHostingController(rootView: AnyView(root))
         } else {
             settingsHost = UIViewController()
         }
+        settingsHost.navigationItem.title = tr("settingsViewTitle")
+        settingsHost.navigationItem.largeTitleDisplayMode = .always
         let settingsNC = UINavigationController(rootViewController: settingsHost)
+        settingsNC.navigationBar.prefersLargeTitles = true
         settingsNC.restorationIdentifier = "SettingsNC"
         homeHost?.router.settingsNavigationController = settingsNC
         return settingsNC

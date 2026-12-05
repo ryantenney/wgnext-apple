@@ -15,16 +15,10 @@ struct AddTunnelSheet: View {
             Palette.screenBackground.ignoresSafeArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Capsule()
-                        .fill(Palette.faintText.opacity(0.5))
-                        .frame(width: 38, height: 5)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 11)
-                        .padding(.bottom, 18)
-
                     Text(tr("addTunnelSheetTitle"))
                         .font(.appSans(26, .bold))
                         .foregroundColor(Palette.primaryText)
+                        .padding(.top, 28)
                     Text(tr("addTunnelSheetSubtitle"))
                         .font(.appSans(14))
                         .foregroundColor(Palette.secondaryText)

@@ -17,7 +17,6 @@ struct TunnelsHomeView: View {
             Palette.screenBackground.ignoresSafeArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    header
                     if store.isEmpty {
                         emptyState
                     } else {
@@ -28,44 +27,12 @@ struct TunnelsHomeView: View {
                     }
                 }
                 .padding(.horizontal, 18)
+                .padding(.top, 8)
                 .padding(.bottom, 24)
             }
         }
         .onAppear { store.beginHomePolling() }
         .onDisappear { store.endHomePolling() }
-    }
-
-    // MARK: - Header
-
-    private var header: some View {
-        HStack(spacing: 10) {
-            Text(tr("homeTitleTunnels"))
-                .font(.appSans(32, .bold))
-                .foregroundColor(Palette.primaryText)
-            Spacer()
-            headerButton(systemName: "globe.americas.fill", label: tr("homeButtonMapHome")) {
-                router.presentMapHome()
-            }
-            headerButton(systemName: "plus", label: tr("homeButtonAddTunnel")) {
-                router.presentAddTunnel()
-            }
-        }
-        .padding(.top, 8)
-        .padding(.bottom, 14)
-    }
-
-    /// Circular icon button in the Home header (globe, plus).
-    private func headerButton(systemName: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: systemName)
-                .font(.system(size: 18, weight: .regular))
-                .foregroundColor(theme.accent.color)
-                .frame(width: 34, height: 34)
-                .background(Circle().fill(Palette.cardSurface))
-                .shadow(color: Color.black.opacity(0.06), radius: 2, x: 0, y: 1)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
     }
 
     // MARK: - Layout decisions

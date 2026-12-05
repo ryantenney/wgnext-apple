@@ -41,7 +41,6 @@ final class AppRouter: NSObject, ObservableObject {
 
     private func makeDetailHost<Content: View>(_ view: Content, title: String) -> ThemedHostingController {
         let controller = ThemedHostingController(rootView: AnyView(wrap(view)))
-        controller.hidesNavigationBar = false
         controller.navigationItem.title = title
         return controller
     }
@@ -108,6 +107,7 @@ final class AppRouter: NSObject, ObservableObject {
             masterNavigationController?.pushViewController(viewController, animated: true)
             return
         }
+        viewController.navigationItem.largeTitleDisplayMode = .never
         let navigation = UINavigationController(rootViewController: viewController)
         navigation.restorationIdentifier = "DetailNC"
         split.setViewController(navigation, for: .secondary)
@@ -150,8 +150,8 @@ final class AppRouter: NSObject, ObservableObject {
     func presentAddTunnel() {
         let sheet = AddTunnelSheet()
         let host = ThemedHostingController(rootView: AnyView(wrap(sheet)))
-        host.hidesNavigationBar = true
         host.modalPresentationStyle = .formSheet
+        host.sheetPresentationController?.prefersGrabberVisible = true
         present(host)
     }
 
@@ -360,6 +360,7 @@ final class AppRouter: NSObject, ObservableObject {
     /// screen opened from a detail view stacks on top of it rather than
     /// replacing the split view's detail column.
     private func pushOnDetail(_ viewController: UIViewController) {
+        viewController.navigationItem.largeTitleDisplayMode = .never
         if let navigation = visibleTopViewController?.navigationController {
             navigation.pushViewController(viewController, animated: true)
         } else {
@@ -367,11 +368,11 @@ final class AppRouter: NSObject, ObservableObject {
         }
     }
 
-    /// Push a UIKit screen onto the Settings tab, restoring its navigation bar
-    /// (the Settings root hides it to draw its own large title).
+    /// Push a UIKit screen onto the Settings tab. Only the Settings root uses a
+    /// large title.
     private func pushOnSettings(_ viewController: UIViewController) {
+        viewController.navigationItem.largeTitleDisplayMode = .never
         let navigation = settingsNavigationController ?? masterNavigationController
-        navigation?.setNavigationBarHidden(false, animated: false)
         navigation?.pushViewController(viewController, animated: true)
     }
 
@@ -437,16 +438,9 @@ extension AppRouter: TunnelInTunnelEditDelegate {
 
 // MARK: - Hosting controller
 
-/// `UIHostingController` that can hide the navigation bar (used for full-screen
-/// SwiftUI screens that draw their own header) and resists status-bar surprises.
-final class ThemedHostingController: UIHostingController<AnyView> {
-    var hidesNavigationBar = false
-
-    override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
-        navigationController?.setNavigationBarHidden(hidesNavigationBar, animated: animated)
-    }
-}
+/// Hosting controller for the redesign's SwiftUI screens. Titles and bar
+/// buttons go on `navigationItem` so the system owns bar placement.
+final class ThemedHostingController: UIHostingController<AnyView> {}
 
 /// Injects the store into the SwiftUI environment only once it exists.
 private struct OptionalStoreEnvironment: ViewModifier {

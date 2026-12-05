@@ -94,22 +94,39 @@ Verification (Xcode 27 simulator, iPhone Duo):
 4. Open a tunnel from a Home Screen quick action on each display.
 5. Repeat 1–2 on a non-Duo iPhone Pro Max by rotating.
 
-### Step 2: System bars instead of custom headers
+### Step 2: System bars instead of custom headers (implemented)
 
-- Home: move the globe and + buttons into `navigationItem` bar button items
-  (or SwiftUI `.toolbar`) and stop hiding the navigation bar. Keep the large
-  "Tunnels" title through `navigationItem.largeTitleDisplayMode` /
-  `.navigationTitle`.
-- Settings: same treatment; drop `hidesNavigationBar = true` and the custom
-  title.
-- Add Tunnel sheet: remove the hand-drawn grabber, use
-  `sheetPresentationController.prefersGrabberVisible`, and let the system
-  choose placement.
-- Where an item should stay visible when bars compress vertically, set
-  `UIBarButtonItem.visibilityPriority` / SwiftUI `ToolbarItemVisibilityPriority`
-  behind an availability check.
+- Home: the globe and + buttons are `navigationItem.rightBarButtonItems` on
+  `TunnelsHomeHostingController`, and the "Tunnels" header is the navigation
+  bar's large title. The navigation bar is no longer hidden. The buttons take
+  the theme accent through the window tint, as before.
+- Settings: the title is the Settings navigation controller's large title;
+  `SettingsView` no longer draws one.
+- Add Tunnel sheet: the hand-drawn grabber is gone; the sheet uses
+  `sheetPresentationController.prefersGrabberVisible`.
+- `ThemedHostingController.hidesNavigationBar` is removed. Nothing hides the
+  navigation bar any more.
+- Screens pushed onto these stacks set `largeTitleDisplayMode = .never`, so
+  only the two roots use large titles. This matters when collapsed: the detail
+  stack sits inside the primary navigation controller, which now prefers
+  large titles.
+- Bar default appearances are used (transparent at the scroll edge, material
+  once content scrolls under), which lets the SwiftUI screen background show
+  through and keeps Liquid Glass bars intact.
 
 The visual design of the cards and lists does not change.
+
+Verification:
+
+1. Home and Settings show a large title that collapses into the bar on
+   scroll, with content passing under the bar (not over it). If UIKit does
+   not pick up the SwiftUI scroll view, the title will not collapse; fall
+   back to `setContentScrollView(_:)` or SwiftUI `.navigationTitle`.
+2. On the iPhone Duo outer display and the inner display in landscape, the
+   globe and + buttons appear in the vertical side bar.
+3. Accent changes in Settings recolor the bar buttons live.
+4. Opening a tunnel when collapsed shows a standard (small) title.
+5. The Add Tunnel sheet shows one grabber and no gap above the title.
 
 ### Step 3: UIScene life cycle
 

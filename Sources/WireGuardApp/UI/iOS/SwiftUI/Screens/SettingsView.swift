@@ -24,12 +24,6 @@ struct SettingsView: View {
             Palette.screenBackground.ignoresSafeArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(tr("settingsViewTitle"))
-                        .font(.appSans(32, .bold))
-                        .foregroundColor(Palette.primaryText)
-                        .padding(.top, 8)
-                        .padding(.bottom, 16)
-
                     appearanceSection
                     failoverDefaultsSection
                     notificationsSection
@@ -38,6 +32,7 @@ struct SettingsView: View {
                     aboutSection
                 }
                 .padding(.horizontal, 18)
+                .padding(.top, 8)
                 .padding(.bottom, 24)
             }
         }

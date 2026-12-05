@@ -51,14 +51,27 @@ final class TunnelsHomeHostingController: UIHostingController<AnyView> {
     override func viewDidLoad() {
         super.viewDidLoad()
         router.hostController = self
-        navigationItem.title = tr("tunnelsListTitle")
-        navigationItem.backButtonTitle = tr("tunnelsListTitle")
+        navigationItem.title = tr("homeTitleTunnels")
+        navigationItem.backButtonTitle = tr("homeTitleTunnels")
+        navigationItem.largeTitleDisplayMode = .always
+        // System bar items rather than buttons drawn in the SwiftUI content, so
+        // they follow the system's bar placement (e.g. the vertical side bars
+        // on iPhone Duo).
+        let addItem = UIBarButtonItem(
+            image: UIImage(systemName: "plus"),
+            primaryAction: UIAction { [weak self] _ in self?.router.presentAddTunnel() })
+        addItem.accessibilityLabel = tr("homeButtonAddTunnel")
+        let mapItem = UIBarButtonItem(
+            image: UIImage(systemName: "globe.americas.fill"),
+            primaryAction: UIAction { [weak self] _ in self?.router.presentMapHome() })
+        mapItem.accessibilityLabel = tr("homeButtonMapHome")
+        navigationItem.rightBarButtonItems = [addItem, mapItem]
         observeTheme()
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        navigationController?.setNavigationBarHidden(true, animated: animated)
+        navigationController?.navigationBar.prefersLargeTitles = true
         applyTheme()
     }
 
