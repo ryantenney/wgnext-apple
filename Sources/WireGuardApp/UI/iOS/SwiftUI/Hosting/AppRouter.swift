@@ -82,24 +82,36 @@ final class AppRouter: NSObject, ObservableObject {
         push(host)
     }
 
+    /// Clear the detail column (e.g. after deleting the tunnel it showed) and
+    /// return to the list when collapsed.
     func dismissDetail() {
-        if let split = splitViewController, !split.isCollapsed {
-            let empty = UIViewController()
-            empty.view.backgroundColor = .systemBackground
-            split.showDetailViewController(UINavigationController(rootViewController: empty), sender: nil)
-        } else {
-            masterNavigationController?.popViewController(animated: true)
+        guard let split = splitViewController else {
+            masterNavigationController?.popToRootViewController(animated: true)
+            return
         }
+        // Pop back to the list first so the placeholder never shows on its own.
+        if split.isCollapsed {
+            split.show(.primary)
+        }
+        let detailNC = UINavigationController(rootViewController: EmptyDetailViewController())
+        detailNC.restorationIdentifier = "DetailNC"
+        split.setViewController(detailNC, for: .secondary)
     }
 
+    /// Install a screen as the split view's detail. The split view decides
+    /// where it appears: the secondary column when expanded, pushed over the
+    /// list when collapsed. Routing every detail through the secondary column
+    /// (instead of pushing onto the list's stack when collapsed) keeps it in
+    /// the right place when the width class changes while it is on screen.
     private func push(_ viewController: UIViewController) {
-        if let split = splitViewController, !split.isCollapsed {
-            let navigation = UINavigationController(rootViewController: viewController)
-            navigation.restorationIdentifier = "DetailNC"
-            split.showDetailViewController(navigation, sender: nil)
-        } else {
+        guard let split = splitViewController else {
             masterNavigationController?.pushViewController(viewController, animated: true)
+            return
         }
+        let navigation = UINavigationController(rootViewController: viewController)
+        navigation.restorationIdentifier = "DetailNC"
+        split.setViewController(navigation, for: .secondary)
+        split.show(.secondary)
     }
 
     private func present(_ viewController: UIViewController) {

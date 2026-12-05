@@ -11,22 +11,32 @@ class MainViewController: UISplitViewController {
     var homeHost: TunnelsHomeHostingController?
 
     init() {
-        let detailVC = UIViewController()
-        detailVC.view.backgroundColor = .systemBackground
-        let detailNC = UINavigationController(rootViewController: detailVC)
+        let detailNC = UINavigationController(rootViewController: EmptyDetailViewController())
 
         let masterVC = TunnelsHomeHostingController()
         let masterNC = UINavigationController(rootViewController: masterVC)
 
         homeHost = masterVC
 
-        super.init(nibName: nil, bundle: nil)
+        // Column-style split view: UIKit moves the detail stack between the
+        // collapsed (single column) and expanded layouts itself, which matters
+        // on devices that change width class while a detail is showing
+        // (iPhone Duo folding/unfolding, Plus/Max iPhones rotating).
+        super.init(style: .doubleColumn)
 
-        viewControllers = [ masterNC, detailNC ]
+        setViewController(masterNC, for: .primary)
+        setViewController(detailNC, for: .secondary)
 
         restorationIdentifier = "MainVC"
         masterNC.restorationIdentifier = "MasterNC"
         detailNC.restorationIdentifier = "DetailNC"
+    }
+
+    /// True when the detail column holds a real screen rather than the empty placeholder.
+    var hasDetailContent: Bool {
+        guard let detailNC = viewController(for: .secondary) as? UINavigationController,
+              let root = detailNC.viewControllers.first else { return false }
+        return !(root is EmptyDetailViewController)
     }
 
     required init?(coder aDecoder: NSCoder) {
@@ -36,8 +46,10 @@ class MainViewController: UISplitViewController {
     override func viewDidLoad() {
         delegate = self
 
-        // On iPad, always show both masterVC and detailVC, even in portrait mode, like the Settings app
-        preferredDisplayMode = .allVisible
+        // When expanded, always show both columns side by side, even in portrait, like the Settings app
+        preferredDisplayMode = .oneBesideSecondary
+        preferredSplitBehavior = .tile
+        displayModeButtonVisibility = .never
 
         // Create the tunnels manager, and when it's ready, hand it to the SwiftUI host.
         TunnelsManager.create { [weak self] result in
@@ -146,18 +158,22 @@ extension MainViewController {
 }
 
 extension MainViewController: UISplitViewControllerDelegate {
-    func splitViewController(_ splitViewController: UISplitViewController,
-                             collapseSecondary secondaryViewController: UIViewController,
-                             onto primaryViewController: UIViewController) -> Bool {
-        // On iPhone, if the secondaryVC (detailVC) is just a UIViewController, it indicates that it's empty,
-        // so just show the primaryVC (masterVC).
-        let detailVC = (secondaryViewController as? UINavigationController)?.viewControllers.first
-        let isDetailVCEmpty: Bool
-        if let detailVC = detailVC {
-            isDetailVCEmpty = (type(of: detailVC) == UIViewController.self)
-        } else {
-            isDetailVCEmpty = true
-        }
-        return isDetailVCEmpty
+    func splitViewController(_ svc: UISplitViewController,
+                             topColumnForCollapsingToProposedTopColumn proposedTopColumn: UISplitViewController.Column) -> UISplitViewController.Column {
+        // Collapsing with nothing in the detail column: show the list, not the blank placeholder.
+        return hasDetailContent ? .secondary : .primary
+    }
+
+    func splitViewController(_ svc: UISplitViewController,
+                             displayModeForExpandingToProposedDisplayMode proposedDisplayMode: UISplitViewController.DisplayMode) -> UISplitViewController.DisplayMode {
+        return .oneBesideSecondary
+    }
+}
+
+/// Placeholder shown in the detail column when nothing is selected.
+final class EmptyDetailViewController: UIViewController {
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
     }
 }
