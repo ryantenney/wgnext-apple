@@ -173,29 +173,45 @@ share sheet, both cold and while running; a Home Screen quick action, cold and
 while running; captive-portal notification tap, cold and while running; kill
 the app on a tunnel detail and relaunch (detail reopens).
 
-### Step 4: Map Home and the fold
+### Step 4: Map Home and the fold (implemented)
 
-- Read `view.reservedRegions(kind: .division)` (behind `#available`) in
-  `MapHomeViewController.viewDidLayoutSubviews()`.
-- When a horizontal division exists (laptop pose), keep the status header and
-  map camera in the top half and the card in the bottom half, with the camera
-  insets derived from the division rect instead of the fixed 44 pt.
-- When a vertical division exists (book pose), place the card on the trailing
-  side of the division and frame the camera in the leading side.
-- With no active division the current layout is used unchanged.
+- `MapHomeViewController`'s root view is a `FoldTrackingView`
+  (`MapHome/FoldTrackingView.swift`). It reads
+  `reservedRegions(kind: .division)` in `updateConstraints()` (iOS 27.1+), which
+  is where UIKit tracks the read and re-runs the pass when the fold appears,
+  moves or goes away, and reports the active fold rect (nil otherwise).
+- Two layout guides split the screen: `mapPaneGuide` (status header and map
+  camera) and `controlPaneGuide` (the card). Without a fold both cover the whole
+  view, so the layout is unchanged.
+  - Laptop pose (fold wider than tall): map pane above the fold, control pane
+    below; the card stays below the fold when it fits (`.defaultHigh`).
+  - Book pose (fold taller than wide): map pane on the leading side, card on the
+    trailing side, mirrored for right-to-left layouts.
+- The card hugs the safe area (`.defaultHigh`) but is held inside the control
+  pane by required inequalities. The status header centers on the map pane; the
+  "unlocated" chip centers on the card.
+- Camera insets come from the map pane's frame instead of fixed 44 pt sides;
+  the card only counts against the bottom inset when it shares the map pane.
+- The map itself still draws edge to edge, under the fold.
 
 Apple provides no layout guide for the fold; reserved regions are the API for
 manual layout (forum thread 847854).
 
+Verification (iPhone Duo simulator): open Map Home fully open (unchanged
+layout), then half-fold in book and laptop poses with a single tunnel, a
+failover group and a tunnel-in-tunnel selected. Arcs, markers and the status
+header should stay off the crease, the card should sit wholly on one side,
+and unfolding should return to the full-screen layout. Repeat in an RTL
+language.
+
 ## Toolchain and CI
 
-- The deployment target stays iOS 15. Every Duo-specific API
-  (`reservedRegions`, vertical bar behaviors, visibility priorities) is gated
-  with `if #available`.
-- `.github/workflows/build.yml` needs a macOS runner image with Xcode 27 to
-  build against the iOS 27 SDK.
+- The deployment target stays iOS 15. Every Duo-specific API is gated with
+  `if #available` (reserved regions need iOS 27.1).
+- Building needs Xcode 27 (the iOS 27 SDK declares the reserved-region API).
+  `.github/workflows/build.yml` builds on the `xcode-27` runner image.
 - `scripts/linux-swift/typecheck.sh` only parses UIKit files, so each step
-  needs a CI build (`workflow_dispatch`) and a simulator pass.
+  needs a CI build and a simulator pass.
 
 ## Out of scope
 

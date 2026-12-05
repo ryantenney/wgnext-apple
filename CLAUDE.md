@@ -208,6 +208,7 @@ See `DESIGN-iphone-duo-layout.md` for the audit and the four-step plan (column-s
 
 - `MainViewController` is a column-style `UISplitViewController(style: .doubleColumn)`. The detail column's placeholder is `EmptyDetailViewController`; `hasDetailContent` drives `topColumnForCollapsingToProposedTopColumn`.
 - `AppRouter.push()` always installs details with `setViewController(_:for: .secondary)` + `show(.secondary)`. Never push a detail onto the primary stack based on `isCollapsed`: on Duo the width class changes while a detail is showing.
+- Map Home splits around the fold: `FoldTrackingView` (its root view) reads the `division` region in `updateConstraints()` and moves `mapPaneGuide` / `controlPaneGuide` to either side.
 - The app uses the UIScene life cycle (mandatory with the iOS 27 SDK; without it the app crashes at launch). `SceneDelegate` owns the window, file opens, quick actions and state restoration; `AppDelegate` keeps logging, Spotlight indexing and notification handling. Cold-launch URLs and shortcut items arrive in `connectionOptions`, not the delegate callbacks.
 - No `userInterfaceIdiom`, orientation or `UIScreen.main` checks for layout; use size classes and container bounds. Fold-aware manual layout uses `reservedRegions(kind: .division)` behind `#available`.
 
@@ -240,7 +241,7 @@ Keeps a pre-warmed UDP socket on the cellular interface (`IP_BOUND_IF`) while Wi
 ### Compile Checks Without a Mac
 - `scripts/linux-swift/typecheck.sh` runs on a Linux Swift toolchain: `swiftc -parse` over every Swift file per platform, then a real `-typecheck` of the platform-independent core (configuration model, wg-quick parser, `FailoverSettings`, `ConnectionHealthMonitor`, `UapiRuntimeSnapshot`) against the stub Network module in `scripts/linux-swift/Network.swift`. Anything importing NetworkExtension, UIKit, AppKit, os.log, or Security is out of its reach.
 - `.claude/hooks/session-start.sh` installs that toolchain in Claude Code on the web sessions (registered in `.claude/settings.json`), so run the script after touching Swift.
-- `.github/workflows/build.yml` does the full Xcode build of both apps (signing disabled) plus SwiftLint on a macOS runner. It runs for pushes and PRs to `main` and can be started for any branch with `workflow_dispatch`.
+- `.github/workflows/build.yml` does the full Xcode build of both apps (signing disabled, Xcode 27 on the `xcode-27` runner image) plus SwiftLint on a macOS runner. It runs for pushes and PRs to `main` and can be started for any branch with `workflow_dispatch`.
 
 ## Important Notes
 

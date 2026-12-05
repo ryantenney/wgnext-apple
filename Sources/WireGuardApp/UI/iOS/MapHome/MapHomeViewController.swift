@@ -39,6 +39,23 @@ class MapHomeViewController: UIViewController {
     private let gradientLayer = CAGradientLayer()
     private var statusStackView: UIStackView?
 
+    // MARK: Fold-aware panes
+    //
+    // The map (with the status header) frames itself in `mapPaneGuide`; the
+    // card sits in `controlPaneGuide`. Both cover the whole view unless an
+    // iPhone Duo is partially open, when they move to either side of the fold:
+    // map above / card below in the laptop pose, map leading / card trailing
+    // in the book pose.
+
+    private let mapPaneGuide = UILayoutGuide()
+    private let controlPaneGuide = UILayoutGuide()
+    private var mapPaneLeft: NSLayoutConstraint?
+    private var mapPaneRight: NSLayoutConstraint?
+    private var mapPaneBottom: NSLayoutConstraint?
+    private var controlPaneLeft: NSLayoutConstraint?
+    private var controlPaneRight: NSLayoutConstraint?
+    private var controlPaneTop: NSLayoutConstraint?
+
     private let closeButton: UIButton = {
         let button = UIButton(type: .system)
         button.setImage(UIImage(systemName: "xmark"), for: .normal)
@@ -184,6 +201,14 @@ class MapHomeViewController: UIViewController {
         }
     }
 
+    override func loadView() {
+        let foldTrackingView = FoldTrackingView()
+        foldTrackingView.onDivisionChange = { [weak self] division in
+            self?.applyFold(division)
+        }
+        view = foldTrackingView
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         overrideUserInterfaceStyle = .dark
@@ -217,9 +242,18 @@ class MapHomeViewController: UIViewController {
         super.viewDidLayoutSubviews()
         gradientLayer.frame = gradientView.bounds
 
-        let topInset = (statusStackView?.frame.maxY ?? 130) + 28
-        let bottomInset = view.bounds.height - cardView.frame.minY + 36
-        let insets = UIEdgeInsets(top: topInset, left: 44, bottom: bottomInset, right: 44)
+        // Frame the map inside its pane, clear of the status header and, when
+        // the card shares the pane (no fold, or laptop pose), clear of the card.
+        let pane = mapPaneGuide.layoutFrame
+        let card = cardView.frame
+        let cardSharesPane = card.minX < pane.maxX && card.maxX > pane.minX
+        let bottomEdge = cardSharesPane ? min(card.minY, pane.maxY) : pane.maxY
+        let topInset = max((statusStackView?.frame.maxY ?? 130) + 28, pane.minY + 28)
+        let bottomInset = max(view.bounds.height - bottomEdge + 36, view.safeAreaInsets.bottom + 24)
+        let insets = UIEdgeInsets(top: topInset,
+                                  left: pane.minX + 44,
+                                  bottom: bottomInset,
+                                  right: view.bounds.width - pane.maxX + 44)
         if mapView.cameraInsets != insets {
             mapView.cameraInsets = insets
         }
@@ -312,7 +346,45 @@ class MapHomeViewController: UIViewController {
         view.addSubview(unlocatedChipButton)
         unlocatedChipButton.translatesAutoresizingMaskIntoConstraints = false
 
+        view.addLayoutGuide(mapPaneGuide)
+        view.addLayoutGuide(controlPaneGuide)
+        let mapPaneLeft = mapPaneGuide.leftAnchor.constraint(equalTo: view.leftAnchor)
+        let mapPaneRight = mapPaneGuide.rightAnchor.constraint(equalTo: view.rightAnchor)
+        let mapPaneBottom = mapPaneGuide.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        let controlPaneLeft = controlPaneGuide.leftAnchor.constraint(equalTo: view.leftAnchor)
+        let controlPaneRight = controlPaneGuide.rightAnchor.constraint(equalTo: view.rightAnchor)
+        let controlPaneTop = controlPaneGuide.topAnchor.constraint(equalTo: view.topAnchor)
+        self.mapPaneLeft = mapPaneLeft
+        self.mapPaneRight = mapPaneRight
+        self.mapPaneBottom = mapPaneBottom
+        self.controlPaneLeft = controlPaneLeft
+        self.controlPaneRight = controlPaneRight
+        self.controlPaneTop = controlPaneTop
+
+        // The card hugs the safe area unless the control pane is narrower,
+        // in which case it stays inside the pane.
+        let cardLeadingPreferred = cardView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 16)
+        cardLeadingPreferred.priority = .defaultHigh
+        let cardTrailingPreferred = cardView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16)
+        cardTrailingPreferred.priority = .defaultHigh
+        // Laptop pose: keep the card below the fold if it fits.
+        let cardBelowFold = cardView.topAnchor.constraint(greaterThanOrEqualTo: controlPaneGuide.topAnchor, constant: 12)
+        cardBelowFold.priority = .defaultHigh
+
         NSLayoutConstraint.activate([
+            mapPaneLeft, mapPaneRight, mapPaneBottom,
+            mapPaneGuide.topAnchor.constraint(equalTo: view.topAnchor),
+            controlPaneLeft, controlPaneRight, controlPaneTop,
+            controlPaneGuide.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+
+            cardLeadingPreferred,
+            cardTrailingPreferred,
+            cardView.leadingAnchor.constraint(greaterThanOrEqualTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 16),
+            cardView.trailingAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
+            cardView.leftAnchor.constraint(greaterThanOrEqualTo: controlPaneGuide.leftAnchor, constant: 16),
+            cardView.rightAnchor.constraint(lessThanOrEqualTo: controlPaneGuide.rightAnchor, constant: -16),
+            cardBelowFold,
+
             mapView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             mapView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             mapView.topAnchor.constraint(equalTo: view.topAnchor),
@@ -334,7 +406,7 @@ class MapHomeViewController: UIViewController {
             menuButton.heightAnchor.constraint(equalToConstant: 34),
 
             statusStack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10),
-            statusStack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            statusStack.centerXAnchor.constraint(equalTo: mapPaneGuide.centerXAnchor),
             statusStack.leadingAnchor.constraint(greaterThanOrEqualTo: closeButton.trailingAnchor, constant: 8),
             statusStack.trailingAnchor.constraint(lessThanOrEqualTo: menuButton.leadingAnchor, constant: -8),
 
@@ -375,13 +447,45 @@ class MapHomeViewController: UIViewController {
             cardStack.topAnchor.constraint(equalTo: cardView.topAnchor, constant: 14),
             cardStack.bottomAnchor.constraint(equalTo: cardView.bottomAnchor, constant: -14),
 
-            cardView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 16),
-            cardView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
             cardView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -12),
 
-            unlocatedChipButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            unlocatedChipButton.centerXAnchor.constraint(equalTo: cardView.centerXAnchor),
             unlocatedChipButton.bottomAnchor.constraint(equalTo: cardView.topAnchor, constant: -12)
         ])
+    }
+
+    // MARK: - Fold
+
+    /// Moves the panes to either side of an iPhone Duo fold, or back to the
+    /// whole view when there is none. Called from the root view's constraint
+    /// pass, so only constants change here.
+    private func applyFold(_ division: CGRect?) {
+        let bounds = view.bounds
+        var mapLeft: CGFloat = 0, mapRight: CGFloat = 0, mapBottom: CGFloat = 0
+        var controlLeft: CGFloat = 0, controlRight: CGFloat = 0, controlTop: CGFloat = 0
+
+        if let fold = division, !fold.isEmpty {
+            if fold.width >= fold.height {
+                // Laptop pose: map on the upper half, card on the lower half.
+                mapBottom = -(bounds.height - fold.minY)
+                controlTop = fold.maxY
+            } else if view.effectiveUserInterfaceLayoutDirection == .leftToRight {
+                // Book pose: map on the leading side, card on the trailing side.
+                mapRight = -(bounds.width - fold.minX)
+                controlLeft = fold.maxX
+            } else {
+                mapLeft = fold.maxX
+                controlRight = -(bounds.width - fold.minX)
+            }
+        }
+
+        mapPaneLeft?.constant = mapLeft
+        mapPaneRight?.constant = mapRight
+        mapPaneBottom?.constant = mapBottom
+        controlPaneLeft?.constant = controlLeft
+        controlPaneRight?.constant = controlRight
+        controlPaneTop?.constant = controlTop
+        view.setNeedsLayout()
     }
 
     // MARK: - Selection

@@ -44,7 +44,10 @@ jobs:
 
   build:
     name: Build ${{ matrix.platform }}
-    runs-on: macos-15
+    # The iOS 27 SDK is required: TestFlight builds use it (and it makes the
+    # scene life cycle mandatory), and iPhone Duo APIs such as
+    # reservedRegions(kind:) only exist there.
+    runs-on: xcode-27
     strategy:
       fail-fast: false
       matrix:
@@ -68,7 +71,8 @@ jobs:
 
       - name: Select Xcode
         run: |
-          sudo xcode-select -s /Applications/Xcode.app
+          XCODE=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+          sudo xcode-select -s "${XCODE:-/Applications/Xcode.app}"
           xcodebuild -version
 
       - name: Write placeholder Developer.xcconfig
