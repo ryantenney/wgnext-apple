@@ -202,6 +202,14 @@ Optional map-based landing page (Proton VPN–inspired), additive to the classic
 - Shows animated flow arcs; two chained arcs for tunnel-in-tunnel; standby + hot-spare arcs for failover groups (live via group state IPC)
 - Regenerate embedded map data with `python3 scripts/generate-map-data.py`
 
+## iPhone Duo Layout (iOS)
+
+See `DESIGN-iphone-duo-layout.md` for the audit and the four-step plan (column-style split view, system bars instead of custom headers, UIScene life cycle, fold-aware Map Home).
+
+- `MainViewController` is a column-style `UISplitViewController(style: .doubleColumn)`. The detail column's placeholder is `EmptyDetailViewController`; `hasDetailContent` drives `topColumnForCollapsingToProposedTopColumn`.
+- `AppRouter.push()` always installs details with `setViewController(_:for: .secondary)` + `show(.secondary)`. Never push a detail onto the primary stack based on `isCollapsed`: on Duo the width class changes while a detail is showing.
+- No `userInterfaceIdiom`, orientation or `UIScreen.main` checks for layout; use size classes and container bounds. Fold-aware manual layout uses `reservedRegions(kind: .division)` behind `#available`.
+
 ## Warm Spare Cellular Failover
 
 Keeps a pre-warmed UDP socket on the cellular interface (`IP_BOUND_IF`) while Wi-Fi carries the tunnel; Wi-Fi loss becomes an atomic path flip inside the running provider (no rebind, no re-handshake, no `NEVPNStatus` transitions). iOS single-config tunnels only — failover groups and TiT are excluded. See `DESIGN-warm-spare-cellular-failover.md`.

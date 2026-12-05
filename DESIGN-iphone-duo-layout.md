@@ -59,7 +59,7 @@ replaced it). It is out of scope here.
 
 ## Plan
 
-### Step 1: Column-style split view and router cleanup
+### Step 1: Column-style split view and router cleanup (implemented)
 
 The highest-risk item, and worth doing for any iPhone that rotates between
 compact and regular widths (Plus/Max in landscape).
