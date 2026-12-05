@@ -49,6 +49,18 @@ def read_developer_xcconfig
   values
 end
 
+# The build number is the commit count (Sources/WireGuardApp/Config/
+# stamp-build-number.sh); confirm App Store Connect has that build.
+def verify_testflight_upload
+  expected = `git rev-list --count HEAD`.strip.to_i
+  app_id = read_developer_xcconfig["APP_ID_IOS"]
+  latest = latest_testflight_build_number(api_key_path: API_KEY_JSON, app_identifier: app_id)
+  unless latest.to_i >= expected
+    UI.user_error!("Upload reported an error and App Store Connect's latest build is #{latest}, not #{expected}")
+  end
+  UI.important("altool reported a spurious error after uploading; App Store Connect has build #{latest}, so the upload succeeded")
+end
+
 before_all do
   xcconfig = File.join(__dir__, "..", "Sources", "WireGuardApp", "Config", "Developer.xcconfig")
   unless File.exist?(xcconfig)
@@ -130,10 +142,19 @@ platform :ios do
       xcargs: auth_xcargs
     )
 
-    upload_to_testflight(
-      api_key_path: API_KEY_JSON,
-      skip_waiting_for_build_processing: true
-    )
+    begin
+      upload_to_testflight(
+        api_key_path: API_KEY_JSON,
+        skip_waiting_for_build_processing: true
+      )
+    rescue StandardError => e
+      # altool can print "Failed to create URL for
+      # 'CDUploaderStateInfoResumeFilePath'" after a successful upload, and
+      # upload_to_testflight fails on it. For that error only, check that the
+      # build reached App Store Connect instead of failing the lane.
+      raise unless e.message.include?("CDUploaderStateInfoResumeFilePath")
+      verify_testflight_upload
+    end
   end
 
   desc "Run SwiftLint"
