@@ -49,6 +49,7 @@ class MapHomeViewController: UIViewController {
 
     private let mapPaneGuide = UILayoutGuide()
     private let controlPaneGuide = UILayoutGuide()
+    private let visibleMapGuide = UILayoutGuide()
     private var mapPaneLeft: NSLayoutConstraint?
     private var mapPaneRight: NSLayoutConstraint?
     private var mapPaneBottom: NSLayoutConstraint?
@@ -93,6 +94,10 @@ class MapHomeViewController: UIViewController {
         label.font = .systemFont(ofSize: 22, weight: .bold)
         label.textColor = .white
         label.textAlignment = .center
+        // Narrow displays (the iPhone Duo outer display, long translations)
+        // shrink the title rather than truncate it.
+        label.adjustsFontSizeToFitWidth = true
+        label.minimumScaleFactor = 0.7
         return label
     }()
 
@@ -244,7 +249,9 @@ class MapHomeViewController: UIViewController {
 
         // Frame the map inside its pane, clear of the status header and, when
         // the card shares the pane (no fold, or laptop pose), clear of the card.
-        let pane = mapPaneGuide.layoutFrame
+        // Use the safe-area part of the pane so the pin centers in what is
+        // visible, in line with the card and the status header.
+        let pane = visibleMapGuide.layoutFrame
         let card = cardView.frame
         let cardSharesPane = card.minX < pane.maxX && card.maxX > pane.minX
         let bottomEdge = cardSharesPane ? min(card.minY, pane.maxY) : pane.maxY
@@ -371,7 +378,25 @@ class MapHomeViewController: UIViewController {
         let cardBelowFold = cardView.topAnchor.constraint(greaterThanOrEqualTo: controlPaneGuide.topAnchor, constant: 12)
         cardBelowFold.priority = .defaultHigh
 
+        // The part of the map pane outside the safe-area insets. The status
+        // header centers on it, so a side inset (the iPhone Duo outer display
+        // puts the status bar in a vertical strip) doesn't push the title
+        // into the menu button.
+        view.addLayoutGuide(visibleMapGuide)
+        let visibleLeftHug = visibleMapGuide.leftAnchor.constraint(equalTo: mapPaneGuide.leftAnchor)
+        visibleLeftHug.priority = .defaultLow
+        let visibleRightHug = visibleMapGuide.rightAnchor.constraint(equalTo: mapPaneGuide.rightAnchor)
+        visibleRightHug.priority = .defaultLow
+
         NSLayoutConstraint.activate([
+            visibleMapGuide.leftAnchor.constraint(greaterThanOrEqualTo: mapPaneGuide.leftAnchor),
+            visibleMapGuide.leftAnchor.constraint(greaterThanOrEqualTo: view.safeAreaLayoutGuide.leftAnchor),
+            visibleMapGuide.rightAnchor.constraint(lessThanOrEqualTo: mapPaneGuide.rightAnchor),
+            visibleMapGuide.rightAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.rightAnchor),
+            visibleMapGuide.topAnchor.constraint(equalTo: mapPaneGuide.topAnchor),
+            visibleMapGuide.bottomAnchor.constraint(equalTo: mapPaneGuide.bottomAnchor),
+            visibleLeftHug, visibleRightHug,
+
             mapPaneLeft, mapPaneRight, mapPaneBottom,
             mapPaneGuide.topAnchor.constraint(equalTo: view.topAnchor),
             controlPaneLeft, controlPaneRight, controlPaneTop,
@@ -406,7 +431,7 @@ class MapHomeViewController: UIViewController {
             menuButton.heightAnchor.constraint(equalToConstant: 34),
 
             statusStack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10),
-            statusStack.centerXAnchor.constraint(equalTo: mapPaneGuide.centerXAnchor),
+            statusStack.centerXAnchor.constraint(equalTo: visibleMapGuide.centerXAnchor),
             statusStack.leadingAnchor.constraint(greaterThanOrEqualTo: closeButton.trailingAnchor, constant: 8),
             statusStack.trailingAnchor.constraint(lessThanOrEqualTo: menuButton.leadingAnchor, constant: -8),
 

@@ -16,6 +16,15 @@ class TunnelEditKeyValueCell: KeyValueCell {
         // set a CR priority > the 0.4-constraint's priority.
         widthRatioConstraint.priority = .defaultHigh + 1
         widthRatioConstraint.isActive = true
+
+        // On wide layouts (iPhone Duo inner display, landscape, iPad) 40% of
+        // the row puts the right-aligned key in the middle of the screen, far
+        // from its value. Cap the key column; the key's compression
+        // resistance outranks the cap, so a long or localized key still fits.
+        let maxWidthConstraint = keyLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 180)
+        maxWidthConstraint.priority = .defaultHigh + 2
+        maxWidthConstraint.isActive = true
+        keyLabel.setContentCompressionResistancePriority(.defaultHigh + 3, for: .horizontal)
     }
 
     required init?(coder aDecoder: NSCoder) {
