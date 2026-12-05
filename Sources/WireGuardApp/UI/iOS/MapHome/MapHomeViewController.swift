@@ -5,6 +5,16 @@ import UIKit
 
 /// A pill-shaped button that pads its intrinsic size, replacing the
 /// deprecated contentEdgeInsets.
+/// How the Map Home card shows its action: title, colors, and whether it is
+/// the full-width button or the compact pill in the tunnel row.
+private struct CardActionStyle {
+    let title: String
+    let isEnabled: Bool
+    let background: UIColor
+    let titleColor: UIColor
+    let compact: Bool
+}
+
 private class ChipButton: UIButton {
     override var intrinsicContentSize: CGSize {
         let size = super.intrinsicContentSize
@@ -53,8 +63,13 @@ class MapHomeViewController: UIViewController {
     private let visibleControlGuide = UILayoutGuide()
 
     /// Widest the card gets on wide displays (iPhone Duo inner display,
-    /// landscape). Matches the card on the widest portrait iPhone.
-    private static let maxCardWidth: CGFloat = 440
+    /// landscape).
+    private static let maxCardWidth: CGFloat = 560
+
+    // The status header centers on the card when they share a pane (no fold,
+    // laptop pose) and on the map pane in the book pose; `applyFold` switches.
+    private var headerCenteredOnCard: NSLayoutConstraint?
+    private var headerCenteredOnMapPane: NSLayoutConstraint?
     private var mapPaneLeft: NSLayoutConstraint?
     private var mapPaneRight: NSLayoutConstraint?
     private var mapPaneBottom: NSLayoutConstraint?
@@ -190,6 +205,23 @@ class MapHomeViewController: UIViewController {
         return button
     }()
 
+    /// Stands in for `connectButton` once a connection is under way
+    /// (Cancel, Disconnect): a small pill in the tunnel row, so the card's
+    /// space goes to the connection's details rather than to its off switch.
+    private let compactActionButton: UIButton = {
+        let button = ChipButton(type: .system)
+        button.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
+        button.titleLabel?.adjustsFontForContentSizeCategory = false
+        button.layer.cornerRadius = 15
+        button.isHidden = true
+        button.setContentCompressionResistancePriority(.required, for: .horizontal)
+        button.setContentHuggingPriority(.required, for: .horizontal)
+        return button
+    }()
+
+    /// Keeps the row's text clear of `compactActionButton` while it shows.
+    private var textClearsCompactAction: NSLayoutConstraint?
+
     private let unlocatedChipButton: UIButton = {
         let button = ChipButton(type: .system)
         button.titleLabel?.font = .systemFont(ofSize: 13, weight: .semibold)
@@ -238,6 +270,7 @@ class MapHomeViewController: UIViewController {
 
         closeButton.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
         connectButton.addTarget(self, action: #selector(connectTapped), for: .touchUpInside)
+        compactActionButton.addTarget(self, action: #selector(connectTapped), for: .touchUpInside)
         unlocatedChipButton.addTarget(self, action: #selector(unlocatedChipTapped), for: .touchUpInside)
         menuButton.menu = UIMenu(children: [
             UIDeferredMenuElement.uncached { [weak self] completion in
@@ -264,11 +297,17 @@ class MapHomeViewController: UIViewController {
 
         // Frame the map inside its pane, clear of the status header and, when
         // the card shares the pane (no fold, or laptop pose), clear of the card.
-        // Use the safe-area part of the pane so the pin centers in what is
-        // visible, in line with the card and the status header.
-        let pane = visibleMapGuide.layoutFrame
+        // Use the safe-area part of the pane so the pin stays in what is
+        // visible.
+        var pane = visibleMapGuide.layoutFrame
         let card = cardView.frame
         let cardSharesPane = card.minX < pane.maxX && card.maxX > pane.minX
+        if cardSharesPane {
+            // Narrow the frame to be symmetric about the card's center, so
+            // the pin lines up with the card and the header.
+            let halfWidth = max(0, min(card.midX - pane.minX, pane.maxX - card.midX))
+            pane = CGRect(x: card.midX - halfWidth, y: pane.minY, width: halfWidth * 2, height: pane.height)
+        }
         let bottomEdge = cardSharesPane ? min(card.minY, pane.maxY) : pane.maxY
         let topInset = max((statusStackView?.frame.maxY ?? 130) + 28, pane.minY + 28)
         let bottomInset = max(view.bounds.height - bottomEdge + 36, view.safeAreaInsets.bottom + 24)
@@ -339,7 +378,7 @@ class MapHomeViewController: UIViewController {
         view.addSubview(menuButton)
         menuButton.translatesAutoresizingMaskIntoConstraints = false
 
-        let selectionTextStack = UIStackView(arrangedSubviews: [selectionNameLabel, selectionDetailLabel, selectionStatsLabel])
+        let selectionTextStack = UIStackView(arrangedSubviews: [selectionNameLabel, selectionDetailLabel])
         selectionTextStack.axis = .vertical
         selectionTextStack.alignment = .leading
         selectionTextStack.spacing = 2
@@ -350,12 +389,21 @@ class MapHomeViewController: UIViewController {
         let selectorRow = UIView()
         selectorRow.addSubview(kindIconContainer)
         kindIconContainer.translatesAutoresizingMaskIntoConstraints = false
-        selectorRow.addSubview(selectionTextStack)
-        selectionTextStack.translatesAutoresizingMaskIntoConstraints = false
+        // Name and route on top, beside the action and chevron; traffic
+        // underneath across the row's full width.
+        let selectionTextColumn = UIStackView(arrangedSubviews: [selectionTextStack, selectionStatsLabel])
+        selectionTextColumn.axis = .vertical
+        selectionTextColumn.alignment = .leading
+        selectionTextColumn.spacing = 2
+        selectorRow.addSubview(selectionTextColumn)
+        selectionTextColumn.translatesAutoresizingMaskIntoConstraints = false
         selectorRow.addSubview(selectorChevronView)
         selectorChevronView.translatesAutoresizingMaskIntoConstraints = false
         selectorRow.addSubview(selectorButton)
         selectorButton.translatesAutoresizingMaskIntoConstraints = false
+        selectorRow.addSubview(compactActionButton)
+        compactActionButton.translatesAutoresizingMaskIntoConstraints = false
+        textClearsCompactAction = selectionTextStack.trailingAnchor.constraint(lessThanOrEqualTo: compactActionButton.leadingAnchor, constant: -10)
 
         let cardStack = UIStackView(arrangedSubviews: [selectorRow, connectButton])
         cardStack.axis = .vertical
@@ -383,6 +431,10 @@ class MapHomeViewController: UIViewController {
         self.controlPaneRight = controlPaneRight
         self.controlPaneTop = controlPaneTop
 
+        // Below required so the card stack can collapse it while hidden.
+        let connectButtonHeight = connectButton.heightAnchor.constraint(equalToConstant: 52)
+        connectButtonHeight.priority = .required - 1
+
         // 48 pt unless the text needs more (the stats line while connected).
         let selectorRowCompact = selectorRow.heightAnchor.constraint(equalToConstant: 48)
         selectorRowCompact.priority = .defaultLow
@@ -396,6 +448,20 @@ class MapHomeViewController: UIViewController {
         visibleControlRightHug.priority = .defaultLow
         let cardFillsPane = cardView.widthAnchor.constraint(equalTo: visibleControlGuide.widthAnchor, constant: -32)
         cardFillsPane.priority = .defaultHigh
+        // Once capped, the card centers on the whole pane (the screen when
+        // there is no fold) rather than the safe area, moving aside only as
+        // far as a side inset requires.
+        let cardCenteredOnPane = cardView.centerXAnchor.constraint(equalTo: controlPaneGuide.centerXAnchor)
+        cardCenteredOnPane.priority = .defaultHigh - 10
+
+        // Header and card share an axis; the header moves off it only as far
+        // as the close/menu buttons or a side inset require.
+        let headerCenteredOnCard = statusStack.centerXAnchor.constraint(equalTo: cardView.centerXAnchor)
+        headerCenteredOnCard.priority = .defaultHigh - 10
+        let headerCenteredOnMapPane = statusStack.centerXAnchor.constraint(equalTo: visibleMapGuide.centerXAnchor)
+        headerCenteredOnMapPane.priority = .defaultHigh - 10
+        self.headerCenteredOnCard = headerCenteredOnCard
+        self.headerCenteredOnMapPane = headerCenteredOnMapPane
         // Laptop pose: keep the card below the fold if it fits.
         let cardBelowFold = cardView.topAnchor.constraint(greaterThanOrEqualTo: controlPaneGuide.topAnchor, constant: 12)
         cardBelowFold.priority = .defaultHigh
@@ -432,8 +498,9 @@ class MapHomeViewController: UIViewController {
             visibleControlGuide.bottomAnchor.constraint(equalTo: controlPaneGuide.bottomAnchor),
             visibleControlLeftHug, visibleControlRightHug,
 
-            cardView.centerXAnchor.constraint(equalTo: visibleControlGuide.centerXAnchor),
-            cardView.widthAnchor.constraint(lessThanOrEqualTo: visibleControlGuide.widthAnchor, constant: -32),
+            cardView.leftAnchor.constraint(greaterThanOrEqualTo: visibleControlGuide.leftAnchor, constant: 16),
+            cardView.rightAnchor.constraint(lessThanOrEqualTo: visibleControlGuide.rightAnchor, constant: -16),
+            cardCenteredOnPane,
             cardView.widthAnchor.constraint(lessThanOrEqualToConstant: MapHomeViewController.maxCardWidth),
             cardFillsPane,
             cardBelowFold,
@@ -459,7 +526,9 @@ class MapHomeViewController: UIViewController {
             menuButton.heightAnchor.constraint(equalToConstant: 34),
 
             statusStack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10),
-            statusStack.centerXAnchor.constraint(equalTo: visibleMapGuide.centerXAnchor),
+            headerCenteredOnCard,
+            statusStack.leftAnchor.constraint(greaterThanOrEqualTo: visibleMapGuide.leftAnchor),
+            statusStack.rightAnchor.constraint(lessThanOrEqualTo: visibleMapGuide.rightAnchor),
             statusStack.leadingAnchor.constraint(greaterThanOrEqualTo: closeButton.trailingAnchor, constant: 8),
             statusStack.trailingAnchor.constraint(lessThanOrEqualTo: menuButton.leadingAnchor, constant: -8),
 
@@ -474,19 +543,25 @@ class MapHomeViewController: UIViewController {
             statusPillLabel.bottomAnchor.constraint(equalTo: statusPillContainer.bottomAnchor, constant: -6),
 
             kindIconContainer.leadingAnchor.constraint(equalTo: selectorRow.leadingAnchor),
-            kindIconContainer.centerYAnchor.constraint(equalTo: selectorRow.centerYAnchor),
+            kindIconContainer.centerYAnchor.constraint(equalTo: selectionTextStack.centerYAnchor),
             kindIconContainer.widthAnchor.constraint(equalToConstant: 36),
             kindIconContainer.heightAnchor.constraint(equalToConstant: 36),
             kindIconView.centerXAnchor.constraint(equalTo: kindIconContainer.centerXAnchor),
             kindIconView.centerYAnchor.constraint(equalTo: kindIconContainer.centerYAnchor),
 
-            selectionTextStack.leadingAnchor.constraint(equalTo: kindIconContainer.trailingAnchor, constant: 12),
-            selectionTextStack.centerYAnchor.constraint(equalTo: selectorRow.centerYAnchor),
-            selectionTextStack.topAnchor.constraint(greaterThanOrEqualTo: selectorRow.topAnchor),
+            selectionTextColumn.leadingAnchor.constraint(equalTo: kindIconContainer.trailingAnchor, constant: 12),
+            selectionTextColumn.centerYAnchor.constraint(equalTo: selectorRow.centerYAnchor),
+            selectionTextColumn.topAnchor.constraint(greaterThanOrEqualTo: selectorRow.topAnchor),
+            selectionTextColumn.trailingAnchor.constraint(lessThanOrEqualTo: selectorRow.trailingAnchor, constant: -4),
+            kindIconContainer.topAnchor.constraint(greaterThanOrEqualTo: selectorRow.topAnchor),
             selectionTextStack.trailingAnchor.constraint(lessThanOrEqualTo: selectorChevronView.leadingAnchor, constant: -8),
 
             selectorChevronView.trailingAnchor.constraint(equalTo: selectorRow.trailingAnchor, constant: -4),
-            selectorChevronView.centerYAnchor.constraint(equalTo: selectorRow.centerYAnchor),
+            selectorChevronView.centerYAnchor.constraint(equalTo: selectionTextStack.centerYAnchor),
+
+            compactActionButton.trailingAnchor.constraint(equalTo: selectorChevronView.leadingAnchor, constant: -12),
+            compactActionButton.centerYAnchor.constraint(equalTo: selectionTextStack.centerYAnchor),
+            compactActionButton.heightAnchor.constraint(equalToConstant: 30),
 
             selectorButton.leadingAnchor.constraint(equalTo: selectorRow.leadingAnchor),
             selectorButton.trailingAnchor.constraint(equalTo: selectorRow.trailingAnchor),
@@ -495,7 +570,7 @@ class MapHomeViewController: UIViewController {
 
             selectorRow.heightAnchor.constraint(greaterThanOrEqualToConstant: 48),
             selectorRowCompact,
-            connectButton.heightAnchor.constraint(equalToConstant: 52),
+            connectButtonHeight,
 
             cardStack.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 16),
             cardStack.trailingAnchor.constraint(equalTo: cardView.trailingAnchor, constant: -16),
@@ -518,6 +593,7 @@ class MapHomeViewController: UIViewController {
         let bounds = view.bounds
         var mapLeft: CGFloat = 0, mapRight: CGFloat = 0, mapBottom: CGFloat = 0
         var controlLeft: CGFloat = 0, controlRight: CGFloat = 0, controlTop: CGFloat = 0
+        var isBookPose = false
 
         if let fold = division, !fold.isEmpty {
             if fold.width >= fold.height {
@@ -526,9 +602,11 @@ class MapHomeViewController: UIViewController {
                 controlTop = fold.maxY
             } else if view.effectiveUserInterfaceLayoutDirection == .leftToRight {
                 // Book pose: map on the leading side, card on the trailing side.
+                isBookPose = true
                 mapRight = -(bounds.width - fold.minX)
                 controlLeft = fold.maxX
             } else {
+                isBookPose = true
                 mapLeft = fold.maxX
                 controlRight = -(bounds.width - fold.minX)
             }
@@ -540,6 +618,14 @@ class MapHomeViewController: UIViewController {
         controlPaneLeft?.constant = controlLeft
         controlPaneRight?.constant = controlRight
         controlPaneTop?.constant = controlTop
+        // Deactivate first so the two are never active together.
+        if isBookPose {
+            headerCenteredOnCard?.isActive = false
+            headerCenteredOnMapPane?.isActive = true
+        } else {
+            headerCenteredOnMapPane?.isActive = false
+            headerCenteredOnCard?.isActive = true
+        }
         view.setNeedsLayout()
     }
 
@@ -674,7 +760,7 @@ class MapHomeViewController: UIViewController {
 
     private func refreshUI(animated: Bool) {
         updateHeader(animated: animated)
-        updateCard()
+        updateCard(animated: animated)
         refreshScene(animated: animated)
     }
 
@@ -771,16 +857,14 @@ class MapHomeViewController: UIViewController {
         }
     }
 
-    private func updateCard() {
+    private func updateCard(animated: Bool = false) {
         guard let tunnel = selectedTunnel else {
             kindIconView.image = UIImage(systemName: "lock.shield")
             selectionNameLabel.text = tr("mapHomeNoTunnelsTitle")
             selectionDetailLabel.text = tr("mapHomeNoTunnelsDetail")
             setSelectionStats(nil)
-            connectButton.setTitle("Connect", for: .normal)
-            connectButton.isEnabled = false
-            connectButton.backgroundColor = UIColor(white: 1, alpha: 0.1)
-            connectButton.setTitleColor(UIColor(white: 1, alpha: 0.4), for: .normal)
+            setAction(CardActionStyle(title: "Connect", isEnabled: false, background: UIColor(white: 1, alpha: 0.1),
+                                      titleColor: UIColor(white: 1, alpha: 0.4), compact: false), animated: animated)
             return
         }
 
@@ -797,27 +881,47 @@ class MapHomeViewController: UIViewController {
         selectionDetailLabel.text = detail.text
         setSelectionStats(detail.stats)
 
+        // Connect is the card's main action; once a connection is under way
+        // its controls shrink into the row.
         switch tunnel.status {
         case .inactive:
-            connectButton.setTitle("Connect", for: .normal)
-            connectButton.isEnabled = true
-            connectButton.backgroundColor = MapPalette.accent
-            connectButton.setTitleColor(.white, for: .normal)
+            setAction(CardActionStyle(title: "Connect", isEnabled: true, background: MapPalette.accent,
+                                      titleColor: .white, compact: false), animated: animated)
         case .activating, .waiting:
-            connectButton.setTitle("Cancel", for: .normal)
-            connectButton.isEnabled = true
-            connectButton.backgroundColor = MapPalette.accent.withAlphaComponent(0.5)
-            connectButton.setTitleColor(.white, for: .normal)
+            setAction(CardActionStyle(title: "Cancel", isEnabled: true, background: MapPalette.accent.withAlphaComponent(0.5),
+                                      titleColor: .white, compact: true), animated: animated)
         case .active, .restarting, .reasserting:
-            connectButton.setTitle("Disconnect", for: .normal)
-            connectButton.isEnabled = true
-            connectButton.backgroundColor = UIColor(white: 1, alpha: 0.14)
-            connectButton.setTitleColor(.white, for: .normal)
+            setAction(CardActionStyle(title: "Disconnect", isEnabled: true, background: UIColor(white: 1, alpha: 0.14),
+                                      titleColor: .white, compact: true), animated: animated)
         case .deactivating:
-            connectButton.setTitle("Disconnecting…", for: .normal)
-            connectButton.isEnabled = false
-            connectButton.backgroundColor = UIColor(white: 1, alpha: 0.1)
-            connectButton.setTitleColor(UIColor(white: 1, alpha: 0.5), for: .normal)
+            setAction(CardActionStyle(title: "Disconnecting…", isEnabled: false, background: UIColor(white: 1, alpha: 0.1),
+                                      titleColor: UIColor(white: 1, alpha: 0.5), compact: true), animated: animated)
+        }
+    }
+
+    /// Styles the card's action and shows it either as the full-width
+    /// `connectButton` or as `compactActionButton` in the tunnel row.
+    private func setAction(_ style: CardActionStyle, animated: Bool) {
+        let compact = style.compact
+        let button = compact ? compactActionButton : connectButton
+        button.setTitle(style.title, for: .normal)
+        button.isEnabled = style.isEnabled
+        button.backgroundColor = style.background
+        button.setTitleColor(style.titleColor, for: .normal)
+
+        guard compactActionButton.isHidden == compact else { return }
+        let changes = {
+            self.connectButton.isHidden = compact
+            self.connectButton.alpha = compact ? 0 : 1
+            self.compactActionButton.isHidden = !compact
+            self.compactActionButton.alpha = compact ? 1 : 0
+            self.textClearsCompactAction?.isActive = compact
+            self.view.layoutIfNeeded()
+        }
+        if animated && view.window != nil {
+            UIView.animate(withDuration: 0.25, delay: 0, options: [.beginFromCurrentState], animations: changes)
+        } else {
+            changes()
         }
     }
 
