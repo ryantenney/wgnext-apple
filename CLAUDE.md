@@ -208,6 +208,7 @@ See `DESIGN-iphone-duo-layout.md` for the audit and the four-step plan (column-s
 
 - `MainViewController` is a column-style `UISplitViewController(style: .doubleColumn)`. The detail column's placeholder is `EmptyDetailViewController`; `hasDetailContent` drives `topColumnForCollapsingToProposedTopColumn`.
 - `AppRouter.push()` always installs details with `setViewController(_:for: .secondary)` + `show(.secondary)`. Never push a detail onto the primary stack based on `isCollapsed`: on Duo the width class changes while a detail is showing.
+- The app uses the UIScene life cycle (mandatory with the iOS 27 SDK; without it the app crashes at launch). `SceneDelegate` owns the window, file opens, quick actions and state restoration; `AppDelegate` keeps logging, Spotlight indexing and notification handling. Cold-launch URLs and shortcut items arrive in `connectionOptions`, not the delegate callbacks.
 - No `userInterfaceIdiom`, orientation or `UIScreen.main` checks for layout; use size classes and container bounds. Fold-aware manual layout uses `reservedRegions(kind: .division)` behind `#available`.
 
 ## Warm Spare Cellular Failover

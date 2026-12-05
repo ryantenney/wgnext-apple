@@ -25,7 +25,7 @@ private struct RootView: View {
 }
 
 /// The master-column root: hosts the SwiftUI Home, owns the theme/router/store,
-/// and exposes the shim methods `MainViewController`/`AppDelegate` call.
+/// and exposes the shim methods `MainViewController`/`SceneDelegate` call.
 final class TunnelsHomeHostingController: UIHostingController<AnyView> {
     let theme: AppTheme
     let router: AppRouter
@@ -92,7 +92,7 @@ final class TunnelsHomeHostingController: UIHostingController<AnyView> {
         }
     }
 
-    // MARK: - Shims used by MainViewController / AppDelegate
+    // MARK: - Shims used by MainViewController / SceneDelegate
 
     func allTunnelNames() -> [String] {
         router.store?.allTunnelNames() ?? []

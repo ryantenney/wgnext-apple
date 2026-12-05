@@ -6,13 +6,12 @@ import UIKit
 import UserNotifications
 import os.log
 
-@UIApplicationMain
+@main
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
-    var window: UIWindow?
-    var rootTabBarVC: RootTabBarController?
-    var mainVC: MainViewController?
-    var isLaunchedForSpecificAction = false
+    /// Set when a captive-portal notification is tapped before the window
+    /// scene has connected; the scene picks it up in `sceneDidConnect(_:)`.
+    private var pendingCaptivePortalSignIn = false
 
     func application(_ application: UIApplication, willFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         Logger.configureGlobal(tagged: "APP", withFilePath: FileManager.logFileURL?.path)
@@ -27,56 +26,30 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             actions: [], intentIdentifiers: [])
         notificationCenter.setNotificationCategories([captivePortalCategory])
 
-        if let launchOptions = launchOptions {
-            if launchOptions[.url] != nil || launchOptions[.shortcutItem] != nil {
-                isLaunchedForSpecificAction = true
-            }
-        }
-
-        let window = UIWindow(frame: UIScreen.main.bounds)
-        self.window = window
-
-        let rootTabBarVC = RootTabBarController()
-        window.rootViewController = rootTabBarVC
-        window.makeKeyAndVisible()
-
-        self.rootTabBarVC = rootTabBarVC
-        self.mainVC = rootTabBarVC.mainVC
-
+        // The window, file opens, quick actions and state restoration live in SceneDelegate.
         return true
     }
 
-    func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
-        showTunnelsTab()
-        mainVC?.importFromDisposableFile(url: url)
-        return true
+    /// Mirrors the Info.plist scene manifest, so the scene delegate is found
+    /// even if the manifest's class name fails to resolve.
+    func application(_ application: UIApplication,
+                     configurationForConnecting connectingSceneSession: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+        configuration.delegateClass = SceneDelegate.self
+        return configuration
     }
 
-    private func showTunnelsTab() {
-        if let rootTabBarVC = rootTabBarVC {
-            rootTabBarVC.selectedViewController = rootTabBarVC.mainVC
+    /// The app's single window scene, once connected.
+    private var sceneDelegate: SceneDelegate? {
+        UIApplication.shared.connectedScenes.lazy.compactMap { $0.delegate as? SceneDelegate }.first
+    }
+
+    func sceneDidConnect(_ sceneDelegate: SceneDelegate) {
+        if pendingCaptivePortalSignIn {
+            pendingCaptivePortalSignIn = false
+            sceneDelegate.presentCaptivePortalSignIn()
         }
-    }
-
-    func applicationDidBecomeActive(_ application: UIApplication) {
-        mainVC?.refreshTunnelConnectionStatuses()
-        mainVC?.tunnelsManager?.updateWidgetStatus()
-    }
-
-    func applicationWillResignActive(_ application: UIApplication) {
-        guard let allTunnelNames = mainVC?.allTunnelNames() else { return }
-        application.shortcutItems = QuickActionItem.createItems(allTunnelNames: allTunnelNames)
-    }
-
-    func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
-        guard shortcutItem.type == QuickActionItem.type else {
-            completionHandler(false)
-            return
-        }
-        let tunnelName = shortcutItem.localizedTitle
-        showTunnelsTab()
-        mainVC?.showTunnelDetailForTunnel(named: tunnelName, animated: false, shouldToggleStatus: true)
-        completionHandler(true)
     }
 }
 
@@ -92,30 +65,12 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
                                 didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
         if response.notification.request.content.categoryIdentifier == NotificationSettings.captivePortalCategoryIdentifier {
-            mainVC?.presentCaptivePortalSignIn()
+            if let sceneDelegate = sceneDelegate {
+                sceneDelegate.presentCaptivePortalSignIn()
+            } else {
+                pendingCaptivePortalSignIn = true
+            }
         }
         completionHandler()
-    }
-}
-
-extension AppDelegate {
-    func application(_ application: UIApplication, shouldSaveApplicationState coder: NSCoder) -> Bool {
-        return true
-    }
-
-    func application(_ application: UIApplication, shouldRestoreApplicationState coder: NSCoder) -> Bool {
-        return !self.isLaunchedForSpecificAction
-    }
-
-    func application(_ application: UIApplication, viewControllerWithRestorationIdentifierPath identifierComponents: [String], coder: NSCoder) -> UIViewController? {
-        guard let vcIdentifier = identifierComponents.last else { return nil }
-        if vcIdentifier.hasPrefix("TunnelDetailVC:") {
-            let tunnelName = String(vcIdentifier.suffix(vcIdentifier.count - "TunnelDetailVC:".count))
-            // The detail screen is SwiftUI now, so it can't be handed back here.
-            // Route through the home host instead, which pushes it once the
-            // tunnels manager is ready.
-            mainVC?.showTunnelDetailForTunnel(named: tunnelName, animated: false, shouldToggleStatus: false)
-        }
-        return nil
     }
 }

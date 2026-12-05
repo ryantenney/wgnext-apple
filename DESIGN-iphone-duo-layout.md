@@ -128,29 +128,50 @@ Verification:
 4. Opening a tunnel when collapsed shows a standard (small) title.
 5. The Add Tunnel sheet shows one grabber and no gap above the title.
 
-### Step 3: UIScene life cycle
+### Step 3: UIScene life cycle (implemented)
 
 Required independently of Duo: building with the iOS 27 SDK (needed for
-full-bleed on Duo) makes the scene-based life cycle mandatory, or the app
-fails to launch (TN3187). Single scene only; multiple windows are not a goal.
+full-bleed on Duo) makes the scene-based life cycle mandatory (TN3187). TestFlight
+build 1425, archived with Xcode 27.2, crashed at launch on iOS 27.2.1 in
+`_UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption` for exactly this
+reason. Single scene only; multiple windows are not a goal.
 
-- Add `SceneDelegate` and `UIApplicationSceneManifest` to the iOS Info.plist
-  (`UIApplicationSupportsMultipleScenes = false`).
-- Create the window from the `UIWindowScene` in
-  `scene(_:willConnectTo:options:)`; build `RootTabBarController` there.
-- Move entry points from `AppDelegate`:
-  `application(_:open:options:)` → `scene(_:openURLContexts:)`;
-  shortcut items → `windowScene(_:performActionFor:completionHandler:)` plus
-  `connectionOptions.shortcutItem`; foreground refresh and quick-action
-  rebuilding → `sceneDidBecomeActive` / `sceneWillResignActive`. Cold-launch
-  file opens arrive in `connectionOptions.urlContexts`.
-- Notification taps (captive portal) keep `UNUserNotificationCenterDelegate`
-  on `AppDelegate` but resolve the root controller through the active scene.
-- The app-level restoration hooks (`shouldSaveApplicationState`,
-  `viewControllerWithRestorationIdentifierPath`) are not called for
-  scene-based apps. The only thing they restore today is the last tunnel
-  detail; reimplement that with `stateRestorationActivity(for:)` and
-  `connectionOptions` / `scene.session.stateRestorationActivity`, or drop it.
+- `Info.plist` has a `UIApplicationSceneManifest` (one window scene,
+  `$(PRODUCT_MODULE_NAME).SceneDelegate`, multiple scenes off).
+  `AppDelegate.application(_:configurationForConnecting:options:)` returns the
+  same configuration with `delegateClass` set, so the scene delegate is found
+  even if the class name in the plist fails to resolve.
+- `SceneDelegate` (`UI/iOS/SceneDelegate.swift`) creates the window and
+  `RootTabBarController` in `scene(_:willConnectTo:options:)` and owns:
+  file opens (`scene(_:openURLContexts:)`, `connectionOptions.urlContexts` at
+  cold launch), quick actions (`windowScene(_:performActionFor:)`,
+  `connectionOptions.shortcutItem` at cold launch), status refresh
+  (`sceneDidBecomeActive`) and quick-action rebuilding
+  (`sceneWillResignActive`).
+- `AppDelegate` keeps logging, Spotlight indexing and the
+  `UNUserNotificationCenterDelegate`. A captive-portal notification tap goes
+  to the connected `SceneDelegate`; if none has connected yet it is held and
+  delivered from `sceneDidConnect(_:)`.
+- State restoration: the app-level hooks are gone. `SceneDelegate`
+  returns an `NSUserActivity` (`<bundle id>.restoration`, declared in
+  `NSUserActivityTypes`) naming the tunnel or group whose detail is showing
+  (`MainViewController.displayedDetailTunnelName`, read from
+  `ThemedHostingController.tunnelName`), and reopens it at the next launch
+  unless the launch was for a file or quick action.
+- `MainViewController.onTunnelsManagerReady` (a single closure) became a queue,
+  so a cold launch that both restores a detail and opens a file or quick action
+  no longer drops all but the last.
+- `@UIApplicationMain` became `@main`.
+
+Spotlight only indexes an "open the app" item and there is no widget deep link
+or URL scheme, so there is no `scene(_:continue:)` handling to add.
+
+Verification: archive with Xcode 27.2, install the Release build, and launch
+from the Home Screen without the debugger (Xcode-attached runs may only log the
+runtime issue). Then: cold launch; `.conf` / `.zip` open from Files and the
+share sheet, both cold and while running; a Home Screen quick action, cold and
+while running; captive-portal notification tap, cold and while running; kill
+the app on a tunnel detail and relaunch (detail reopens).
 
 ### Step 4: Map Home and the fold
 

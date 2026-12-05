@@ -42,6 +42,7 @@ final class AppRouter: NSObject, ObservableObject {
     private func makeDetailHost<Content: View>(_ view: Content, title: String) -> ThemedHostingController {
         let controller = ThemedHostingController(rootView: AnyView(wrap(view)))
         controller.navigationItem.title = title
+        controller.tunnelName = title
         return controller
     }
 
@@ -440,7 +441,10 @@ extension AppRouter: TunnelInTunnelEditDelegate {
 
 /// Hosting controller for the redesign's SwiftUI screens. Titles and bar
 /// buttons go on `navigationItem` so the system owns bar placement.
-final class ThemedHostingController: UIHostingController<AnyView> {}
+final class ThemedHostingController: UIHostingController<AnyView> {
+    /// The tunnel or group a detail screen shows; used for scene state restoration.
+    var tunnelName: String?
+}
 
 /// Injects the store into the SwiftUI environment only once it exists.
 private struct OptionalStoreEnvironment: ViewModifier {

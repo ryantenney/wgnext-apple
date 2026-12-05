@@ -7,7 +7,9 @@ import UIKit
 class MainViewController: UISplitViewController {
 
     var tunnelsManager: TunnelsManager?
-    var onTunnelsManagerReady: ((TunnelsManager) -> Void)?
+    /// Work waiting for the tunnels manager (cold-launch file opens, quick
+    /// actions, restoration). Several can queue up at launch.
+    private var pendingTunnelsManagerActions: [(TunnelsManager) -> Void] = []
     var homeHost: TunnelsHomeHostingController?
 
     init() {
@@ -30,6 +32,19 @@ class MainViewController: UISplitViewController {
         restorationIdentifier = "MainVC"
         masterNC.restorationIdentifier = "MasterNC"
         detailNC.restorationIdentifier = "DetailNC"
+    }
+
+    /// Name of the tunnel or group whose detail is on screen, if any. When
+    /// collapsed, a detail the user has navigated back from doesn't count.
+    var displayedDetailTunnelName: String? {
+        guard hasDetailContent,
+              let detailNC = viewController(for: .secondary) as? UINavigationController,
+              let detailHost = detailNC.viewControllers.first as? ThemedHostingController else { return nil }
+        if isCollapsed, let primaryNC = viewController(for: .primary) as? UINavigationController,
+           primaryNC.topViewController === homeHost {
+            return nil
+        }
+        return detailHost.tunnelName
     }
 
     /// True when the detail column holds a real screen rather than the empty placeholder.
@@ -64,8 +79,9 @@ class MainViewController: UISplitViewController {
 
                 tunnelsManager.activationDelegate = self
 
-                self.onTunnelsManagerReady?(tunnelsManager)
-                self.onTunnelsManagerReady = nil
+                let pending = self.pendingTunnelsManagerActions
+                self.pendingTunnelsManagerActions = []
+                pending.forEach { $0(tunnelsManager) }
 
                 if MapHomeSettings.isShownAtLaunch {
                     self.homeHost?.presentMapHomeAtLaunch()
@@ -113,7 +129,7 @@ extension MainViewController {
         if let tunnelsManager = tunnelsManager {
             showTunnelDetailBlock(tunnelsManager)
         } else {
-            onTunnelsManagerReady = showTunnelDetailBlock
+            pendingTunnelsManagerActions.append(showTunnelDetailBlock)
         }
     }
 
@@ -139,7 +155,7 @@ extension MainViewController {
         if let tunnelsManager = tunnelsManager {
             presentBlock(tunnelsManager)
         } else {
-            onTunnelsManagerReady = presentBlock
+            pendingTunnelsManagerActions.append(presentBlock)
         }
     }
 
@@ -152,7 +168,7 @@ extension MainViewController {
         if let tunnelsManager = tunnelsManager {
             importFromFileBlock(tunnelsManager)
         } else {
-            onTunnelsManagerReady = importFromFileBlock
+            pendingTunnelsManagerActions.append(importFromFileBlock)
         }
     }
 }
