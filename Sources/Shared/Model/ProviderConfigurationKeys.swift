@@ -43,6 +43,12 @@ enum ProviderConfigurationKeys {
     /// JSON-encoded `FailoverSettings`.
     static let failoverSettings = "FailoverSettings"
 
+    /// JSON-encoded `[OnDemandRule]`: a group's custom on-demand rules
+    /// (failover and tunnel-in-tunnel). Absent when the group uses the simple
+    /// settings. Read only by the app, so editors get the rules back exactly;
+    /// the system's copy loses `ProbeURL = none` and `Cellular` vs `NonWiFi`.
+    static let groupOnDemandRules = "GroupOnDemandRules"
+
     // MARK: Tunnel-in-Tunnel groups
 
     /// Stable identity of a TiT group manager.

@@ -155,7 +155,7 @@
 
 // Group on-demand rules
 
-"groupOnDemandCustomRulesFooter" = "This group uses custom on-demand rules. Replace them with the simple settings to change them here.";
+"groupOnDemandCustomRulesFooter" = "This group uses custom on-demand rules. Edit them under Advanced Rules.";
 "groupOnDemandMemberRulesIgnored (%@)" = "[OnDemand] sections in member configurations (%@) do not apply inside the group; the group’s own on-demand settings are used.";
 "macGroupOnDemandRulesLabel" = "Advanced On-Demand Rules:";
 "macGroupOnDemandRulesHint" = "Optional. [OnDemand] sections, written as in a tunnel configuration. When present they replace the on-demand settings above; leave empty to use those.";

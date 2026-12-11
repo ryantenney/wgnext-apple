@@ -7,11 +7,10 @@ import UIKit
 enum GroupOnDemandRow: Equatable {
     /// A simple-mode control: `.nonWiFiInterface`, `.wiFiInterface` or `.ssid`.
     case field(ActivateOnDemandViewModel.OnDemandField)
-    /// Custom rule at this index, shown read-only.
-    case customRule(Int)
+    /// Opens the rule editor (`OnDemandRuleListEditTableViewController`).
+    case advancedRules
     /// Drops the custom rules and brings back the simple switches.
     case useSimpleSettings
-    // TODO(on-demand phase 2 merge): case advancedRules ("Advanced Rules…").
 }
 
 // Fragments shared verbatim between the two group edit screens (failover,
@@ -19,39 +18,47 @@ enum GroupOnDemandRow: Equatable {
 // Tier 3 notes in the refactor plan.
 extension UITableViewController {
 
-    /// The on-demand section's rows: two interface switches plus the SSID
-    /// chevron that appears while the Wi-Fi switch is on; or, for custom
-    /// rules, one read-only row per rule and a button back to the switches.
+    /// The on-demand section's rows, laid out as in the tunnel editor: two
+    /// interface switches, the SSID chevron while the Wi-Fi switch is on, then
+    /// "Advanced Rules…"; or, for custom rules, only "Advanced Rules…" and a
+    /// button back to the switches. The Wi-Fi switch inserts and deletes the
+    /// SSID row at index 2, so nothing may come before it.
     func groupOnDemandRows(viewModel: ActivateOnDemandViewModel) -> [GroupOnDemandRow] {
-        var rows = [GroupOnDemandRow]()
-        if let customRules = viewModel.customRules {
-            rows += customRules.indices.map { GroupOnDemandRow.customRule($0) }
-            rows.append(.useSimpleSettings)
-        } else {
-            rows += [.field(.nonWiFiInterface), .field(.wiFiInterface)]
-            if viewModel.isWiFiInterfaceEnabled {
-                rows.append(.field(.ssid))
-            }
+        if viewModel.customRules != nil {
+            return [.advancedRules, .useSimpleSettings]
         }
-        // TODO(on-demand phase 2 merge): append `.advancedRules` here (both
-        // modes), opening OnDemandRuleListEditTableViewController(rules:onChange:)
-        // seeded with `viewModel.customRules ?? preset expansion`; its onChange
-        // sets `viewModel.customRules` (nil when the list matches a preset)
-        // and reloads the on-demand section. The Wi-Fi switch below inserts
-        // and deletes the SSID row at index 2, which stays correct as long as
-        // the new row comes after it.
+        var rows: [GroupOnDemandRow] = [.field(.nonWiFiInterface), .field(.wiFiInterface)]
+        if viewModel.isWiFiInterfaceEnabled {
+            rows.append(.field(.ssid))
+        }
+        rows.append(.advancedRules)
         return rows
+    }
+
+    /// Pushes the rule editor, seeded with the custom rules or the simple
+    /// settings' expansion. Each change goes through `setRules`, so a list that
+    /// is exactly a preset brings the switches back.
+    func showGroupOnDemandRuleEditor(viewModel: ActivateOnDemandViewModel, onDemandSection: Int) {
+        let rulesVC = OnDemandRuleListEditTableViewController(rules: viewModel.editableRules) { [weak self] rules in
+            viewModel.setRules(rules)
+            self?.tableView.reloadSections(IndexSet(integer: onDemandSection), with: .none)
+        }
+        navigationController?.pushViewController(rulesVC, animated: true)
     }
 
     func groupOnDemandCell(for tableView: UITableView, at indexPath: IndexPath,
                            viewModel: ActivateOnDemandViewModel,
                            onDemandSection: Int) -> UITableViewCell {
         switch groupOnDemandRows(viewModel: viewModel)[indexPath.row] {
-        case .customRule(let index):
-            let cell: TextCell = tableView.dequeueReusableCell(for: indexPath)
-            cell.message = viewModel.customRules?[index].localizedSummary ?? ""
-            cell.textLabel?.numberOfLines = 0
-            cell.selectionStyle = .none
+        case .advancedRules:
+            let cell: ChevronCell = tableView.dequeueReusableCell(for: indexPath)
+            cell.message = tr("tunnelOnDemandAdvancedRules")
+            if let customRules = viewModel.customRules {
+                cell.detailMessage = customRules.count == 1 ?
+                    tr(format: "tunnelOnDemandRuleCount (%d)", customRules.count) : tr(format: "tunnelOnDemandRuleCounts (%d)", customRules.count)
+            } else {
+                cell.detailMessage = ""
+            }
             return cell
         case .useSimpleSettings:
             let cell: ButtonCell = tableView.dequeueReusableCell(for: indexPath)
