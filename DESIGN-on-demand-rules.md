@@ -1,6 +1,6 @@
 # On-Demand Rules: Exposing the Full NEOnDemandRule Model
 
-Status: phases 1 and 3 implemented (see Phases). Not yet built in Xcode or tested on a device.
+Status: phases 1, 2 and 3 implemented (see Phases). Not yet built in Xcode or tested on a device.
 
 ## Problem Statement
 
@@ -195,7 +195,7 @@ Rules written as `[OnDemand]` sections live in the config text, and the manager'
 
 Editors:
 
-- **iOS** has no text editor. When the rules are custom, the On-Demand section lists them read-only, with a button that replaces them with the simple switches. When the text has sections that a preset describes, the switches are shown and saving rewrites the sections to match them, so the two cannot disagree. `TunnelViewModel` carries `onDemandRules` through, so saving the form never drops sections.
+- **iOS** has no text editor; the rule editor (see UI) edits the list instead. The view model is in one mode at a time (`ActivateOnDemandViewModel.setRules`): a list that is exactly a preset's expansion (`ActivateOnDemandOption(exactlyMatching:)`, which, unlike `init?(rules:)`, does not fold `Cellular` into `NonWiFi` or `ProbeURL = none` into the automatic probe) shows the switches; anything else is custom. On opening, sections in the text decide the mode. Saving in custom mode writes the list into the text; saving with the switches rewrites existing sections to match them and writes none otherwise, so the two cannot disagree. "Replace with Simple Settings" drops the sections. `TunnelViewModel` carries `onDemandRules` through, so saving the form never drops sections.
 - **macOS**: while the text contains an `[OnDemand]` header, the simple controls are replaced by "Set by the [OnDemand] sections below", and the sections win on save. Deleting the sections brings the controls back. The syntax highlighter knows the section, its keys and quoting; this had to be in phase 1 because the editor disables Save while the highlighter reports an error.
 
 Migration: custom rules can only come from the text, so a tunnel with custom system rules and no sections should not exist. Both editors still handle it: they take `configuration.onDemandRules ?? customOnDemandRules` and save them into the text.
@@ -235,9 +235,9 @@ A member's own `[OnDemand]` sections have no effect while it runs inside a group
 Simple mode stays the default. The existing controls (Wi-Fi / cellular or Ethernet / SSID list) are shown whenever the rule list matches a preset expansion.
 
 - **Detail views** (both platforms): a "Custom rules" summary when the list is not a preset, one plain-language line per rule: "Wi-Fi “Home”, “Home-5G” with DNS 192.168.50.1: disconnect".
-- **iOS editor**: an "Advanced rules…" row under On-Demand opens an ordered list (add, delete, drag to reorder) and a per-rule editor: action, interface, SSIDs (reusing `SSIDOptionEditTableViewController`'s list and its "add current SSID"), search domains, DNS servers, probe URL, and the domain lists for `EvaluateConnection`. Converting from simple mode seeds the list with the preset's expansion so nothing is lost.
+- **iOS editor**: an "Advanced Rules…" row under On-Demand opens an ordered list (add, delete, drag to reorder) and a per-rule editor: action, interface, SSIDs (the same list-with-add-rows pattern as `SSIDOptionEditTableViewController`, including "add connected"), search domains, DNS servers, probe URL. Converting from simple mode seeds the list with the preset's expansion so nothing is lost. The domain lists for `EvaluateConnection` wait for phase 4.
 - **macOS editor**: the text is already the editor. `ConfTextStorage` and the highlighter learn the section and keys. `OnDemandWiFiControls` shows "Custom rules (edit in the text)" when the list is not a preset, plus a button that writes the current preset's expansion into the text as a starting point.
-- **Editor warnings**: rules after a catch-all that can never match; a platform-specific interface type on the wrong platform; domain keys on a rule that is not `EvaluateConnection`.
+- **Editor warnings**: rules that can never match because earlier rules already match every network they could; a platform-specific interface type on the wrong platform; domain keys on a rule that is not `EvaluateConnection` (the parser rejects these, and the iOS editor cannot create them).
 
 ## Testing
 
@@ -248,7 +248,7 @@ Simple mode stays the default. The existing controls (Wi-Fi / cellular or Ethern
 ## Phases
 
 1. **Done.** Model, parser and serialiser, tests, NetworkExtension conversion, migration fallback, read-only summaries in detail views (iOS UIKit and SwiftUI, macOS), the macOS highlighter and custom-rules state, macOS parse-error alerts. `EvaluateConnection` is parsed and applied as well, so it can be tried on a device; no UI offers it.
-2. iOS rule editor (add, delete, reorder, per-rule editor).
+2. **Done.** iOS rule editor. `OnDemandRuleListEditTableViewController(rules:onChange:)` edits an ordered list and reports every change; it does not know about tunnels, so the group editors can push it in phase 3. `OnDemandRuleEditTableViewController` edits one rule (Connect / Disconnect / Ignore; Any / Wi-Fi / Cellular, where choosing Cellular writes `NonWiFi` unless the rule already said `Cellular`, and Ethernet is offered only to a rule that already has it; SSIDs with "add connected"; search domains; DNS servers; automatic / none / custom probe), validated with the parser's own validators, invalid values in red plus an alert as in the tunnel editor. `EvaluateConnection` is never offered; such rules from the text open read-only, and can be moved or deleted. Warnings: unreachable rules (`OnDemandRule.unreachableRuleIndices`; a `Connect` rule's automatic captive-portal probe counts as a condition, since behind a portal that rule does not match), Ethernet rules on iOS, and a footer nudge when some networks match no rule (`OnDemandRule.coversEveryNetwork`, open question 1). New rules go before a final catch-all.
 3. **Done.** Group `OnDemandActivation.rules`, applied ahead of the simple settings; read-only custom rules with "Replace with Simple Settings" in the iOS group editors (the phase 2 "Advanced Rules…" row is still to be added there); an `[OnDemand]` text area in the macOS group editors; rule summaries in all group detail views; the member-rules note. See Groups.
 4. `EvaluateConnection` in the editors and docs, after device testing. The API accepts it on a tunnel provider manager, but it depends on the system resolver triggering the VPN, and there are forum reports of DNS-triggered on-demand behaving differently across apps on macOS [[Apple Developer Forums; 2023](https://developer.apple.com/forums/thread/737122)]. It should not ship until it has been seen working on both platforms.
 
@@ -256,7 +256,7 @@ Simple mode stays the default. The existing controls (Wi-Fi / cellular or Ethern
 
 Decided: keep the `NonWiFi` alias.
 
-1. **No rule matches.** What the system does when none of the rules match should be confirmed on device. Until then the editor should nudge toward ending with a catch-all, which every preset already does.
+1. **No rule matches.** What the system does when none of the rules match should be confirmed on device. Until then the iOS editor nudges toward ending with a rule for any network (a footer when `OnDemandRule.coversEveryNetwork` is false); every preset already covers every network.
 2. **Key names.** Short names (`SSID`, `DNSServer`) or the profile's (`SSIDMatch`, `DNSServerAddressMatch`)? This is close; see the alternatives below.
 
 ## Addendum: Alternatives Considered

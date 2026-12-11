@@ -147,6 +147,84 @@ class OnDemandRuleTests: XCTestCase {
         XCTAssertFalse(OnDemandRule(action: .connect, probe: .url(URL(string: "http://e.com/")!)).isCatchAll)
     }
 
+    // MARK: - Rule list checks
+
+    func testValidators() {
+        XCTAssertTrue(OnDemandRule.isIPAddress("192.168.50.1"))
+        XCTAssertTrue(OnDemandRule.isIPAddress("fd00::53"))
+        XCTAssertFalse(OnDemandRule.isIPAddress("router.local"))
+        XCTAssertTrue(OnDemandRule.isPlausibleDomain("*.corp.example.com"))
+        XCTAssertFalse(OnDemandRule.isPlausibleDomain("corp example.com"))
+        XCTAssertFalse(OnDemandRule.isPlausibleDomain("*."))
+        XCTAssertNotNil(OnDemandRule.probeURL("https://example.com/health"))
+        XCTAssertNil(OnDemandRule.probeURL("ftp://example.com/"))
+        XCTAssertNil(OnDemandRule.probeURL("example.com"))
+    }
+
+    func testUnreachableRules() {
+        func unreachable(_ rules: [OnDemandRule], _ platformNonWiFi: OnDemandRule.InterfaceType = .cellular) -> [Int] {
+            return OnDemandRule.unreachableRuleIndices(in: rules, platformNonWiFi: platformNonWiFi)
+        }
+        // Nothing after a rule for every network can match.
+        XCTAssertEqual(unreachable([OnDemandRule(action: .disconnect),
+                                    OnDemandRule(action: .connect, interfaceType: .wiFi),
+                                    OnDemandRule(action: .ignore)]), [1, 2])
+        // A Connect rule's automatic captive-portal probe fails behind a
+        // portal, so the rule after it can still match there.
+        XCTAssertEqual(unreachable([OnDemandRule(action: .connect), OnDemandRule(action: .disconnect)]), [])
+        XCTAssertEqual(unreachable([OnDemandRule(action: .connect, probe: .none), OnDemandRule(action: .disconnect)]), [1])
+        // Conditions keep later rules reachable.
+        XCTAssertEqual(unreachable([OnDemandRule(action: .disconnect, interfaceType: .wiFi, ssids: ["Home"]),
+                                    OnDemandRule(action: .disconnect, dnsServers: ["10.0.0.1"]),
+                                    OnDemandRule(action: .disconnect, probe: .url(URL(string: "http://e.com/")!)),
+                                    OnDemandRule(action: .connect)]), [])
+        // Per interface: Wi-Fi is covered, so a later Wi-Fi rule is not reachable, but cellular is still open.
+        XCTAssertEqual(unreachable([OnDemandRule(action: .ignore, interfaceType: .wiFi),
+                                    OnDemandRule(action: .connect, interfaceType: .wiFi, ssids: ["Cafe"]),
+                                    OnDemandRule(action: .connect)]), [1])
+        // Wi-Fi plus the platform's other interface covers everything; NonWiFi
+        // and the platform's own name are the same interface.
+        XCTAssertEqual(unreachable([OnDemandRule(action: .ignore, interfaceType: .wiFi),
+                                    OnDemandRule(action: .disconnect, interfaceType: .cellular),
+                                    OnDemandRule(action: .connect, interfaceType: .nonWiFi),
+                                    OnDemandRule(action: .connect)]), [2, 3])
+        // Ethernet on iOS is dropped, so it neither covers nor is flagged.
+        XCTAssertEqual(unreachable([OnDemandRule(action: .disconnect, interfaceType: .ethernet),
+                                    OnDemandRule(action: .connect, interfaceType: .ethernet),
+                                    OnDemandRule(action: .connect, interfaceType: .nonWiFi)]), [])
+        XCTAssertEqual(unreachable([OnDemandRule(action: .disconnect, interfaceType: .ethernet),
+                                    OnDemandRule(action: .connect, interfaceType: .ethernet)], .ethernet), [1])
+    }
+
+    func testCoversEveryNetwork() {
+        func covers(_ rules: [OnDemandRule], _ platformNonWiFi: OnDemandRule.InterfaceType = .cellular) -> Bool {
+            return OnDemandRule.coversEveryNetwork(rules, platformNonWiFi: platformNonWiFi)
+        }
+        // Every preset expansion (ActivateOnDemandOption.expandedRules).
+        XCTAssertTrue(covers([OnDemandRule(action: .connect)]))
+        XCTAssertTrue(covers([OnDemandRule(action: .connect, interfaceType: .wiFi),
+                              OnDemandRule(action: .disconnect, interfaceType: .nonWiFi)]))
+        XCTAssertTrue(covers([OnDemandRule(action: .connect, interfaceType: .nonWiFi),
+                              OnDemandRule(action: .disconnect, interfaceType: .wiFi)]))
+        XCTAssertTrue(covers([OnDemandRule(action: .connect, interfaceType: .wiFi, ssids: ["Home"]),
+                              OnDemandRule(action: .disconnect, interfaceType: .wiFi),
+                              OnDemandRule(action: .connect, interfaceType: .nonWiFi)]))
+        XCTAssertTrue(covers([OnDemandRule(action: .disconnect, interfaceType: .wiFi, ssids: ["Home"]),
+                              OnDemandRule(action: .connect, interfaceType: .wiFi),
+                              OnDemandRule(action: .disconnect, interfaceType: .nonWiFi)]))
+        // Gaps.
+        XCTAssertFalse(covers([]))
+        XCTAssertFalse(covers([OnDemandRule(action: .connect, interfaceType: .wiFi)]))
+        XCTAssertFalse(covers([OnDemandRule(action: .disconnect, interfaceType: .wiFi, ssids: ["Home"]),
+                               OnDemandRule(action: .connect, interfaceType: .nonWiFi)]))
+        XCTAssertFalse(covers([OnDemandRule(action: .connect, probe: .url(URL(string: "http://e.com/")!))]))
+        // Ethernet does not cover anything on iOS, but does on macOS.
+        XCTAssertFalse(covers([OnDemandRule(action: .connect, interfaceType: .wiFi),
+                               OnDemandRule(action: .connect, interfaceType: .ethernet)]))
+        XCTAssertTrue(covers([OnDemandRule(action: .connect, interfaceType: .wiFi),
+                              OnDemandRule(action: .connect, interfaceType: .ethernet)], .ethernet))
+    }
+
     // MARK: - Errors
 
     func testErrors() {

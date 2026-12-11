@@ -72,7 +72,9 @@ public struct OnDemandRule: Codable, Equatable {
     }
 
     /// True when the rule matches on every network: no interface, SSID, DNS or
-    /// probe condition. Rules after one of these can never match.
+    /// probe condition. A `Connect` rule's automatic captive-portal probe does
+    /// not count, so behind a portal such a rule can still fall through; see
+    /// `unreachableRuleIndices` for which later rules can never match.
     public var isCatchAll: Bool {
         if interfaceType != .any || !ssids.isEmpty || !dnsSearchDomains.isEmpty || !dnsServers.isEmpty {
             return false
@@ -476,25 +478,107 @@ extension OnDemandRule {
         return items.map { quotedIfNeeded($0) }.joined(separator: ", ")
     }
 
-    private static func probeURL(_ string: String) -> URL? {
+    // The validators below are what the parser checks each value with; the
+    // iOS rule editor validates its fields with them too.
+
+    /// An http or https URL with a host, or nil.
+    public static func probeURL(_ string: String) -> URL? {
         guard let url = URL(string: string), let scheme = url.scheme?.lowercased(),
               scheme == "http" || scheme == "https", url.host != nil else { return nil }
         return url
     }
 
-    private static func isIPAddress(_ string: String) -> Bool {
+    public static func isIPAddress(_ string: String) -> Bool {
         var ipv4 = in_addr()
         var ipv6 = in6_addr()
         return inet_pton(AF_INET, string, &ipv4) == 1 || inet_pton(AF_INET6, string, &ipv6) == 1
     }
 
     /// A domain, optionally with a leading `*.` wildcard.
-    private static func isPlausibleDomain(_ string: String) -> Bool {
+    public static func isPlausibleDomain(_ string: String) -> Bool {
         var domain = Substring(string)
         if domain.hasPrefix("*.") {
             domain = domain.dropFirst(2)
         }
         guard !domain.isEmpty, !domain.contains(where: { $0.isWhitespace || $0 == "*" || $0 == "/" }) else { return false }
         return true
+    }
+}
+
+// MARK: - Rule list checks
+
+extension OnDemandRule {
+
+    /// Wi-Fi, and the platform's other interface (cellular on iOS, Ethernet
+    /// on macOS): the two kinds of network a rule's interface can name.
+    private enum NetworkKind {
+        case wiFi
+        case other
+    }
+
+    /// The kinds of network the rule can match, where `platformNonWiFi` is
+    /// the platform's own non-Wi-Fi interface (`.cellular` on iOS,
+    /// `.ethernet` on macOS). Empty for a rule naming the other platform's
+    /// interface, which is dropped when the rules are applied.
+    private func networkKinds(platformNonWiFi: InterfaceType) -> Set<NetworkKind> {
+        switch interfaceType {
+        case .any:
+            return [.wiFi, .other]
+        case .wiFi:
+            return [.wiFi]
+        case .nonWiFi:
+            return [.other]
+        case .cellular, .ethernet:
+            return interfaceType == platformNonWiFi ? [.other] : []
+        }
+    }
+
+    /// No SSID, DNS or probe-URL condition: the interface alone decides
+    /// whether the rule matches. A `Connect` rule's automatic captive-portal
+    /// probe does not count, as in `isCatchAll`.
+    private var hasOnlyInterfaceCondition: Bool {
+        if !ssids.isEmpty || !dnsSearchDomains.isEmpty || !dnsServers.isEmpty {
+            return false
+        }
+        if case .url = probe { return false }
+        return true
+    }
+
+    /// Indices of rules that can never match, because the networks they
+    /// could match are all matched by earlier rules with no condition besides
+    /// the interface. A `Connect` rule's automatic captive-portal probe does
+    /// count as a condition here: on a network behind a portal that rule does
+    /// not match and evaluation moves on, so `[Connect] [Disconnect]` is not
+    /// flagged. Rules for an interface this platform lacks are left to
+    /// `platformInterfaceType` checks and never flagged here.
+    public static func unreachableRuleIndices(in rules: [OnDemandRule], platformNonWiFi: InterfaceType) -> [Int] {
+        var matchedKinds = Set<NetworkKind>()
+        var unreachable = [Int]()
+        for (index, rule) in rules.enumerated() {
+            let kinds = rule.networkKinds(platformNonWiFi: platformNonWiFi)
+            if !kinds.isEmpty && kinds.isSubset(of: matchedKinds) {
+                unreachable.append(index)
+                continue
+            }
+            let hasCaptivePortalProbe = rule.action == .connect && rule.probe == .automatic
+            if rule.hasOnlyInterfaceCondition && !hasCaptivePortalProbe {
+                matchedKinds.formUnion(kinds)
+            }
+        }
+        return unreachable
+    }
+
+    /// Whether every network matches at least one rule, treating a `Connect`
+    /// rule's automatic captive-portal probe as no condition (it only fails
+    /// while a portal is in the way). Every preset's expansion passes. What
+    /// the system does on a network that matches no rule is not confirmed
+    /// (DESIGN-on-demand-rules.md, open question 1), so editors suggest ending
+    /// the list with a rule for any network when this is false.
+    public static func coversEveryNetwork(_ rules: [OnDemandRule], platformNonWiFi: InterfaceType) -> Bool {
+        var matchedKinds = Set<NetworkKind>()
+        for rule in rules where rule.hasOnlyInterfaceCondition {
+            matchedKinds.formUnion(rule.networkKinds(platformNonWiFi: platformNonWiFi))
+        }
+        return matchedKinds == [.wiFi, .other]
     }
 }

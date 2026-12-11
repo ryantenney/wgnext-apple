@@ -72,6 +72,17 @@ extension ActivateOnDemandOption {
         self = match
     }
 
+    /// The preset whose expansion is exactly `rules`, or nil. Unlike
+    /// `init?(rules:)` this does not treat `Cellular` as `NonWiFi` or a
+    /// Connect rule's `ProbeURL = none` as the automatic probe, so going
+    /// back to simple mode never changes a rule that was written out. Use it
+    /// for rules from the config text or a rule editor; `init?(rules:)` is
+    /// for reading the system's copy back.
+    init?(exactlyMatching rules: [OnDemandRule]) {
+        guard let option = ActivateOnDemandOption(rules: rules), (option.expandedRules ?? []) == rules else { return nil }
+        self = option
+    }
+
     func apply(on tunnelProviderManager: NETunnelProviderManager) {
         OnDemandRule.apply(expandedRules, on: tunnelProviderManager)
     }
