@@ -10,134 +10,76 @@ enum ActivateOnDemandOption: Equatable {
     case anyInterface(ActivateOnDemandSSIDOption)
 }
 
-#if os(iOS)
-private let nonWiFiInterfaceType: NEOnDemandRuleInterfaceType = .cellular
-#elseif os(macOS)
-private let nonWiFiInterfaceType: NEOnDemandRuleInterfaceType = .ethernet
-#else
-#error("Unimplemented")
-#endif
-
-/// A Connect rule with `probeURL` set only matches if the system can fetch the URL
-/// and receive a 200 without redirection. On a captive-portal network the portal
-/// intercepts the request, so on-demand holds off until the user has signed in —
-/// otherwise the tunnel claims the default route and blackholes the sign-in flow.
-/// Must be plain HTTP so the portal can intercept it; the fetch is performed by the
-/// system's on-demand evaluator, so App Transport Security does not apply.
-/// See DESIGN-captive-portal-handling.md.
-private let captivePortalProbeURL = URL(string: "http://captive.apple.com/hotspot-detect.html")!
-
 enum ActivateOnDemandSSIDOption: Equatable {
     case anySSID
     case onlySpecificSSIDs([String])
     case exceptSpecificSSIDs([String])
 }
 
+/// The simple on-demand settings are presets over `OnDemandRule`: each one
+/// expands to a fixed rule list, and a rule list that equals some preset's
+/// expansion is shown with the simple controls. Anything else is a custom
+/// rule list (see DESIGN-on-demand-rules.md).
 extension ActivateOnDemandOption {
-    func apply(on tunnelProviderManager: NETunnelProviderManager) {
-        let rules: [NEOnDemandRule]?
+
+    /// The rules this preset stands for; nil for `.off`.
+    var expandedRules: [OnDemandRule]? {
         switch self {
         case .off:
-            rules = nil
+            return nil
         case .wiFiInterfaceOnly(let ssidOption):
-            rules = ssidOnDemandRules(option: ssidOption) + [NEOnDemandRuleDisconnect(interfaceType: nonWiFiInterfaceType)]
+            return ssidRules(ssidOption) + [OnDemandRule(action: .disconnect, interfaceType: .nonWiFi)]
         case .nonWiFiInterfaceOnly:
-            rules = [NEOnDemandRuleConnect(interfaceType: nonWiFiInterfaceType), NEOnDemandRuleDisconnect(interfaceType: .wiFi)]
+            return [OnDemandRule(action: .connect, interfaceType: .nonWiFi),
+                    OnDemandRule(action: .disconnect, interfaceType: .wiFi)]
+        case .anyInterface(.anySSID):
+            return [OnDemandRule(action: .connect)]
         case .anyInterface(let ssidOption):
-            if case .anySSID = ssidOption {
-                rules = [NEOnDemandRuleConnect(interfaceType: .any)]
-            } else {
-                rules = ssidOnDemandRules(option: ssidOption) + [NEOnDemandRuleConnect(interfaceType: nonWiFiInterfaceType)]
-            }
+            return ssidRules(ssidOption) + [OnDemandRule(action: .connect, interfaceType: .nonWiFi)]
         }
-        tunnelProviderManager.onDemandRules = rules
-        tunnelProviderManager.isOnDemandEnabled = (rules != nil) && tunnelProviderManager.isOnDemandEnabled
     }
 
-    init(from tunnelProviderManager: NETunnelProviderManager) {
-        if let onDemandRules = tunnelProviderManager.onDemandRules {
-            self = ActivateOnDemandOption.create(from: onDemandRules)
-        } else {
+    private func ssidRules(_ option: ActivateOnDemandSSIDOption) -> [OnDemandRule] {
+        switch option {
+        case .anySSID:
+            return [OnDemandRule(action: .connect, interfaceType: .wiFi)]
+        case .onlySpecificSSIDs(let ssids):
+            assert(!ssids.isEmpty)
+            return [OnDemandRule(action: .connect, interfaceType: .wiFi, ssids: ssids),
+                    OnDemandRule(action: .disconnect, interfaceType: .wiFi)]
+        case .exceptSpecificSSIDs(let ssids):
+            return [OnDemandRule(action: .disconnect, interfaceType: .wiFi, ssids: ssids),
+                    OnDemandRule(action: .connect, interfaceType: .wiFi)]
+        }
+    }
+
+    /// The preset whose expansion equals `rules`, or nil when the rules are
+    /// custom. An empty list is `.off`.
+    init?(rules: [OnDemandRule]) {
+        guard !rules.isEmpty else {
             self = .off
+            return
         }
-    }
-
-    private static func create(from rules: [NEOnDemandRule]) -> ActivateOnDemandOption {
-        switch rules.count {
-        case 0:
-            return .off
-        case 1:
-            let rule = rules[0]
-            guard rule.action == .connect else { return .off }
-            return .anyInterface(.anySSID)
-        case 2:
-            guard let connectRule = rules.first(where: { $0.action == .connect }) else {
-                wg_log(.error, message: "Unexpected onDemandRules set on tunnel provider manager: \(rules.count) rules found but no connect rule.")
-                return .off
-            }
-            guard let disconnectRule = rules.first(where: { $0.action == .disconnect }) else {
-                wg_log(.error, message: "Unexpected onDemandRules set on tunnel provider manager: \(rules.count) rules found but no disconnect rule.")
-                return .off
-            }
-            if connectRule.interfaceTypeMatch == .wiFi && disconnectRule.interfaceTypeMatch == nonWiFiInterfaceType {
-                return .wiFiInterfaceOnly(.anySSID)
-            } else if connectRule.interfaceTypeMatch == nonWiFiInterfaceType && disconnectRule.interfaceTypeMatch == .wiFi {
-                return .nonWiFiInterfaceOnly
-            } else {
-                wg_log(.error, message: "Unexpected onDemandRules set on tunnel provider manager: \(rules.count) rules found but interface types are inconsistent.")
-                return .off
-            }
-        case 3:
-            guard let ssidRule = rules.first(where: { $0.interfaceTypeMatch == .wiFi && $0.ssidMatch != nil }) else { return .off }
-            guard let nonWiFiRule = rules.first(where: { $0.interfaceTypeMatch == nonWiFiInterfaceType }) else { return .off }
-            let ssids = ssidRule.ssidMatch!
-            switch (ssidRule.action, nonWiFiRule.action) {
-            case (.connect, .connect):
-                return .anyInterface(.onlySpecificSSIDs(ssids))
-            case (.connect, .disconnect):
-                return .wiFiInterfaceOnly(.onlySpecificSSIDs(ssids))
-            case (.disconnect, .connect):
-                return .anyInterface(.exceptSpecificSSIDs(ssids))
-            case (.disconnect, .disconnect):
-                return .wiFiInterfaceOnly(.exceptSpecificSSIDs(ssids))
-            default:
-                wg_log(.error, message: "Unexpected onDemandRules set on tunnel provider manager: \(rules.count) rules found")
-                return .off
-            }
-        default:
-            wg_log(.error, message: "Unexpected number of onDemandRules set on tunnel provider manager: \(rules.count) rules found")
-            return .off
+        let normalized = rules.map { $0.normalizedForPresetMatching }
+        var candidates: [ActivateOnDemandOption] = [.anyInterface(.anySSID), .wiFiInterfaceOnly(.anySSID), .nonWiFiInterfaceOnly]
+        if let ssids = rules.first(where: { !$0.ssids.isEmpty })?.ssids {
+            candidates += [.anyInterface(.onlySpecificSSIDs(ssids)), .anyInterface(.exceptSpecificSSIDs(ssids)),
+                           .wiFiInterfaceOnly(.onlySpecificSSIDs(ssids)), .wiFiInterfaceOnly(.exceptSpecificSSIDs(ssids))]
         }
+        guard let match = candidates.first(where: { candidate in
+            candidate.expandedRules?.map { $0.normalizedForPresetMatching } == normalized
+        }) else { return nil }
+        self = match
     }
-}
 
-private extension NEOnDemandRuleConnect {
-    convenience init(interfaceType: NEOnDemandRuleInterfaceType, ssids: [String]? = nil) {
-        self.init()
-        interfaceTypeMatch = interfaceType
-        ssidMatch = ssids
-        probeURL = captivePortalProbeURL
+    func apply(on tunnelProviderManager: NETunnelProviderManager) {
+        OnDemandRule.apply(expandedRules, on: tunnelProviderManager)
     }
-}
 
-private extension NEOnDemandRuleDisconnect {
-    convenience init(interfaceType: NEOnDemandRuleInterfaceType, ssids: [String]? = nil) {
-        self.init()
-        interfaceTypeMatch = interfaceType
-        ssidMatch = ssids
-    }
-}
-
-private func ssidOnDemandRules(option: ActivateOnDemandSSIDOption) -> [NEOnDemandRule] {
-    switch option {
-    case .anySSID:
-        return [NEOnDemandRuleConnect(interfaceType: .wiFi)]
-    case .onlySpecificSSIDs(let ssids):
-        assert(!ssids.isEmpty)
-        return [NEOnDemandRuleConnect(interfaceType: .wiFi, ssids: ssids),
-                NEOnDemandRuleDisconnect(interfaceType: .wiFi)]
-    case .exceptSpecificSSIDs(let ssids):
-        return [NEOnDemandRuleDisconnect(interfaceType: .wiFi, ssids: ssids),
-                NEOnDemandRuleConnect(interfaceType: .wiFi)]
+    /// The preset the manager's rules match, or `.off` when it has none or
+    /// they are custom (`TunnelContainer.customOnDemandRules`).
+    init(from tunnelProviderManager: NETunnelProviderManager) {
+        let rules = (tunnelProviderManager.onDemandRules ?? []).compactMap { OnDemandRule(systemRule: $0) }
+        self = ActivateOnDemandOption(rules: rules) ?? .off
     }
 }

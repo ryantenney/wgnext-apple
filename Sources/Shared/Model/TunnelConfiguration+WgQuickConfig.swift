@@ -8,6 +8,7 @@ extension TunnelConfiguration {
     enum ParserState {
         case inInterfaceSection
         case inPeerSection
+        case inOnDemandSection
         case notInASection
     }
 
@@ -35,11 +36,13 @@ extension TunnelConfiguration {
         case peerHasUnrecognizedKey(String)
         case multiplePeersWithSamePublicKey
         case multipleEntriesForKey(String)
+        case onDemandRuleInvalid(index: Int, error: OnDemandRule.ParseError)
     }
 
     convenience init(fromWgQuickConfig wgQuickConfig: String, called name: String? = nil) throws {
         var interfaceConfiguration: InterfaceConfiguration?
         var peerConfigurations = [PeerConfiguration]()
+        var onDemandRules = [OnDemandRule]()
 
         let lines = wgQuickConfig.split { $0.isNewline }
 
@@ -48,7 +51,10 @@ extension TunnelConfiguration {
 
         for (lineIndex, line) in lines.enumerated() {
             var trimmedLine: String
-            if let commentRange = line.range(of: "#") {
+            if parserState == .inOnDemandSection {
+                // [OnDemand] values may quote a '#' (SSIDs can contain one).
+                trimmedLine = String(OnDemandRule.stripComment(line))
+            } else if let commentRange = line.range(of: "#") {
                 trimmedLine = String(line[..<commentRange.lowerBound])
             } else {
                 trimmedLine = String(line)
@@ -63,7 +69,9 @@ extension TunnelConfiguration {
                     let keyWithCase = trimmedLine[..<equalsIndex].trimmingCharacters(in: .whitespacesAndNewlines)
                     let key = keyWithCase.lowercased()
                     let value = trimmedLine[trimmedLine.index(equalsIndex, offsetBy: 1)...].trimmingCharacters(in: .whitespacesAndNewlines)
-                    let keysWithMultipleEntriesAllowed: Set<String> = ["address", "allowedips", "dns", "excludedips"]
+                    let keysWithMultipleEntriesAllowed: Set<String> = parserState == .inOnDemandSection
+                        ? OnDemandRule.wgQuickListKeys
+                        : ["address", "allowedips", "dns", "excludedips"]
                     if let presentValue = attributes[key] {
                         if keysWithMultipleEntriesAllowed.contains(key) {
                             attributes[key] = presentValue + "," + value
@@ -83,15 +91,20 @@ extension TunnelConfiguration {
                         guard peerSectionKeys.contains(key) else {
                             throw ParseError.peerHasUnrecognizedKey(keyWithCase)
                         }
+                    } else if parserState == .inOnDemandSection {
+                        guard OnDemandRule.wgQuickKeys.contains(key) else {
+                            throw ParseError.onDemandRuleInvalid(index: onDemandRules.count, error: .unrecognizedKey(keyWithCase))
+                        }
                     }
-                } else if lowercasedLine != "[interface]" && lowercasedLine != "[peer]" {
+                } else if lowercasedLine != "[interface]" && lowercasedLine != "[peer]" && lowercasedLine != "[ondemand]" {
                     throw ParseError.invalidLine(line)
                 }
             }
 
             let isLastLine = lineIndex == lines.count - 1
 
-            if isLastLine || lowercasedLine == "[interface]" || lowercasedLine == "[peer]" {
+            let isSectionHeader = lowercasedLine == "[interface]" || lowercasedLine == "[peer]" || lowercasedLine == "[ondemand]"
+            if isLastLine || isSectionHeader {
                 // Previous section has ended; process the attributes collected so far
                 if parserState == .inInterfaceSection {
                     let interface = try TunnelConfiguration.collate(interfaceAttributes: attributes)
@@ -100,6 +113,12 @@ extension TunnelConfiguration {
                 } else if parserState == .inPeerSection {
                     let peer = try TunnelConfiguration.collate(peerAttributes: attributes)
                     peerConfigurations.append(peer)
+                } else if parserState == .inOnDemandSection {
+                    do {
+                        onDemandRules.append(try OnDemandRule(wgQuickAttributes: attributes))
+                    } catch let error as OnDemandRule.ParseError {
+                        throw ParseError.onDemandRuleInvalid(index: onDemandRules.count, error: error)
+                    }
                 }
             }
 
@@ -108,6 +127,9 @@ extension TunnelConfiguration {
                 attributes.removeAll()
             } else if lowercasedLine == "[peer]" {
                 parserState = .inPeerSection
+                attributes.removeAll()
+            } else if lowercasedLine == "[ondemand]" {
+                parserState = .inOnDemandSection
                 attributes.removeAll()
             }
         }
@@ -120,6 +142,7 @@ extension TunnelConfiguration {
 
         if let interfaceConfiguration = interfaceConfiguration {
             self.init(name: name, interface: interfaceConfiguration, peers: peerConfigurations)
+            self.onDemandRules = onDemandRules.isEmpty ? nil : onDemandRules
         } else {
             throw ParseError.noInterface
         }
@@ -168,6 +191,11 @@ extension TunnelConfiguration {
             if let persistentKeepAlive = peer.persistentKeepAlive {
                 output.append("PersistentKeepalive = \(persistentKeepAlive)\n")
             }
+        }
+
+        for rule in onDemandRules ?? [] {
+            output.append("\n")
+            output.append(rule.wgQuickSection())
         }
 
         return output

@@ -291,7 +291,9 @@ class TunnelsManager {
         tunnelProviderManager.setTunnelConfiguration(tunnelConfiguration)
         tunnelProviderManager.isEnabled = true
 
-        onDemandOption.apply(on: tunnelProviderManager)
+        // A new manager starts with on-demand disarmed, so importing a config
+        // with [OnDemand] sections installs its rules without starting anything.
+        TunnelsManager.applyOnDemandRules(of: tunnelConfiguration, fallback: onDemandOption, on: tunnelProviderManager)
 
         let activeTunnel = allTunnels.first { $0.status == .active || $0.status == .activating }
 
@@ -323,6 +325,17 @@ class TunnelsManager {
             self.tunnels.sort { TunnelsManager.tunnelNameIsLessThan($0.name, $1.name) }
             self.tunnelsListDelegate?.tunnelAdded(at: self.tunnels.firstIndex(of: tunnel)!)
             completionHandler(.success(tunnel))
+        }
+    }
+
+    /// Rules from the config's `[OnDemand]` sections win; without any, the
+    /// simple preset from the editor applies. See DESIGN-on-demand-rules.md.
+    static func applyOnDemandRules(of tunnelConfiguration: TunnelConfiguration, fallback: ActivateOnDemandOption,
+                                   on tunnelProviderManager: NETunnelProviderManager) {
+        if let rules = tunnelConfiguration.onDemandRules {
+            OnDemandRule.apply(rules, on: tunnelProviderManager)
+        } else {
+            fallback.apply(on: tunnelProviderManager)
         }
     }
 
@@ -376,7 +389,8 @@ class TunnelsManager {
 
         let tunnelProviderManager = tunnel.tunnelProvider
 
-        let isIntroducingOnDemandRules = (tunnelProviderManager.onDemandRules ?? []).isEmpty && onDemandOption != .off
+        let willHaveOnDemandRules = tunnelConfiguration.onDemandRules.map { !$0.isEmpty } ?? (onDemandOption != .off)
+        let isIntroducingOnDemandRules = (tunnelProviderManager.onDemandRules ?? []).isEmpty && willHaveOnDemandRules
         if isIntroducingOnDemandRules && tunnel.status != .inactive && tunnel.status != .deactivating {
             tunnel.onDeactivated = { [weak self] in
                 self?.modify(tunnel: tunnel, tunnelConfiguration: tunnelConfiguration,
@@ -399,15 +413,18 @@ class TunnelsManager {
             tunnel.name = tunnelName
         }
 
+        // A change confined to [OnDemand] sections is saved but does not need
+        // the running tunnel restarted, nor groups using this tunnel refreshed.
         var isTunnelConfigurationChanged = false
-        if tunnelProviderManager.tunnelConfiguration != tunnelConfiguration {
+        let savedTunnelConfiguration = tunnelProviderManager.tunnelConfiguration
+        if savedTunnelConfiguration != tunnelConfiguration {
             tunnelProviderManager.setTunnelConfiguration(tunnelConfiguration)
-            isTunnelConfigurationChanged = true
+            isTunnelConfigurationChanged = !(savedTunnelConfiguration?.isEqualIgnoringOnDemandRules(tunnelConfiguration) ?? false)
         }
         tunnelProviderManager.isEnabled = true
 
         let isActivatingOnDemand = !tunnelProviderManager.isOnDemandEnabled && shouldEnsureOnDemandEnabled
-        onDemandOption.apply(on: tunnelProviderManager)
+        TunnelsManager.applyOnDemandRules(of: tunnelConfiguration, fallback: onDemandOption, on: tunnelProviderManager)
         if shouldEnsureOnDemandEnabled {
             tunnelProviderManager.isOnDemandEnabled = true
         }
@@ -1044,6 +1061,15 @@ class TunnelContainer: NSObject {
 
     var onDemandOption: ActivateOnDemandOption {
         return ActivateOnDemandOption(from: tunnelProvider)
+    }
+
+    /// The tunnel's on-demand rules when no simple preset describes them
+    /// (they came from `[OnDemand]` sections); nil when they are a preset or
+    /// there are none. Read from the saved system rules, so no keychain access.
+    var customOnDemandRules: [OnDemandRule]? {
+        guard let systemRules = tunnelProvider.onDemandRules, !systemRules.isEmpty else { return nil }
+        let rules = systemRules.compactMap { OnDemandRule(systemRule: $0) }
+        return ActivateOnDemandOption(rules: rules) == nil ? rules : nil
     }
 
     #if os(macOS)

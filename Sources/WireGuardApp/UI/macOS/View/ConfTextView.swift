@@ -11,6 +11,9 @@ class ConfTextView: NSTextView {
     @objc dynamic var privateKeyString: String?
     @objc dynamic var singlePeerAllowedIPs: [String]?
     @objc dynamic var excludeLocalNetwork = false
+    /// The text has at least one `[OnDemand]` section, whose rules then
+    /// replace the simple on-demand controls.
+    @objc dynamic var hasOnDemandSections = false
 
     override var string: String {
         didSet {
@@ -70,6 +73,11 @@ class ConfTextView: NSTextView {
         }
         if excludeLocalNetwork != confTextStorage.excludeLocalNetworkValue {
             excludeLocalNetwork = confTextStorage.excludeLocalNetworkValue
+        }
+        // A plain text check, so a typo elsewhere does not flip the controls back.
+        let updatedHasOnDemandSections = string.range(of: #"(?im)^[ \t]*\[ondemand\]"#, options: .regularExpression) != nil
+        if hasOnDemandSections != updatedHasOnDemandSections {
+            hasOnDemandSections = updatedHasOnDemandSections
         }
     }
 

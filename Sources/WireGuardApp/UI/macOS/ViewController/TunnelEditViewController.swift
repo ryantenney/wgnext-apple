@@ -97,6 +97,7 @@ class TunnelEditViewController: NSViewController {
     var hasErrorObservationToken: AnyObject?
     var singlePeerAllowedIPsObservationToken: AnyObject?
     var excludeLocalNetworkObservationToken: AnyObject?
+    var hasOnDemandSectionsObservationToken: AnyObject?
 
     var dnsServersAddedToAllowedIPs: String?
 
@@ -115,6 +116,11 @@ class TunnelEditViewController: NSViewController {
         if let tunnel = tunnel {
             // Editing an existing tunnel
             let tunnelConfiguration = tunnel.tunnelConfiguration!
+            if tunnelConfiguration.onDemandRules == nil, let customRules = onDemandViewModel.customRules {
+                // Custom rules saved before rules lived in the config text:
+                // show them as [OnDemand] sections so saving keeps them.
+                tunnelConfiguration.onDemandRules = customRules
+            }
             nameRow.value = tunnel.name
             textView.string = tunnelConfiguration.asWgQuickConfig()
             publicKeyRow.value = tunnelConfiguration.interface.privateKey.publicKey.base64Key
@@ -148,6 +154,10 @@ class TunnelEditViewController: NSViewController {
         excludeLocalNetworkCheckbox.state = textView.excludeLocalNetwork ? .on : .off
         excludeLocalNetworkObservationToken = textView.observe(\.excludeLocalNetwork) { [weak excludeLocalNetworkCheckbox] textView, _ in
             excludeLocalNetworkCheckbox?.state = textView.excludeLocalNetwork ? .on : .off
+        }
+        onDemandControlsRow.isOverriddenByConfigText = textView.hasOnDemandSections
+        hasOnDemandSectionsObservationToken = textView.observe(\.hasOnDemandSections) { [weak onDemandControlsRow] textView, _ in
+            onDemandControlsRow?.isOverriddenByConfigText = textView.hasOnDemandSections
         }
     }
 

@@ -90,6 +90,7 @@ class TunnelDetailTableViewController: UITableViewController {
         tableView.register(KeyValueCell.self)
         tableView.register(ButtonCell.self)
         tableView.register(ChevronCell.self)
+        tableView.register(TextCell.self)
 
         restorationIdentifier = "TunnelDetailVC:\(tunnel.name)"
     }
@@ -278,6 +279,11 @@ class TunnelDetailTableViewController: UITableViewController {
     private func updateActivateOnDemandFields() {
         guard let onDemandSection = sections.firstIndex(where: { if case .onDemand = $0 { return true } else { return false } }) else { return }
         let numberOfTableViewOnDemandRows = tableView.numberOfRows(inSection: onDemandSection)
+        guard onDemandViewModel.customRules == nil, numberOfTableViewOnDemandRows <= 2 else {
+            // Custom rules: one row per rule, so the row count can change in any direction.
+            tableView.reloadData()
+            return
+        }
         let ssidRowIndexPath = IndexPath(row: 1, section: onDemandSection)
         switch (numberOfTableViewOnDemandRows, onDemandViewModel.isWiFiInterfaceEnabled) {
         case (1, true):
@@ -326,7 +332,7 @@ extension TunnelDetailTableViewController {
         case .peer(let peerIndex, _):
             return peerFieldIsVisible[peerIndex].filter { $0 }.count
         case .onDemand:
-            return onDemandViewModel.isWiFiInterfaceEnabled ? 2 : 1
+            return onDemandViewModel.detailRowCount
         case .warmSpare:
             return 1
         case .diagnostics:
@@ -504,6 +510,13 @@ extension TunnelDetailTableViewController {
     }
 
     private func onDemandCell(for tableView: UITableView, at indexPath: IndexPath) -> UITableViewCell {
+        if let customRules = onDemandViewModel.customRules, indexPath.row > 0 {
+            let cell: TextCell = tableView.dequeueReusableCell(for: indexPath)
+            cell.message = customRules[indexPath.row - 1].localizedSummary
+            cell.textLabel?.numberOfLines = 0
+            cell.selectionStyle = .none
+            return cell
+        }
         let field = TunnelDetailTableViewController.onDemandFields[indexPath.row]
         if field == .onDemand {
             let cell: KeyValueCell = tableView.dequeueReusableCell(for: indexPath)
@@ -573,7 +586,7 @@ extension TunnelDetailTableViewController {
 
 extension TunnelDetailTableViewController {
     override func tableView(_ tableView: UITableView, willSelectRowAt indexPath: IndexPath) -> IndexPath? {
-        if case .onDemand = sections[indexPath.section],
+        if case .onDemand = sections[indexPath.section], onDemandViewModel.customRules == nil,
             case .ssid = TunnelDetailTableViewController.onDemandFields[indexPath.row] {
             return indexPath
         }
@@ -587,7 +600,7 @@ extension TunnelDetailTableViewController {
     }
 
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        if case .onDemand = sections[indexPath.section],
+        if case .onDemand = sections[indexPath.section], onDemandViewModel.customRules == nil,
             case .ssid = TunnelDetailTableViewController.onDemandFields[indexPath.row] {
             let ssidDetailVC = SSIDOptionDetailTableViewController(title: onDemandViewModel.ssidOption.localizedUIString, ssids: onDemandViewModel.selectedSSIDs)
             navigationController?.pushViewController(ssidDetailVC, animated: true)

@@ -55,6 +55,37 @@ extension TunnelConfiguration.ParseError: WireGuardAppError {
             return (tr("alertInvalidPeerMessagePublicKeyDuplicated"), "")
         case .multipleEntriesForKey(let value):
             return (tr(format: "macAlertMultipleEntriesForKey (%@)", value), "")
+        case .onDemandRuleInvalid(let index, let error):
+            return (tr(format: "macAlertOnDemandRuleInvalid (%d)", index + 1), error.localizedMessage)
+        }
+    }
+}
+
+extension OnDemandRule.ParseError {
+    var localizedMessage: String {
+        switch self {
+        case .noAction:
+            return tr("onDemandParseErrorNoAction")
+        case .invalidAction(let value):
+            return tr(format: "onDemandParseErrorInvalidAction (%@)", value)
+        case .invalidInterface(let value):
+            return tr(format: "onDemandParseErrorInvalidInterface (%@)", value)
+        case .invalidDNSServer(let value):
+            return tr(format: "onDemandParseErrorInvalidDNSServer (%@)", value)
+        case .invalidProbeURL(let value):
+            return tr(format: "onDemandParseErrorInvalidProbeURL (%@)", value)
+        case .invalidValue(let key, let value):
+            return tr(format: "onDemandParseErrorInvalidValue (%1$@ %2$@)", key, value)
+        case .unterminatedQuote(let value):
+            return tr(format: "onDemandParseErrorUnterminatedQuote (%@)", value)
+        case .domainKeyWithoutEvaluateConnection(let key):
+            return tr(format: "onDemandParseErrorDomainKeyWithoutEvaluate (%@)", key)
+        case .evaluateConnectionWithoutDomains:
+            return tr("onDemandParseErrorEvaluateWithoutDomains")
+        case .domainOptionWithoutConnectDomains(let key):
+            return tr(format: "onDemandParseErrorDomainOptionWithoutConnectDomains (%@)", key)
+        case .unrecognizedKey(let key):
+            return tr(format: "onDemandParseErrorUnrecognizedKey (%@)", key)
         }
     }
 }

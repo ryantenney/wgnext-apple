@@ -47,6 +47,19 @@ class ActivateOnDemandViewModel {
     var isWiFiInterfaceEnabled = false
     var selectedSSIDs = [String]()
     var ssidOption: OnDemandSSIDOption = .anySSID
+    /// Set when the tunnel's rules came from `[OnDemand]` sections and no
+    /// preset describes them. The simple fields above are then unused, and
+    /// views show the rules instead.
+    var customRules: [OnDemandRule]?
+
+    /// Rows a detail view shows for on-demand: the mode, then either the SSID
+    /// row or one row per custom rule.
+    var detailRowCount: Int {
+        if let customRules = customRules {
+            return 1 + customRules.count
+        }
+        return isWiFiInterfaceEnabled ? 2 : 1
+    }
 }
 
 extension ActivateOnDemandViewModel {
@@ -79,6 +92,10 @@ extension ActivateOnDemandViewModel {
 extension ActivateOnDemandViewModel {
     convenience init(tunnel: TunnelContainer) {
         self.init()
+        if let customRules = tunnel.customOnDemandRules {
+            self.customRules = customRules
+            return
+        }
         switch tunnel.onDemandOption {
         case .off:
             break
@@ -134,6 +151,9 @@ extension ActivateOnDemandViewModel {
 
 extension ActivateOnDemandViewModel {
     var localizedInterfaceDescription: String {
+        if customRules != nil {
+            return tr("tunnelOnDemandOptionCustomRules")
+        }
         switch (isWiFiInterfaceEnabled, isNonWiFiInterfaceEnabled) {
         case (false, false):
             return tr("tunnelOnDemandOptionOff")
@@ -220,5 +240,68 @@ private extension ActivateOnDemandViewModel {
             seenSSIDs.insert(ssid)
         }
         return uniquified
+    }
+}
+
+// MARK: - Custom rule summaries
+
+extension OnDemandRule {
+    /// One line for a detail view, e.g. "Wi-Fi, SSID “Home” → Disconnect".
+    var localizedSummary: String {
+        var conditions = [String]()
+        switch interfaceType {
+        case .any:
+            break
+        case .wiFi:
+            conditions.append(tr("tunnelOnDemandWiFi"))
+        case .cellular:
+            conditions.append(tr("tunnelOnDemandCellular"))
+        case .ethernet:
+            conditions.append(tr("tunnelOnDemandEthernet"))
+        case .nonWiFi:
+            #if os(iOS)
+            conditions.append(tr("tunnelOnDemandCellular"))
+            #else
+            conditions.append(tr("tunnelOnDemandEthernet"))
+            #endif
+        }
+        if !ssids.isEmpty {
+            conditions.append(tr(format: "tunnelOnDemandRuleSSIDs (%@)", OnDemandRule.quotedNames(ssids)))
+        }
+        if !dnsSearchDomains.isEmpty {
+            conditions.append(tr(format: "tunnelOnDemandRuleSearchDomains (%@)", dnsSearchDomains.joined(separator: ", ")))
+        }
+        if !dnsServers.isEmpty {
+            conditions.append(tr(format: "tunnelOnDemandRuleDNSServers (%@)", dnsServers.joined(separator: ", ")))
+        }
+        if case .url(let url) = probe {
+            conditions.append(tr(format: "tunnelOnDemandRuleProbe (%@)", url.host ?? url.absoluteString))
+        }
+        let condition = conditions.isEmpty ? tr("tunnelOnDemandRuleAnyNetwork") : conditions.joined(separator: ", ")
+        return tr(format: "tunnelOnDemandRuleSummary (%1$@ %2$@)", condition, localizedAction)
+    }
+
+    private var localizedAction: String {
+        switch action {
+        case .connect:
+            return tr("tunnelOnDemandRuleActionConnect")
+        case .disconnect:
+            return tr("tunnelOnDemandRuleActionDisconnect")
+        case .ignore:
+            return tr("tunnelOnDemandRuleActionIgnore")
+        case .evaluateConnection:
+            var parts = [String]()
+            if !connectDomains.isEmpty {
+                parts.append(tr(format: "tunnelOnDemandRuleConnectDomains (%@)", connectDomains.joined(separator: ", ")))
+            }
+            if !neverConnectDomains.isEmpty {
+                parts.append(tr(format: "tunnelOnDemandRuleNeverConnectDomains (%@)", neverConnectDomains.joined(separator: ", ")))
+            }
+            return tr(format: "tunnelOnDemandRuleActionEvaluate (%@)", parts.joined(separator: "; "))
+        }
+    }
+
+    private static func quotedNames(_ names: [String]) -> String {
+        return names.map { "\u{201C}\($0)\u{201D}" }.joined(separator: ", ")
     }
 }
