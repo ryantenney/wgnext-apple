@@ -240,6 +240,30 @@ struct TiTGroupSpec: TunnelGroupSpec {
 
 extension TunnelsManager {
 
+    /// A group's custom rules win; without any, its simple settings apply as a
+    /// preset. Mirrors `applyOnDemandRules(of:fallback:on:)` for tunnels. As
+    /// before custom rules existed, saving a group arms on-demand whenever it
+    /// has rules (unlike tunnels, where arming stays a separate switch); a
+    /// rule list that this platform drops entirely leaves it disarmed.
+    /// See DESIGN-on-demand-rules.md, Groups.
+    static func applyOnDemandActivation(_ activation: OnDemandActivation, on tunnelProviderManager: NETunnelProviderManager) {
+        if let rules = activation.customRules {
+            OnDemandRule.apply(rules, on: tunnelProviderManager)
+        } else {
+            activation.toActivateOnDemandOption().apply(on: tunnelProviderManager)
+        }
+        tunnelProviderManager.isOnDemandEnabled = activation.isEnabled && !(tunnelProviderManager.onDemandRules ?? []).isEmpty
+    }
+
+    /// Members of a group whose own config has `[OnDemand]` sections. Those
+    /// rules belong to the member's own manager and have no effect while it
+    /// runs inside a group, so the group editors point them out.
+    func memberNamesWithOwnOnDemandRules(_ memberNames: [String]) -> [String] {
+        return memberNames.filter { name in
+            !(tunnel(named: name)?.tunnelConfiguration?.onDemandRules ?? []).isEmpty
+        }
+    }
+
     func addGroup(spec: TunnelGroupSpec, completionHandler: @escaping (Result<TunnelContainer, TunnelsManagerError>) -> Void) {
         if let validationError = spec.validate() {
             wg_log(.error, message: "\(spec.groupKind.displayName): \(validationError)")
@@ -296,9 +320,7 @@ extension TunnelsManager {
         proto.providerConfiguration = finalConfig
         tunnelProviderManager.protocolConfiguration = proto
 
-        let onDemandOption = spec.onDemandActivation.toActivateOnDemandOption()
-        onDemandOption.apply(on: tunnelProviderManager)
-        tunnelProviderManager.isOnDemandEnabled = spec.onDemandActivation.isEnabled
+        TunnelsManager.applyOnDemandActivation(spec.onDemandActivation, on: tunnelProviderManager)
 
         let activeTunnel = (tunnels + failoverGroupTunnels + titGroupTunnels).first { $0.status == .active || $0.status == .activating }
         let kind = spec.groupKind
@@ -397,9 +419,7 @@ extension TunnelsManager {
         proto.providerConfiguration = buildResult.providerConfiguration
 
         let isActivatingOnDemand = !tunnelProviderManager.isOnDemandEnabled && spec.onDemandActivation.isEnabled
-        let onDemandOption = spec.onDemandActivation.toActivateOnDemandOption()
-        onDemandOption.apply(on: tunnelProviderManager)
-        tunnelProviderManager.isOnDemandEnabled = spec.onDemandActivation.isEnabled
+        TunnelsManager.applyOnDemandActivation(spec.onDemandActivation, on: tunnelProviderManager)
         tunnelProviderManager.isEnabled = true
 
         let activeTunnel = (tunnels + failoverGroupTunnels + titGroupTunnels).first { $0.status == .active || $0.status == .activating }

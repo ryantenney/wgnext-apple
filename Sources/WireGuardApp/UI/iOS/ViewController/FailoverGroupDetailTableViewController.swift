@@ -283,7 +283,7 @@ extension FailoverGroupDetailTableViewController {
         case .tunnels: return tunnelNames.count
         case .activeConnection: return visibleActiveConnectionFields.count
         case .settings: return SettingsField.allCases.count
-        case .onDemand: return onDemandViewModel.isWiFiInterfaceEnabled ? 2 : 1
+        case .onDemand: return onDemandRowCount
         case .diagnostics: return 1
         #if FAILOVER_TESTING
         case .debug: return 2
@@ -494,8 +494,7 @@ extension FailoverGroupDetailTableViewController {
 
 extension FailoverGroupDetailTableViewController {
     override func tableView(_ tableView: UITableView, willSelectRowAt indexPath: IndexPath) -> IndexPath? {
-        if case .onDemand = sections[indexPath.section],
-           case .ssid = GroupDetailBaseTableViewController.onDemandFields[indexPath.row] {
+        if case .onDemand = sections[indexPath.section], isOnDemandSSIDRow(indexPath) {
             return indexPath
         }
         if case .diagnostics = sections[indexPath.section] {
@@ -508,8 +507,7 @@ extension FailoverGroupDetailTableViewController {
     }
 
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        if case .onDemand = sections[indexPath.section],
-           case .ssid = GroupDetailBaseTableViewController.onDemandFields[indexPath.row] {
+        if case .onDemand = sections[indexPath.section], isOnDemandSSIDRow(indexPath) {
             handleSSIDRowSelection()
         } else if case .diagnostics = sections[indexPath.section] {
             showConnectionDiagnostics()

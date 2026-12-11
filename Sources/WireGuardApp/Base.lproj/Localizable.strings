@@ -153,6 +153,15 @@
 "tunnelOnDemandOptionWiFiOrEthernet" = "Wi-Fi or ethernet";
 "tunnelOnDemandOptionEthernetOnly" = "Ethernet only";
 
+// Group on-demand rules
+
+"groupOnDemandCustomRulesFooter" = "This group uses custom on-demand rules. Replace them with the simple settings to change them here.";
+"groupOnDemandMemberRulesIgnored (%@)" = "[OnDemand] sections in member configurations (%@) do not apply inside the group; the group’s own on-demand settings are used.";
+"macGroupOnDemandRulesLabel" = "Advanced On-Demand Rules:";
+"macGroupOnDemandRulesHint" = "Optional. [OnDemand] sections, written as in a tunnel configuration. When present they replace the on-demand settings above; leave empty to use those.";
+"macGroupOnDemandRulesOnlySections" = "Only [OnDemand] sections can go here, each starting with an [OnDemand] line.";
+"macAlertGroupOnDemandUnexpectedSection (%@)" = "Unexpected section ‘%@’";
+
 "addPeerButtonTitle" = "Add peer";
 
 "allowedIPsPresetRouteAll" = "Route all traffic (IPv4 + IPv6)";

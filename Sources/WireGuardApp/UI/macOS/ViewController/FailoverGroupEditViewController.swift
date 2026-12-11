@@ -215,6 +215,9 @@ class FailoverGroupEditViewController: NSViewController {
 
     let onDemandControlsRow = OnDemandControlsRow()
 
+    /// `[OnDemand]` sections that replace the simple controls when present.
+    private lazy var onDemandRulesEditor = GroupOnDemandRulesEditor(rules: self.onDemandViewModel.customRules)
+
     let discardButton: NSButton = {
         let button = NSButton()
         button.title = tr("macEditDiscard")
@@ -320,6 +323,8 @@ class FailoverGroupEditViewController: NSViewController {
         moveDownButton.action = #selector(handleMoveDownAction)
 
         onDemandControlsRow.onDemandViewModel = onDemandViewModel
+        onDemandRulesEditor.bind(onDemandControlsRow: onDemandControlsRow, saveButton: saveButton)
+        updateMemberRulesNote()
 
         // Auto failback row layout
         let autoFailbackKeyLabel = NSTextField()
@@ -452,12 +457,16 @@ class FailoverGroupEditViewController: NSViewController {
 
         var editorViews: [NSView] = [nameRow, connectionsArea, settingsLabel, trafficTimeoutRow, healthCheckIntervalRow, failbackProbeIntervalRow, autoFailbackRow, useBackgroundProbesRow, hotSpareRow,
                                      confirmBeforeFailoverRow, confirmationTimeoutRow, linkDownHoldTimeRow, adaptiveSensitivityRow, pathChangeGraceRow,
-                                     persistentKeepaliveRow, persistentKeepaliveValueRow, onDemandControlsRow]
+                                     persistentKeepaliveRow, persistentKeepaliveValueRow, onDemandControlsRow, onDemandRulesEditor]
 
         let editorStackView = NSStackView(views: editorViews)
         editorStackView.orientation = .vertical
         editorStackView.setHuggingPriority(.defaultHigh, for: .horizontal)
         editorStackView.spacing = internalSpacing
+        NSLayoutConstraint.activate([
+            onDemandRulesEditor.leadingAnchor.constraint(equalTo: editorStackView.leadingAnchor),
+            onDemandRulesEditor.trailingAnchor.constraint(equalTo: editorStackView.trailingAnchor)
+        ])
 
         let buttonRowStackView = NSStackView()
         if tunnel != nil {
@@ -477,7 +486,7 @@ class FailoverGroupEditViewController: NSViewController {
             containerView.widthAnchor.constraint(greaterThanOrEqualToConstant: 400),
             containerView.heightAnchor.constraint(greaterThanOrEqualToConstant: 400)
         ])
-        containerView.frame = NSRect(x: 0, y: 0, width: 600, height: 520)
+        containerView.frame = NSRect(x: 0, y: 0, width: 600, height: 700)
 
         self.view = containerView
     }
@@ -585,6 +594,13 @@ class FailoverGroupEditViewController: NSViewController {
             pathChangeGrace: pathGrace
         )
 
+        switch onDemandRulesEditor.parseRules() {
+        case .failure(let error):
+            ErrorPresenter.showErrorAlert(error: error, from: self)
+            return
+        case .success(let rules):
+            onDemandViewModel.customRules = rules
+        }
         onDemandControlsRow.saveToViewModel()
         let onDemandActivation = onDemandViewModel.toOnDemandActivation()
 
@@ -688,6 +704,7 @@ class FailoverGroupEditViewController: NSViewController {
         guard let name = sender.representedObject as? String else { return }
         selectedTunnelNames.append(name)
         connectionsTableView.reloadData()
+        updateMemberRulesNote()
     }
 
     @objc func handleRemoveTunnelAction() {
@@ -695,6 +712,12 @@ class FailoverGroupEditViewController: NSViewController {
         guard selectedRow >= 0 && selectedRow < selectedTunnelNames.count else { return }
         selectedTunnelNames.remove(at: selectedRow)
         connectionsTableView.reloadData()
+        updateMemberRulesNote()
+    }
+
+    /// Members' own `[OnDemand]` sections have no effect inside the group.
+    private func updateMemberRulesNote() {
+        onDemandRulesEditor.setMemberNamesWithOwnRules(tunnelsManager.memberNamesWithOwnOnDemandRules(selectedTunnelNames))
     }
 
     @objc func handleMoveUpAction() {
@@ -715,6 +738,7 @@ class FailoverGroupEditViewController: NSViewController {
 
     func setUserInteractionEnabled(_ enabled: Bool) {
         view.window?.ignoresMouseEvents = !enabled
+        onDemandRulesEditor.setEditable(enabled)
     }
 }
 

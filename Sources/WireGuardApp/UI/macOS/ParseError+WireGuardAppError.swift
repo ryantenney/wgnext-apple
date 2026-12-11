@@ -89,3 +89,19 @@ extension OnDemandRule.ParseError {
         }
     }
 }
+
+/// Errors in a group's advanced rules text (only `[OnDemand]` sections).
+extension OnDemandRule.SectionsParseError: WireGuardAppError {
+    var alertText: AlertText {
+        switch self {
+        case .invalidLine(let line):
+            return (tr(format: "macAlertInvalidLine (%@)", line), tr("macGroupOnDemandRulesOnlySections"))
+        case .unexpectedSection(let header):
+            return (tr(format: "macAlertGroupOnDemandUnexpectedSection (%@)", header), tr("macGroupOnDemandRulesOnlySections"))
+        case .multipleEntriesForKey(let key):
+            return (tr(format: "macAlertMultipleEntriesForKey (%@)", key), "")
+        case .invalidRule(let index, let error):
+            return (tr(format: "macAlertOnDemandRuleInvalid (%d)", index + 1), error.localizedMessage)
+        }
+    }
+}

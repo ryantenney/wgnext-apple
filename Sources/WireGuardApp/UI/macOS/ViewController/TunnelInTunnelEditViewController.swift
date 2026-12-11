@@ -62,6 +62,9 @@ class TunnelInTunnelEditViewController: NSViewController {
 
     let onDemandControlsRow = OnDemandControlsRow()
 
+    /// `[OnDemand]` sections that replace the simple controls when present.
+    private lazy var onDemandRulesEditor = GroupOnDemandRulesEditor(rules: self.onDemandViewModel.customRules)
+
     let discardButton: NSButton = {
         let button = NSButton()
         button.title = tr("macEditDiscard")
@@ -143,6 +146,12 @@ class TunnelInTunnelEditViewController: NSViewController {
         deleteButton.action = #selector(handleDeleteAction)
 
         onDemandControlsRow.onDemandViewModel = onDemandViewModel
+        onDemandRulesEditor.bind(onDemandControlsRow: onDemandControlsRow, saveButton: saveButton)
+        outerPopUp.target = self
+        outerPopUp.action = #selector(handleMemberSelectionChanged)
+        innerPopUp.target = self
+        innerPopUp.action = #selector(handleMemberSelectionChanged)
+        handleMemberSelectionChanged()
 
         // Outer tunnel row
         let outerRow = NSStackView(views: [outerLabel, outerPopUp])
@@ -171,12 +180,16 @@ class TunnelInTunnelEditViewController: NSViewController {
         let margin: CGFloat = 20
         let internalSpacing: CGFloat = 10
 
-        let editorViews: [NSView] = [nameRow, outerRow, innerRow, footerLabel, onDemandControlsRow]
+        let editorViews: [NSView] = [nameRow, outerRow, innerRow, footerLabel, onDemandControlsRow, onDemandRulesEditor]
 
         let editorStackView = NSStackView(views: editorViews)
         editorStackView.orientation = .vertical
         editorStackView.setHuggingPriority(.defaultHigh, for: .horizontal)
         editorStackView.spacing = internalSpacing
+        NSLayoutConstraint.activate([
+            onDemandRulesEditor.leadingAnchor.constraint(equalTo: editorStackView.leadingAnchor),
+            onDemandRulesEditor.trailingAnchor.constraint(equalTo: editorStackView.trailingAnchor)
+        ])
 
         let buttonRowStackView = NSStackView()
         if tunnel != nil {
@@ -196,7 +209,7 @@ class TunnelInTunnelEditViewController: NSViewController {
             containerView.widthAnchor.constraint(greaterThanOrEqualToConstant: 400),
             containerView.heightAnchor.constraint(greaterThanOrEqualToConstant: 300)
         ])
-        containerView.frame = NSRect(x: 0, y: 0, width: 500, height: 400)
+        containerView.frame = NSRect(x: 0, y: 0, width: 500, height: 560)
 
         self.view = containerView
     }
@@ -224,6 +237,13 @@ class TunnelInTunnelEditViewController: NSViewController {
             return
         }
 
+        switch onDemandRulesEditor.parseRules() {
+        case .failure(let error):
+            ErrorPresenter.showErrorAlert(error: error, from: self)
+            return
+        case .success(let rules):
+            onDemandViewModel.customRules = rules
+        }
         onDemandControlsRow.saveToViewModel()
         let onDemandActivation = onDemandViewModel.toOnDemandActivation()
 
@@ -266,6 +286,15 @@ class TunnelInTunnelEditViewController: NSViewController {
         }
     }
 
+    /// Members' own `[OnDemand]` sections have no effect inside the group.
+    @objc func handleMemberSelectionChanged() {
+        let placeholder = tr("titGroupSelectTunnelPlaceholder")
+        let memberNames = [outerPopUp.titleOfSelectedItem, innerPopUp.titleOfSelectedItem]
+            .compactMap { $0 }
+            .filter { $0 != placeholder }
+        onDemandRulesEditor.setMemberNamesWithOwnRules(tunnelsManager.memberNamesWithOwnOnDemandRules(memberNames))
+    }
+
     @objc func handleDiscardAction() {
         delegate?.titGroupEditingCancelled()
         presentingViewController?.dismiss(self)
@@ -294,6 +323,7 @@ class TunnelInTunnelEditViewController: NSViewController {
 
     func setUserInteractionEnabled(_ enabled: Bool) {
         view.window?.ignoresMouseEvents = !enabled
+        onDemandRulesEditor.setEditable(enabled)
     }
 }
 

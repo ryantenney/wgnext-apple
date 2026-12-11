@@ -260,22 +260,7 @@ struct TunnelDetailView: View {
         return VStack(alignment: .leading, spacing: 0) {
             SectionHeader(title: tr("tunnelSectionTitleOnDemand"))
             GroupedCard {
-                KeyValueRow(key: tr("tunnelOnDemandKey"), value: model.localizedInterfaceDescription, monoValue: false)
-                if let customRules = model.customRules {
-                    ForEach(Array(customRules.enumerated()), id: \.offset) { index, rule in
-                        RowDivider()
-                        KeyValueRow(key: tr(format: "tunnelOnDemandRuleKey (%d)", index + 1), value: rule.localizedSummary, monoValue: false)
-                    }
-                } else if model.isWiFiInterfaceEnabled {
-                    RowDivider()
-                    if model.ssidOption == .anySSID {
-                        KeyValueRow(key: tr("tunnelOnDemandSSIDsKey"), value: model.ssidOption.localizedUIString, monoValue: false)
-                    } else {
-                        DisclosureRow(title: tr("tunnelOnDemandSSIDsKey"), value: model.localizedSSIDDescription) {
-                            router.showSSIDDetail(title: model.ssidOption.localizedUIString, ssids: model.selectedSSIDs)
-                        }
-                    }
-                }
+                OnDemandSummaryRows(model: model)
                 RowDivider()
                 DisclosureRow(title: tr("warmSpareTitle"), value: warmSpareSummary) {
                     router.showWarmSpare(for: node)

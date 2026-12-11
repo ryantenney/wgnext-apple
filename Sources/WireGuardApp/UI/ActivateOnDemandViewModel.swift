@@ -73,10 +73,14 @@ extension ActivateOnDemandViewModel {
         case .onlySpecificSSIDs: ssidOption = .onlySpecificSSIDs
         case .exceptSpecificSSIDs: ssidOption = .exceptSpecificSSIDs
         }
+        customRules = activation.customRules
     }
 
+    /// Carries `customRules` through, so saving a group's other settings
+    /// never drops its rules.
     func toOnDemandActivation() -> OnDemandActivation {
         var activation = OnDemandActivation()
+        activation.rules = customRules
         activation.isWiFiInterfaceEnabled = isWiFiInterfaceEnabled
         activation.isNonWiFiInterfaceEnabled = isNonWiFiInterfaceEnabled
         activation.selectedSSIDs = selectedSSIDs

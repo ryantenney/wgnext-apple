@@ -14,6 +14,7 @@ class TunnelInTunnelDetailTableViewController: GroupDetailBaseViewController {
         case statRow(label: String, value: String, isHeader: Bool)
         case onDemandRow
         case onDemandSSIDRow
+        case onDemandRuleRow(index: Int, rule: OnDemandRule)
         case spacerRow
     }
 
@@ -64,7 +65,11 @@ class TunnelInTunnelDetailTableViewController: GroupDetailBaseViewController {
         }
 
         rows.append(.onDemandRow)
-        if onDemandViewModel.isWiFiInterfaceEnabled {
+        if let customRules = onDemandViewModel.customRules {
+            for (index, rule) in customRules.enumerated() {
+                rows.append(.onDemandRuleRow(index: index, rule: rule))
+            }
+        } else if onDemandViewModel.isWiFiInterfaceEnabled {
             rows.append(.onDemandSSIDRow)
         }
 
@@ -224,6 +229,13 @@ extension TunnelInTunnelDetailTableViewController: NSTableViewDelegate {
                            onDemandViewModel.selectedSSIDs.joined(separator: ", "))
             }
             cell.value = value
+            cell.isKeyInBold = false
+            return cell
+
+        case .onDemandRuleRow(let index, let rule):
+            let cell: KeyValueRow = tableView.dequeueReusableCell()
+            cell.key = tr(format: "macFieldKey (%@)", tr(format: "tunnelOnDemandRuleKey (%d)", index + 1))
+            cell.value = rule.localizedSummary
             cell.isKeyInBold = false
             return cell
 
