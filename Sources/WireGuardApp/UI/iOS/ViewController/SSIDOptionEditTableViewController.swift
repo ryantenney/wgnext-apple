@@ -44,7 +44,7 @@ class SSIDOptionEditTableViewController: UITableViewController {
         addSSIDRows.removeAll()
         addSSIDRows.append(.addNewSSID)
 
-        getConnectedSSID { [weak self] ssid in
+        SSIDOptionEditTableViewController.fetchConnectedSSID { [weak self] ssid in
             guard let self = self else { return }
             self.connectedSSID = ssid
             self.updateCurrentSSIDEntry()
@@ -260,7 +260,9 @@ extension SSIDOptionEditTableViewController {
         }
     }
 
-    private func getConnectedSSID(completionHandler: @escaping (String?) -> Void) {
+    /// The Wi-Fi network the device is on, for "Add connected". Also used by
+    /// `OnDemandRuleEditTableViewController`.
+    static func fetchConnectedSSID(completionHandler: @escaping (String?) -> Void) {
         #if targetEnvironment(simulator)
         completionHandler("Simulator Wi-Fi")
         #else

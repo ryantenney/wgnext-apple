@@ -29,6 +29,12 @@ class TunnelEditTableViewController: UITableViewController {
         }
     }
 
+    private enum OnDemandRow: Equatable {
+        case field(ActivateOnDemandViewModel.OnDemandField)
+        case advancedRules
+        case useSimpleSettings
+    }
+
     private enum PeerEditRow {
         case field(TunnelViewModel.PeerField)
         case allowedIPsRadio(AllowedIPsPreset)
@@ -76,10 +82,12 @@ class TunnelEditTableViewController: UITableViewController {
         self.tunnel = tunnel
         tunnelViewModel = TunnelViewModel(tunnelConfiguration: tunnel.tunnelConfiguration)
         onDemandViewModel = ActivateOnDemandViewModel(tunnel: tunnel)
-        if onDemandViewModel.customRules != nil, let textRules = tunnelViewModel.onDemandRules {
-            // Show the rules as written, including any for an interface this
-            // device lacks, which the system copy leaves out.
-            onDemandViewModel.customRules = textRules
+        if let textRules = tunnelViewModel.onDemandRules {
+            // [OnDemand] sections in the text are the source of truth: show
+            // them as written, including any for an interface this device
+            // lacks (the system copy leaves those out), and use the switches
+            // only when the sections are exactly a preset.
+            onDemandViewModel.setRules(textRules)
         }
         super.init(style: .grouped)
         loadSections()
@@ -186,9 +194,10 @@ class TunnelEditTableViewController: UITableViewController {
         case .saved(let tunnelConfiguration):
             let onDemandOption = onDemandViewModel.toOnDemandOption()
             if let customRules = onDemandViewModel.customRules {
-                // Custom rules known only to the system (saved before rules
-                // lived in the config text) move into the text now.
-                tunnelConfiguration.onDemandRules = tunnelConfiguration.onDemandRules ?? customRules
+                // Custom rules always live in the config text. This writes the
+                // rule editor's list, and moves rules known only to the system
+                // (saved before rules lived in the text) into it.
+                tunnelConfiguration.onDemandRules = customRules
             } else if tunnelConfiguration.onDemandRules != nil {
                 // The text has [OnDemand] sections that a preset describes, so
                 // the switches were shown; keep the sections in step with them.
@@ -241,14 +250,7 @@ extension TunnelEditTableViewController {
         case .addPeer:
             return 1
         case .onDemand:
-            if let customRules = onDemandViewModel.customRules {
-                return customRules.count + 1
-            }
-            if onDemandViewModel.isWiFiInterfaceEnabled {
-                return 3
-            } else {
-                return 2
-            }
+            return onDemandRows.count
         }
     }
 
@@ -630,12 +632,32 @@ extension TunnelEditTableViewController {
         return cell
     }
 
-    private func onDemandCell(for tableView: UITableView, at indexPath: IndexPath) -> UITableViewCell {
-        if let customRules = onDemandViewModel.customRules {
-            return customOnDemandRuleCell(for: tableView, at: indexPath, rules: customRules)
+    /// The simple switches (with the SSID row while Wi-Fi is on), then the
+    /// entry to the rule editor. With custom rules, only the editor entry and
+    /// a way back to the switches.
+    private var onDemandRows: [OnDemandRow] {
+        if onDemandViewModel.customRules != nil {
+            return [.advancedRules, .useSimpleSettings]
         }
-        let field = onDemandFields[indexPath.row]
-        if indexPath.row < 2 {
+        var rows = onDemandFields.map { OnDemandRow.field($0) }
+        if !onDemandViewModel.isWiFiInterfaceEnabled {
+            rows.removeAll { $0 == .field(.ssid) }
+        }
+        rows.append(.advancedRules)
+        return rows
+    }
+
+    private func onDemandCell(for tableView: UITableView, at indexPath: IndexPath) -> UITableViewCell {
+        let field: ActivateOnDemandViewModel.OnDemandField
+        switch onDemandRows[indexPath.row] {
+        case .field(let onDemandField):
+            field = onDemandField
+        case .advancedRules:
+            return advancedOnDemandRulesCell(for: tableView, at: indexPath)
+        case .useSimpleSettings:
+            return useSimpleOnDemandSettingsCell(for: tableView, at: indexPath)
+        }
+        if field != .ssid {
             let cell: SwitchCell = tableView.dequeueReusableCell(for: indexPath)
             cell.message = field.localizedUIString
             cell.isOn = onDemandViewModel.isEnabled(field: field)
@@ -661,15 +683,19 @@ extension TunnelEditTableViewController {
         }
     }
 
-    /// Phase 1 shows custom rules read-only, with a way back to the switches.
-    private func customOnDemandRuleCell(for tableView: UITableView, at indexPath: IndexPath, rules: [OnDemandRule]) -> UITableViewCell {
-        if indexPath.row < rules.count {
-            let cell: TextCell = tableView.dequeueReusableCell(for: indexPath)
-            cell.message = rules[indexPath.row].localizedSummary
-            cell.textLabel?.numberOfLines = 0
-            cell.selectionStyle = .none
-            return cell
+    private func advancedOnDemandRulesCell(for tableView: UITableView, at indexPath: IndexPath) -> UITableViewCell {
+        let cell: ChevronCell = tableView.dequeueReusableCell(for: indexPath)
+        cell.message = tr("tunnelOnDemandAdvancedRules")
+        if let customRules = onDemandViewModel.customRules {
+            cell.detailMessage = customRules.count == 1 ?
+                tr(format: "tunnelOnDemandRuleCount (%d)", customRules.count) : tr(format: "tunnelOnDemandRuleCounts (%d)", customRules.count)
+        } else {
+            cell.detailMessage = ""
         }
+        return cell
+    }
+
+    private func useSimpleOnDemandSettingsCell(for tableView: UITableView, at indexPath: IndexPath) -> UITableViewCell {
         let cell: ButtonCell = tableView.dequeueReusableCell(for: indexPath)
         cell.buttonText = tr("tunnelOnDemandUseSimpleSettings")
         cell.hasDestructiveAction = true
@@ -709,10 +735,12 @@ extension TunnelEditTableViewController {
                 return nil
             }
         case .onDemand:
-            if onDemandViewModel.customRules == nil && indexPath.row == 2 {
+            switch onDemandRows[indexPath.row] {
+            case .field(.ssid), .advancedRules:
                 return indexPath
+            default:
+                return nil
             }
-            return nil
         default:
             return nil
         }
@@ -728,15 +756,35 @@ extension TunnelEditTableViewController {
                 handlePresetSelection(preset, in: indexPath.section, peerData: peerData)
             }
         case .onDemand:
-            guard onDemandViewModel.customRules == nil else { return }
-            assert(indexPath.row == 2)
             tableView.deselectRow(at: indexPath, animated: true)
-            let ssidOptionVC = SSIDOptionEditTableViewController(option: onDemandViewModel.ssidOption, ssids: onDemandViewModel.selectedSSIDs)
-            ssidOptionVC.delegate = self
-            navigationController?.pushViewController(ssidOptionVC, animated: true)
+            switch onDemandRows[indexPath.row] {
+            case .field(.ssid):
+                let ssidOptionVC = SSIDOptionEditTableViewController(option: onDemandViewModel.ssidOption, ssids: onDemandViewModel.selectedSSIDs)
+                ssidOptionVC.delegate = self
+                navigationController?.pushViewController(ssidOptionVC, animated: true)
+            case .advancedRules:
+                showOnDemandRuleEditor()
+            default:
+                break
+            }
         default:
             break
         }
+    }
+
+    /// Opens the rule editor on the custom rules, or on the simple settings'
+    /// expansion so nothing is lost. Each change goes through `setRules`: a
+    /// list that is exactly a preset brings the switches back, anything else
+    /// is saved into the config text as [OnDemand] sections.
+    private func showOnDemandRuleEditor() {
+        let rulesVC = OnDemandRuleListEditTableViewController(rules: onDemandViewModel.editableRules) { [weak self] rules in
+            guard let self = self else { return }
+            self.onDemandViewModel.setRules(rules)
+            if let section = self.sections.firstIndex(where: { $0 == .onDemand }) {
+                self.tableView.reloadSections(IndexSet(integer: section), with: .none)
+            }
+        }
+        navigationController?.pushViewController(rulesVC, animated: true)
     }
 
     private func handlePresetSelection(_ preset: AllowedIPsPreset, in section: Int, peerData: TunnelViewModel.PeerData) {
@@ -814,7 +862,7 @@ extension TunnelEditTableViewController: SSIDOptionEditTableViewControllerDelega
         onDemandViewModel.ssidOption = option
         onDemandViewModel.fixSSIDOption()
         if let onDemandSection = sections.firstIndex(where: { $0 == .onDemand }) {
-            if let ssidRowIndex = onDemandFields.firstIndex(of: .ssid) {
+            if let ssidRowIndex = onDemandRows.firstIndex(of: .field(.ssid)) {
                 let indexPath = IndexPath(row: ssidRowIndex, section: onDemandSection)
                 tableView.reloadRows(at: [indexPath], with: .none)
             }
