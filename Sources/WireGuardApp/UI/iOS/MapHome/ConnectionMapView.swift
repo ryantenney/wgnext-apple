@@ -18,6 +18,7 @@ enum MapPalette {
     static let protectedTint = UIColor(red: 0.3, green: 0.78, blue: 0.5, alpha: 1)
     static let connectingTint = UIColor(red: 1, green: 0.72, blue: 0.25, alpha: 1)
     static let unprotectedTint = UIColor(red: 0.95, green: 0.42, blue: 0.5, alpha: 1)
+    static let standbyTint = UIColor(red: 1, green: 0.84, blue: 0.3, alpha: 1)
 }
 
 /// Normalized Web Mercator projection: x in [0, 1] west→east and y in [0, 1]

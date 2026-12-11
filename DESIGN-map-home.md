@@ -41,8 +41,10 @@ public IP (when IP Discovery is enabled).
   store, and the user's approximate location. `Equatable`, so pollers skip
   redundant redraws.
 - `MapHomeViewController` — the landing page. Selection menu (failover groups,
-  TiT groups, tunnels), Connect/Disconnect button (mirrors list semantics,
-  including disabling on-demand before disconnecting), live polling
+  TiT groups, tunnels), Connect/Disconnect button (mirrors the list switch:
+  Connect arms on-demand for a tunnel with on-demand rules, Disconnect
+  disables it first; an armed tunnel its rules keep down shows the yellow
+  "On-Demand standing by" state with a Turn Off On-Demand action), live polling
   (2.5 s) of group state via the existing IPC message types, and a chip
   prompting to set locations for endpoints that don't have one.
 - `EndpointLocationsViewController` / `LocationPickerViewController` —

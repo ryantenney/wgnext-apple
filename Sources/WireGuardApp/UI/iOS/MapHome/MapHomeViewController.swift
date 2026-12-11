@@ -37,7 +37,7 @@ class MapHomeViewController: UIViewController {
     private var lastGroupState: [String: Any]?
     private var lastScene: MapScene?
     private var runtimeStatsText: String?
-    private var statusObservation: NSKeyValueObservation?
+    private var tunnelObservations = [NSKeyValueObservation]()
     private var pollTimer: Timer?
     private weak var previousActivationDelegate: TunnelsManagerActivationDelegate?
 
@@ -648,11 +648,22 @@ class MapHomeViewController: UIViewController {
         MapHomeSettings.selectedTunnelName = tunnel?.name
         lastGroupState = nil
         runtimeStatsText = nil
-        statusObservation = tunnel?.observe(\.status) { [weak self] _, _ in
-            DispatchQueue.main.async {
-                self?.runtimeStatsText = nil
-                self?.refreshUI(animated: true)
+        tunnelObservations = []
+        if let tunnel = tunnel {
+            tunnelObservations.append(tunnel.observe(\.status) { [weak self] _, _ in
+                DispatchQueue.main.async {
+                    self?.runtimeStatsText = nil
+                    self?.refreshUI(animated: true)
+                }
+            })
+            // On-demand changes move the card between Connect, standby and
+            // paused without any status change.
+            let onDemandChanged: () -> Void = { [weak self] in
+                DispatchQueue.main.async { self?.refreshUI(animated: true) }
             }
+            tunnelObservations.append(tunnel.observe(\.isActivateOnDemandEnabled) { _, _ in onDemandChanged() })
+            tunnelObservations.append(tunnel.observe(\.isOnDemandSuspended) { _, _ in onDemandChanged() })
+            tunnelObservations.append(tunnel.observe(\.hasOnDemandRules) { _, _ in onDemandChanged() })
         }
         refreshUI(animated: animated)
         pollLiveState()
@@ -778,17 +789,22 @@ class MapHomeViewController: UIViewController {
     private enum ProtectionState {
         case protected
         case connecting
+        /// On-demand is armed but its rules keep the tunnel down on the
+        /// current network (a trusted SSID, say): switched on, not connected.
+        case standby
         case unprotected
     }
 
     private var protectionState: ProtectionState {
-        guard let status = selectedTunnel?.status else { return .unprotected }
-        switch status {
+        guard let tunnel = selectedTunnel else { return .unprotected }
+        switch tunnel.status {
         case .active, .reasserting, .restarting:
             return .protected
         case .activating, .waiting:
             return .connecting
-        case .inactive, .deactivating:
+        case .inactive:
+            return tunnel.isOnDemandStandingBy ? .standby : .unprotected
+        case .deactivating:
             return .unprotected
         }
     }
@@ -804,6 +820,10 @@ class MapHomeViewController: UIViewController {
             tint = MapPalette.connectingTint
             statusIconView.image = UIImage(systemName: "lock.rotation")
             statusTitleLabel.text = selectedTunnel?.status == .waiting ? tr("mapHomeStatusWaiting") : tr("mapHomeStatusConnecting")
+        case .standby:
+            tint = MapPalette.standbyTint
+            statusIconView.image = UIImage(systemName: "shield.lefthalf.filled")
+            statusTitleLabel.text = tr("mapHomeStatusStandby")
         case .unprotected:
             tint = MapPalette.unprotectedTint
             statusIconView.image = UIImage(systemName: "lock.open.fill")
@@ -884,6 +904,12 @@ class MapHomeViewController: UIViewController {
         // Connect is the card's main action; once a connection is under way
         // its controls shrink into the row.
         switch tunnel.status {
+        case .inactive where tunnel.isOnDemandStandingBy:
+            // Switched on but idle: the only thing to do is switch it off,
+            // the same as the yellow switch in the tunnels list.
+            setAction(CardActionStyle(title: tr("mapHomeActionTurnOffOnDemand"), isEnabled: true,
+                                      background: MapPalette.standbyTint.withAlphaComponent(0.22),
+                                      titleColor: MapPalette.standbyTint, compact: false), animated: animated)
         case .inactive:
             setAction(CardActionStyle(title: "Connect", isEnabled: true, background: MapPalette.accent,
                                       titleColor: .white, compact: false), animated: animated)
@@ -979,6 +1005,13 @@ class MapHomeViewController: UIViewController {
                 stats = runtimeStatsText
             }
         }
+        if tunnel.hasOnDemandRules {
+            if tunnel.isActivateOnDemandEnabled {
+                parts.append(tr("mapHomeDetailOnDemand"))
+            } else if tunnel.isOnDemandSuspended {
+                parts.append(tr("mapHomeDetailOnDemandPaused"))
+            }
+        }
         return (parts.joined(separator: " · "), stats)
     }
 
@@ -1004,6 +1037,13 @@ class MapHomeViewController: UIViewController {
     @objc private func connectTapped() {
         guard let tunnel = selectedTunnel else { return }
         switch tunnel.status {
+        case .inactive where tunnel.isOnDemandStandingBy:
+            tunnelsManager.setOnDemandEnabled(false, on: tunnel) { _ in }
+        case .inactive where tunnel.hasOnDemandRules:
+            // Same as switching it on in the tunnels list: arm on-demand and
+            // let its rules decide. Where they keep the tunnel down, the card
+            // moves to standby instead of looking as if nothing happened.
+            tunnelsManager.setOnDemandEnabled(true, on: tunnel) { _ in }
         case .inactive:
             tunnelsManager.startActivation(of: tunnel)
         case .active, .activating, .waiting, .restarting, .reasserting:
@@ -1090,5 +1130,13 @@ extension MapHomeViewController: TunnelsManagerActivationDelegate {
 
     func tunnelActivationSucceeded(tunnel: TunnelContainer) {
         // Nothing to do
+    }
+}
+
+private extension TunnelContainer {
+    /// On-demand is armed and the tunnel is down because its rules say so:
+    /// the yellow switch state in the tunnels list.
+    var isOnDemandStandingBy: Bool {
+        return status == .inactive && hasOnDemandRules && isActivateOnDemandEnabled
     }
 }
