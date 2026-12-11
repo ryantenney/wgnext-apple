@@ -79,14 +79,14 @@ Keys:
 
 | Key | Values | Notes |
 |---|---|---|
-| `Action` | `Connect`, `Disconnect`, `Ignore`, `Evaluate` | Required. Case-insensitive. |
+| `Action` | `Connect`, `Disconnect`, `Ignore`, `EvaluateConnection` | Required. Case-insensitive. The same four values as a configuration profile's `Action`. |
 | `Interface` | `Any`, `WiFi`, `Cellular`, `Ethernet`, `NonWiFi` | Default `Any`. `NonWiFi` means cellular on iOS, Ethernet on macOS, the same mapping the presets use today, so a config stays portable between the two apps. |
-| `SSID` | list | Multiple lines allowed, like `Address`. SSIDs containing commas need a quoting rule (see open questions). |
+| `SSID` | list | Multiple lines allowed, like `Address`. Names containing `,`, `#`, `"` or edge whitespace must be quoted (see SSIDs and quoting). |
 | `DNSSearchDomain` | list | |
 | `DNSServer` | list of IP addresses | |
 | `ProbeURL` | URL, or `none` | Omitted on a `Connect` rule: the captive-portal probe is added automatically, as today (`DESIGN-captive-portal-handling.md`). `none` turns that off. |
 
-Per-domain evaluation, only valid with `Action = Evaluate`:
+Per-domain evaluation, only valid with `Action = EvaluateConnection`:
 
 | Key | Becomes |
 |---|---|
@@ -97,13 +97,51 @@ Per-domain evaluation, only valid with `Action = Evaluate`:
 
 ```
 [OnDemand]
-Action = Evaluate
+Action = EvaluateConnection
 ConnectDomains = *.corp.example.com, intranet.example.com
 NeverConnectDomains = www.example.com
 DomainDNSServer = 10.0.0.53
 ```
 
-That covers one connect-if-needed and one never-connect list per rule, which is every profile I have seen. The API allows more; if that turns out to matter, a later `[OnDemandDomains]` sub-section following an `Evaluate` rule can carry them without changing the keys above.
+That covers one connect-if-needed and one never-connect list per rule, which covers the usual split-DNS setup. The API allows more; if that turns out to matter, a later `[OnDemandDomains]` sub-section following an `EvaluateConnection` rule can carry them without changing the keys above.
+
+### SSIDs and quoting
+
+An SSID is up to 32 bytes of nearly anything, and the existing line parser (`TunnelConfiguration+WgQuickConfig.swift`) damages three kinds of name before any key-specific code sees them:
+
+- `#` starts a comment anywhere on a line, so `SSID = Café #2` arrives as `Café`.
+- Values are trimmed, so leading and trailing spaces are lost.
+- Repeated lines for a multi-entry key are joined with `,` and split later, so neither commas inside a value nor one-name-per-line keeps `Joe's, upstairs` intact.
+
+So `[OnDemand]` values use double-quoted strings where needed:
+
+```
+SSID = Home, "Joe's, upstairs", "Café #2", " leading space"
+```
+
+- Inside quotes, `\"` and `\\` are the only escapes; everything else is literal.
+- While the parser is in an `[OnDemand]` section, comment stripping skips `#` inside quotes, and list splitting (including the join of repeated lines) is quote-aware. `[Interface]` and `[Peer]` parsing does not change, so wg-quick semantics for existing keys stay as they are.
+- The serialiser quotes a value only when it has to, so ordinary names round-trip as written.
+- The macOS highlighter (`highlighter.c`) needs the same quote awareness, or it will colour the rest of `"Café #2"` as a comment.
+- `NEOnDemandRule.ssidMatch` takes `[String]`, so SSIDs that are not valid UTF-8 cannot be matched by the system at all; the syntax does not need to represent them.
+
+The same quoting applies to every list key in the section. It only matters in practice for SSIDs; domains and IP addresses cannot contain these characters.
+
+### Where the syntax comes from
+
+Little of this is inherited. Neither wg-quick, the upstream WireGuard apps, nor this repo has any on-demand syntax in config files today; on-demand has only ever lived on the `NETunnelProviderManager`. What is borrowed, and from where:
+
+| Piece | Source |
+|---|---|
+| Sections, `Key = value`, case-insensitive keys, comma lists, repeated lines for list keys, `#` comments | wg-quick format as this repo's parser implements it |
+| Being WGnext-only and rejected by other clients | Precedent set by `ExcludedIPs` / `ExcludeLocalNetwork` |
+| Rule order, first match wins, conditions ANDed | `NEOnDemandRule` semantics |
+| `Action` values `Connect` / `Disconnect` / `Ignore` / `EvaluateConnection`; `Interface` values `WiFi` / `Cellular` / `Ethernet` | Configuration profile `OnDemandRules` [[Apple; Device Management](https://developer.apple.com/documentation/devicemanagement/vpn/vpn-data.dictionary/ondemandruleselement)] |
+| Key names `SSID`, `DNSSearchDomain`, `DNSServer`, `ProbeURL` | New. Shortened from the profile's `SSIDMatch`, `DNSDomainMatch`, `DNSServerAddressMatch`, `URLStringProbe` (see alternatives) |
+| `Interface = NonWiFi` | New spelling of this app's existing preset mapping (`nonWiFiInterfaceType`) |
+| Automatic captive-portal probe on `Connect` | This app's existing behaviour |
+| `ConnectDomains` / `NeverConnectDomains` / `DomainDNSServer` / `DomainProbeURL` | New. A flattening of the profile's `ActionParameters` array (`Domains`, `DomainAction`, `RequiredDNSServers`, `RequiredURLStringProbe`) |
+| Quoted values | New; nothing in wg-quick quotes |
 
 ### Why a section and not `[Interface]` keys
 
@@ -111,7 +149,7 @@ Each rule has several fields, and order matters. Flattening that into `[Interfac
 
 ### Compatibility
 
-Other WireGuard clients and `wg setconf` reject unknown sections, the same situation as `ExcludedIPs` / `ExcludeLocalNetwork`. A config with `[OnDemand]` sections is WGnext-only. If that becomes a problem for people sharing configs, an "Export for other clients" option that strips WGnext keys and sections would cover both features.
+Other WireGuard clients and `wg setconf` reject unknown sections, the same situation as `ExcludedIPs` / `ExcludeLocalNetwork`. A config with `[OnDemand]` sections is WGnext-only. Older builds of this app reject it too: the parser throws `invalidLine` on any section header other than `[Interface]` and `[Peer]`, so a file exported from a new build fails to import on an old one rather than silently dropping its rules. If that becomes a problem for people sharing configs, an "Export for other clients" option that strips WGnext keys and sections would cover both features.
 
 ## Model
 
@@ -119,7 +157,7 @@ Other WireGuard clients and `wg setconf` reject unknown sections, the same situa
 
 ```swift
 struct OnDemandRule: Codable, Equatable {
-    enum Action: String, Codable { case connect, disconnect, ignore, evaluate }
+    enum Action: String, Codable { case connect, disconnect, ignore, evaluateConnection }
     enum InterfaceType: String, Codable { case any, wiFi, cellular, ethernet, nonWiFi }
     enum Probe: Codable, Equatable { case automatic, none, url(URL) }
 
@@ -130,7 +168,7 @@ struct OnDemandRule: Codable, Equatable {
     var dnsServers: [String] = []
     var probe: Probe = .automatic
 
-    // action == .evaluate only
+    // action == .evaluateConnection only
     var connectDomains: [String] = []
     var neverConnectDomains: [String] = []
     var domainDNSServers: [String] = []
@@ -175,26 +213,67 @@ A member's own `[OnDemand]` sections have no effect while it runs inside a group
 Simple mode stays the default. The existing controls (Wi-Fi / cellular or Ethernet / SSID list) are shown whenever the rule list matches a preset expansion.
 
 - **Detail views** (both platforms): a "Custom rules" summary when the list is not a preset, one plain-language line per rule: "Wi-Fi “Home”, “Home-5G” with DNS 192.168.50.1: disconnect".
-- **iOS editor**: an "Advanced rules…" row under On-Demand opens an ordered list (add, delete, drag to reorder) and a per-rule editor: action, interface, SSIDs (reusing `SSIDOptionEditTableViewController`'s list and its "add current SSID"), search domains, DNS servers, probe URL, and the domain lists for `Evaluate`. Converting from simple mode seeds the list with the preset's expansion so nothing is lost.
+- **iOS editor**: an "Advanced rules…" row under On-Demand opens an ordered list (add, delete, drag to reorder) and a per-rule editor: action, interface, SSIDs (reusing `SSIDOptionEditTableViewController`'s list and its "add current SSID"), search domains, DNS servers, probe URL, and the domain lists for `EvaluateConnection`. Converting from simple mode seeds the list with the preset's expansion so nothing is lost.
 - **macOS editor**: the text is already the editor. `ConfTextStorage` and the highlighter learn the section and keys. `OnDemandWiFiControls` shows "Custom rules (edit in the text)" when the list is not a preset, plus a button that writes the current preset's expansion into the text as a starting point.
-- **Editor warnings**: rules after a catch-all that can never match; a platform-specific interface type on the wrong platform; `Evaluate` keys on a non-`Evaluate` rule.
+- **Editor warnings**: rules after a catch-all that can never match; a platform-specific interface type on the wrong platform; domain keys on a rule that is not `EvaluateConnection`.
 
 ## Testing
 
-- `WireGuardKitTests`: parse/serialise round trips; every `ActivateOnDemandOption` preset → rules → `init?(rules:)` returns the same preset; malformed sections (unknown action, `ConnectDomains` on a `Connect` rule, bad IP in `DNSServer`) are rejected with a useful error.
+- `WireGuardKitTests`: parse/serialise round trips, including SSIDs with commas, `#`, quotes and edge spaces, given on one line and split across lines; every `ActivateOnDemandOption` preset → rules → `init?(rules:)` returns the same preset; malformed sections (unknown action, `ConnectDomains` on a `Connect` rule, bad IP in `DNSServer`) are rejected with a useful error.
 - NetworkExtension conversion needs Xcode: manager rules → model → manager rules is identity for every preset.
-- Device: home SSID + DNS server match, a same-named hotspot without that resolver, `Ignore` on a network while connected and while idle, cellular ↔ Wi-Fi transitions, and `Evaluate` with a split-horizon domain.
+- Device: home SSID + DNS server match, a same-named hotspot without that resolver, `Ignore` on a network while connected and while idle, cellular ↔ Wi-Fi transitions, and `EvaluateConnection` with a split-horizon domain.
 
 ## Phases
 
 1. Model, parser and serialiser, tests, NetworkExtension conversion, migration fallback, read-only summaries in detail views. `Connect`, `Disconnect`, `Ignore` with every match condition. macOS users can write rules in the text editor from this phase on.
 2. iOS advanced rule editor; macOS controls' custom-rules state and highlighting.
 3. Group `OnDemandActivation.rules` and group editors.
-4. `Evaluate`, after device testing. The API accepts it on a tunnel provider manager, but it depends on the system resolver triggering the VPN, and there are forum reports of DNS-triggered on-demand behaving differently across apps on macOS [[Apple Developer Forums; 2023](https://developer.apple.com/forums/thread/737122)]. It should not ship until it has been seen working on both platforms.
+4. `EvaluateConnection`, after device testing. The API accepts it on a tunnel provider manager, but it depends on the system resolver triggering the VPN, and there are forum reports of DNS-triggered on-demand behaving differently across apps on macOS [[Apple Developer Forums; 2023](https://developer.apple.com/forums/thread/737122)]. It should not ship until it has been seen working on both platforms.
 
 ## Open Questions
 
 1. **No rule matches.** What the system does when none of the rules match should be confirmed on device. Until then the editor should nudge toward ending with a catch-all, which every preset already does.
-2. **SSID quoting.** SSIDs can contain commas and leading/trailing spaces. Options: allow one `SSID =` line per name without splitting on commas, or support double quotes. The first is simpler and fits "multiple lines allowed".
-3. **`NonWiFi`.** Keep the portable alias, or require configs to say `Cellular` / `Ethernet` explicitly and drop rules that do not apply?
-4. **Text as source of truth.** The alternative is keeping rules only on the manager and injecting them at export time. That avoids touching the shared parser but leaves the macOS text editor unable to edit rules, and keeps two representations in sync by hand. This proposal takes the text.
+2. **`NonWiFi`.** Keep the portable alias, or require configs to say `Cellular` / `Ethernet` explicitly and drop rules that do not apply?
+3. **Key names.** Short names (`SSID`, `DNSServer`) or the profile's (`SSIDMatch`, `DNSServerAddressMatch`)? This is close; see the alternatives below.
+
+## Addendum: Alternatives Considered
+
+### Where the rules live
+
+**Rules only on the manager, added to the text at export time.** No parser change, and the extension never sees the rules. Passed over because the macOS text editor, which is the only editor there is on macOS, could not edit rules, and import would need its own path to pull them back out. Two representations kept in step by hand is how `create(from:)` ended up reading unknown shapes as "off".
+
+**A sidecar file** (`home.ondemand.json` next to `home.conf` in zip exports). Keeps `.conf` files clean for other clients. Passed over because single-file import, QR codes and the text editor all lose the rules, and a `.conf` and its sidecar drift apart as soon as one is renamed.
+
+**Import of `.mobileconfig` VPN payloads.** A profile already carries `OnDemandRules`. Not a replacement: profiles are not how people write or share WireGuard configs. It is a reasonable later import path, and the profile-derived `Action` and `Interface` values make the mapping direct.
+
+### Shape of the syntax
+
+**Indexed keys in `[Interface]`** (`OnDemand1Action = Disconnect`, `OnDemand1SSID = Home`, …). No new section header, so the parser's section handling is untouched. Passed over because reordering rules means renumbering every key, gaps in the numbering need a meaning, and it reads badly.
+
+**One line per rule in `[Interface]`** (`OnDemand = disconnect wifi ssid=Home dns=192.168.50.1`). Compact, and order is line order. Passed over because it needs its own tokenizer inside a value, and the SSID quoting problem gets worse: spaces, `=` and commas all become delimiters.
+
+**Rules hidden in comments** (`#! OnDemand: …`). Every other WireGuard client ignores comments, so configs would stay portable, which nothing else here offers. Passed over because the parser discards comments and the serialiser regenerates text, so these would need special handling on both sides. Silent ignoring is also a risk: a user who expects "disconnect at home" gets a tunnel that never connects or never stops on another client, with no error. `ExcludedIPs` already chose explicit WGnext-only keys; this follows it.
+
+**Nested `[OnDemandDomains]` sections for `EvaluateConnection`.** Represents the full `ActionParameters` array. Passed over for now because it makes section order significant across sections, and one connect-if-needed plus one never-connect list per rule covers the usual split-DNS setup. The flattened keys do not block adding it later.
+
+### Key names
+
+**The profile's names verbatim** (`InterfaceTypeMatch`, `SSIDMatch`, `DNSDomainMatch`, `DNSServerAddressMatch`, `URLStringProbe`). Admins who know profiles would recognise them, and the mapping would be zero-effort. Passed over, narrowly: the wg-quick dialect uses short nouns (`DNS`, `Address`, `Endpoint`); `Match` on every key except `Action` adds nothing inside a section that is made of matches; and `DNSDomainMatch` sits badly next to this dialect's `DNS` key, which also carries search domains. The values do come from the profile, so that knowledge still transfers. Open question 3.
+
+**Separate keys per action** (`DisconnectSSID = Home`, `ConnectSSID = Office`). Reads naturally for single-condition rules. Passed over because a rule has one action and several conditions; spreading the action across keys allows contradictory rules.
+
+### SSID encoding
+
+**One SSID per line, no splitting** (the first version of this document). Does not work with the current parser: repeated lines are joined with `,` before splitting, and `#` and edge whitespace are lost before the key is known.
+
+**Backslash escapes without quotes** (`SSID = Joe's\, upstairs`). Smaller change to the list splitter. Passed over because comment stripping still needs escape awareness, edge spaces still need a marker, and escapes are harder to read than quotes.
+
+**A hex form** (`SSIDHex = 4361666520233220`), written by the serialiser only for awkward names. Survives the existing parser unchanged, since hex has no commas, `#` or spaces. Passed over as the main form because nobody can read or type it, but it is the fallback if quote-aware parsing in the `[OnDemand]` section proves fragile.
+
+**Percent-encoding** (`Caf%C3%A9%20%232`). Same robustness as hex, still unreadable, and `%` is itself legal in SSIDs, so every name with a `%` needs escaping too.
+
+### Scope
+
+**More presets instead of general rules** (add "except these DNS servers", "ignore on these SSIDs", … to `ActivateOnDemandOption`). Keeps the UI simple. Passed over because each condition multiplies the presets, and the count-based reverse mapping in `create(from:)` already struggles at three rules. Presets survive as simple mode over the general model.
+
+**Matching by BSSID in the extension** (see the earlier discussion of `NEHotspotNetwork.fetchCurrent`). Not a system rule, so it cannot stop the tunnel starting, only make it pass traffic through. Deferred: DNS server matching covers the "same SSID, different network" case for most home networks without the VPN icon staying on.
