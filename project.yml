@@ -477,6 +477,7 @@ targets:
       - path: Sources/WireGuardKit/PathPolicy.swift
       - path: Sources/WireGuardKit/FailoverSettings.swift
       - path: Sources/WireGuardKit/WarmSpareSettings.swift
+      - path: Sources/WireGuardKit/OnDemandRule.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID_MACOS).kit-tests

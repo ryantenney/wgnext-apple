@@ -40,6 +40,20 @@ class OnDemandControlsRow: NSView {
 
     let onDemandSSIDOptionsPopup = NSPopUpButton()
 
+    /// Shown in place of the controls while the text has `[OnDemand]` sections.
+    let configRulesLabel: NSTextField = {
+        let label = NSTextField(labelWithString: tr("macOnDemandSetByConfigSections"))
+        label.textColor = .secondaryLabelColor
+        label.isHidden = true
+        return label
+    }()
+
+    /// True while the configuration text defines its own `[OnDemand]` rules;
+    /// those win on save, so the simple controls are hidden.
+    var isOverriddenByConfigText = false {
+        didSet { updateControls() }
+    }
+
     let onDemandSSIDsField: NSTokenField = {
         let tokenField = NSTokenField()
         tokenField.tokenizingCharacterSet = CharacterSet([])
@@ -71,7 +85,7 @@ class OnDemandControlsRow: NSView {
         onDemandSSIDOptionsPopup.addItems(withTitles: OnDemandControlsRow.onDemandSSIDOptions.map { $0.localizedUIString })
 
         let stackView = NSStackView()
-        stackView.setViews([onDemandEthernetCheckbox, onDemandWiFiCheckbox, onDemandSSIDOptionsPopup, onDemandSSIDsField], in: .leading)
+        stackView.setViews([onDemandEthernetCheckbox, onDemandWiFiCheckbox, onDemandSSIDOptionsPopup, onDemandSSIDsField, configRulesLabel], in: .leading)
         stackView.orientation = .horizontal
 
         addSubview(keyLabel)
@@ -98,7 +112,8 @@ class OnDemandControlsRow: NSView {
             onDemandEthernetCheckbox.centerYAnchor.constraint(equalTo: stackView.centerYAnchor),
             onDemandWiFiCheckbox.lastBaselineAnchor.constraint(equalTo: onDemandEthernetCheckbox.lastBaselineAnchor),
             onDemandSSIDOptionsPopup.lastBaselineAnchor.constraint(equalTo: onDemandEthernetCheckbox.lastBaselineAnchor),
-            onDemandSSIDsField.lastBaselineAnchor.constraint(equalTo: onDemandEthernetCheckbox.lastBaselineAnchor)
+            onDemandSSIDsField.lastBaselineAnchor.constraint(equalTo: onDemandEthernetCheckbox.lastBaselineAnchor),
+            configRulesLabel.centerYAnchor.constraint(equalTo: stackView.centerYAnchor)
         ])
 
         onDemandSSIDsField.setContentHuggingPriority(.defaultLow, for: .horizontal)
@@ -138,6 +153,16 @@ class OnDemandControlsRow: NSView {
         onDemandSSIDsField.objectValue = onDemandViewModel.selectedSSIDs
         onDemandSSIDOptionsPopup.isHidden = !onDemandViewModel.isWiFiInterfaceEnabled
         onDemandSSIDsField.isHidden = !onDemandViewModel.isWiFiInterfaceEnabled || onDemandViewModel.ssidOption == .anySSID
+        if isOverriddenByConfigText {
+            onDemandEthernetCheckbox.isHidden = true
+            onDemandWiFiCheckbox.isHidden = true
+            onDemandSSIDOptionsPopup.isHidden = true
+            onDemandSSIDsField.isHidden = true
+        } else {
+            onDemandEthernetCheckbox.isHidden = false
+            onDemandWiFiCheckbox.isHidden = false
+        }
+        configRulesLabel.isHidden = !isOverriddenByConfigText
     }
 
     @objc func ethernetCheckboxToggled() {

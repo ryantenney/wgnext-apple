@@ -66,6 +66,7 @@ CORE_FILES=(
     Sources/WireGuardKit/InterfaceConfiguration.swift
     Sources/WireGuardKit/PeerConfiguration.swift
     Sources/WireGuardKit/TunnelConfiguration.swift
+    Sources/WireGuardKit/OnDemandRule.swift
     Sources/WireGuardKit/FailoverSettings.swift
     Sources/WireGuardKit/ConnectionHealthMonitor.swift
     Sources/WireGuardKit/UapiRuntimeSnapshot.swift

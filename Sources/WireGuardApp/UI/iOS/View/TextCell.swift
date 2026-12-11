@@ -28,6 +28,8 @@ class TextCell: UITableViewCell {
     override func prepareForReuse() {
         super.prepareForReuse()
         message = ""
+        textLabel?.numberOfLines = 1
+        selectionStyle = .default
         setTextColor(.label)
         setTextAlignment(.left)
     }

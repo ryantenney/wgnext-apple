@@ -514,10 +514,14 @@ class TunnelViewModel {
 
     private(set) var interfaceData: InterfaceData
     private(set) var peersData: [PeerData]
+    /// `[OnDemand]` sections, which no form field edits; carried through so
+    /// saving from the form does not drop them.
+    var onDemandRules: [OnDemandRule]?
 
     init(tunnelConfiguration: TunnelConfiguration?) {
         let interfaceData = InterfaceData()
         var peersData = [PeerData]()
+        onDemandRules = tunnelConfiguration?.onDemandRules
         if let tunnelConfiguration = tunnelConfiguration {
             interfaceData.validatedConfiguration = tunnelConfiguration.interface
             interfaceData.validatedName = tunnelConfiguration.name
@@ -594,6 +598,7 @@ class TunnelViewModel {
             }
 
             let tunnelConfiguration = TunnelConfiguration(name: interfaceConfiguration.0, interface: interfaceConfiguration.1, peers: peerConfigurations)
+            tunnelConfiguration.onDemandRules = onDemandRules
             return .saved(tunnelConfiguration)
         }
     }
@@ -611,6 +616,7 @@ class TunnelViewModel {
         // Replaces current data with data from other TunnelConfiguration, ignoring any changes in peer ordering.
 
         let interfaceChanges = interfaceData.applyConfiguration(other: other.interface, otherName: other.name ?? "")
+        onDemandRules = other.onDemandRules
 
         var peerChanges = [(peerIndex: Int, changes: [PeerField: Changes.FieldChange])]()
         for otherPeer in other.peers {

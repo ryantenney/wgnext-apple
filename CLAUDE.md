@@ -143,6 +143,16 @@ See `DESIGN-background-probes-and-hot-spares.md` for full documentation.
 
 See `DESIGN-excluded-routes.md`. Two `[Interface]` keys in the wg-quick dialect: `ExcludedIPs` (ranges that skip the tunnel) and `ExcludeLocalNetwork` (bypass the active physical interface's on-link subnets and gateways, recomputed on path changes). Implemented as system `excludedRoutes` in `PacketTunnelSettingsGenerator.excludedRoutes()`; `AllowedIPs` is untouched. `LocalNetwork.swift` resolves the local network from `NWPath` + `getifaddrs` + the routing table. Both editors and detail views expose the keys; Connection Details shows the resolved bypass.
 
+## On-Demand Rules
+
+See `DESIGN-on-demand-rules.md`. Repeated `[OnDemand]` sections in the wg-quick dialect expose the full `NEOnDemandRule` model (`Action` Connect/Disconnect/Ignore/EvaluateConnection, `Interface`, `SSID`, `DNSSearchDomain`, `DNSServer`, `ProbeURL`, plus domain keys for EvaluateConnection). Values in these sections may be double-quoted so SSIDs can contain `,` `#` and edge spaces; `[Interface]`/`[Peer]` parsing is unchanged.
+
+- `Sources/WireGuardKit/OnDemandRule.swift` — model, section parsing/writing, quote handling (no NetworkExtension; covered by `OnDemandRuleTests`)
+- `Sources/WireGuardApp/Tunnel/OnDemandRule+NetworkExtension.swift` — to/from `NEOnDemandRule`, `OnDemandRule.apply(_:on:)`
+- `ActivateOnDemandOption` presets expand to `[OnDemandRule]`; `init?(rules:)` recognises a preset. `TunnelContainer.customOnDemandRules` is non-nil when no preset matches.
+- Sections in the text win over the simple settings (`TunnelsManager.applyOnDemandRules`); presets are never written into the text. `TunnelViewModel.onDemandRules` carries sections through form saves.
+- The macOS highlighter (`highlighter.c`) validates the section; the macOS editor hides the simple controls while the text has an `[OnDemand]` header.
+
 ## Connection Details View
 
 A "nerd view" reachable from every detail screen (tunnel, failover group, tunnel-in-tunnel): iOS pushes

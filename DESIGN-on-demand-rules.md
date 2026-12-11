@@ -1,6 +1,6 @@
 # On-Demand Rules: Exposing the Full NEOnDemandRule Model
 
-Status: proposal. Nothing here is implemented yet.
+Status: phase 1 implemented (see Phases). Not yet built in Xcode or tested on a device.
 
 ## Problem Statement
 
@@ -153,7 +153,7 @@ Other WireGuard clients and `wg setconf` reject unknown sections, the same situa
 
 ## Model
 
-`Sources/Shared/Model/OnDemandRule.swift`, plain Swift with no NetworkExtension import, so the Linux typecheck script and `WireGuardKitTests` reach it:
+`Sources/WireGuardKit/OnDemandRule.swift`, plain Swift with no NetworkExtension import, so the Linux typecheck script and `WireGuardKitTests` reach it. It lives in WireGuardKit rather than `Shared/Model` because `TunnelConfiguration`, which holds the rules, is a WireGuardKit type. The quote-aware comment stripping and list splitting live here too, so the tests cover them without the C key code the full parser needs:
 
 ```swift
 struct OnDemandRule: Codable, Equatable {
@@ -180,18 +180,25 @@ struct OnDemandRule: Codable, Equatable {
 
 The extension parses the same text through the shared parser. It ignores `onDemandRules`; nothing in the adapter or UAPI generation changes.
 
-Conversion to and from `NEOnDemandRule` lives in the app target (`Sources/WireGuardApp/Tunnel/OnDemandRule+NetworkExtension.swift`). The reverse conversion is general, one rule to one rule, so the count-based matcher in `create(from:)` goes away. A rule whose interface type the platform lacks (`Cellular` on macOS, `Ethernet` on iOS) is dropped when converting, with a log line and an editor warning.
+Conversion to and from `NEOnDemandRule` lives in the app target (`Sources/WireGuardApp/Tunnel/OnDemandRule+NetworkExtension.swift`). The reverse conversion is general, one rule to one rule, so the count-based matcher in `create(from:)` is gone. A rule whose interface type the platform lacks (`Cellular` on macOS, `Ethernet` on iOS) is dropped when converting, with a log line. Reading a system rule back gives the platform's non-Wi-Fi interface as `NonWiFi` and the captive-portal probe as automatic.
 
-`ActivateOnDemandOption` stays as the simple-mode model. It gets an `expandedRules: [OnDemandRule]` and `init?(rules:)` that succeeds only when a rule list equals some preset's expansion. That check decides which editor the UI shows.
+`ActivateOnDemandOption` stays as the simple-mode model. It has `expandedRules: [OnDemandRule]?` and `init?(rules:)`, which succeeds only when a rule list equals some preset's expansion; `apply(on:)` now goes through the same conversion as `[OnDemand]` sections, so presets produce exactly the rules they always did. Matching ignores the difference between `Cellular`/`Ethernet` and `NonWiFi`, and between no probe and the automatic probe on `Connect` rules: tunnels saved before the captive-portal probe existed have Connect rules without one, and must still read as presets. `TunnelContainer.customOnDemandRules` is the saved rule list when no preset matches; that decides whether views show the simple controls or the rules.
 
 ## Source of Truth
 
-The rules go in the config text, and the manager's `onDemandRules` is derived from it on every save.
+Rules written as `[OnDemand]` sections live in the config text, and the manager's `onDemandRules` is derived from them on every save (`TunnelsManager.applyOnDemandRules`). A config without sections keeps today's behaviour: the simple settings are applied to the manager and nothing is written into the text.
 
-- Export, zip archives, QR codes and the macOS text editor then carry rules with no extra work.
+- Export, zip archives, QR codes and the macOS text editor carry sections with no extra work.
+- The simple presets are not written into the text. Exports of tunnels that only use the presets stay exactly as they are today, so they still import into other WireGuard clients.
+- A save that changes only `[OnDemand]` sections updates the system rules without restarting a running tunnel or refreshing groups that use it (`TunnelConfiguration.isEqualIgnoringOnDemandRules`).
 - `isOnDemandEnabled` (the armed/disarmed switch, the yellow state in the tunnels list and the Map Home standby state) stays on the manager and never goes in the text. Whether a tunnel is switched on is device state, not configuration.
 
-Migration: existing tunnels have rules on the manager and none in the text. When an editor opens such a tunnel, it takes `configuration.onDemandRules ?? reverse(manager.onDemandRules)`; saving writes both. Tunnels nobody edits keep working unchanged, because the manager already holds their rules. Export uses the same fallback, so an exported old tunnel includes its rules.
+Editors:
+
+- **iOS** has no text editor. When the rules are custom, the On-Demand section lists them read-only, with a button that replaces them with the simple switches. When the text has sections that a preset describes, the switches are shown and saving rewrites the sections to match them, so the two cannot disagree. `TunnelViewModel` carries `onDemandRules` through, so saving the form never drops sections.
+- **macOS**: while the text contains an `[OnDemand]` header, the simple controls are replaced by "Set by the [OnDemand] sections below", and the sections win on save. Deleting the sections brings the controls back. The syntax highlighter knows the section, its keys and quoting; this had to be in phase 1 because the editor disables Save while the highlighter reports an error.
+
+Migration: custom rules can only come from the text, so a tunnel with custom system rules and no sections should not exist. Both editors still handle it: they take `configuration.onDemandRules ?? customOnDemandRules` and save them into the text.
 
 Import: a config with `[OnDemand]` sections installs the rules disarmed. `TunnelsManager.add` already leaves `isOnDemandEnabled` false for a new manager; it needs to stay that way, so opening a file someone sent you never starts a tunnel by itself. The import confirmation should mention that the config includes on-demand rules.
 
@@ -225,16 +232,17 @@ Simple mode stays the default. The existing controls (Wi-Fi / cellular or Ethern
 
 ## Phases
 
-1. Model, parser and serialiser, tests, NetworkExtension conversion, migration fallback, read-only summaries in detail views. `Connect`, `Disconnect`, `Ignore` with every match condition. macOS users can write rules in the text editor from this phase on.
-2. iOS advanced rule editor; macOS controls' custom-rules state and highlighting.
+1. **Done.** Model, parser and serialiser, tests, NetworkExtension conversion, migration fallback, read-only summaries in detail views (iOS UIKit and SwiftUI, macOS), the macOS highlighter and custom-rules state, macOS parse-error alerts. `EvaluateConnection` is parsed and applied as well, so it can be tried on a device; no UI offers it.
+2. iOS rule editor (add, delete, reorder, per-rule editor).
 3. Group `OnDemandActivation.rules` and group editors.
-4. `EvaluateConnection`, after device testing. The API accepts it on a tunnel provider manager, but it depends on the system resolver triggering the VPN, and there are forum reports of DNS-triggered on-demand behaving differently across apps on macOS [[Apple Developer Forums; 2023](https://developer.apple.com/forums/thread/737122)]. It should not ship until it has been seen working on both platforms.
+4. `EvaluateConnection` in the editors and docs, after device testing. The API accepts it on a tunnel provider manager, but it depends on the system resolver triggering the VPN, and there are forum reports of DNS-triggered on-demand behaving differently across apps on macOS [[Apple Developer Forums; 2023](https://developer.apple.com/forums/thread/737122)]. It should not ship until it has been seen working on both platforms.
 
 ## Open Questions
 
+Decided: keep the `NonWiFi` alias.
+
 1. **No rule matches.** What the system does when none of the rules match should be confirmed on device. Until then the editor should nudge toward ending with a catch-all, which every preset already does.
-2. **`NonWiFi`.** Keep the portable alias, or require configs to say `Cellular` / `Ethernet` explicitly and drop rules that do not apply?
-3. **Key names.** Short names (`SSID`, `DNSServer`) or the profile's (`SSIDMatch`, `DNSServerAddressMatch`)? This is close; see the alternatives below.
+2. **Key names.** Short names (`SSID`, `DNSServer`) or the profile's (`SSIDMatch`, `DNSServerAddressMatch`)? This is close; see the alternatives below.
 
 ## Addendum: Alternatives Considered
 

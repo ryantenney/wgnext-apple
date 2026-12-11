@@ -76,6 +76,11 @@ class TunnelEditTableViewController: UITableViewController {
         self.tunnel = tunnel
         tunnelViewModel = TunnelViewModel(tunnelConfiguration: tunnel.tunnelConfiguration)
         onDemandViewModel = ActivateOnDemandViewModel(tunnel: tunnel)
+        if onDemandViewModel.customRules != nil, let textRules = tunnelViewModel.onDemandRules {
+            // Show the rules as written, including any for an interface this
+            // device lacks, which the system copy leaves out.
+            onDemandViewModel.customRules = textRules
+        }
         super.init(style: .grouped)
         loadSections()
         updateAllowedIPsEditorState()
@@ -111,6 +116,7 @@ class TunnelEditTableViewController: UITableViewController {
         tableView.register(SwitchCell.self)
         tableView.register(CheckmarkCell.self)
         tableView.register(ChevronCell.self)
+        tableView.register(TextCell.self)
     }
 
     private func loadSections() {
@@ -179,6 +185,15 @@ class TunnelEditTableViewController: UITableViewController {
             tableView.reloadData() // Highlight erroring fields
         case .saved(let tunnelConfiguration):
             let onDemandOption = onDemandViewModel.toOnDemandOption()
+            if let customRules = onDemandViewModel.customRules {
+                // Custom rules known only to the system (saved before rules
+                // lived in the config text) move into the text now.
+                tunnelConfiguration.onDemandRules = tunnelConfiguration.onDemandRules ?? customRules
+            } else if tunnelConfiguration.onDemandRules != nil {
+                // The text has [OnDemand] sections that a preset describes, so
+                // the switches were shown; keep the sections in step with them.
+                tunnelConfiguration.onDemandRules = onDemandOption.expandedRules
+            }
             if let tunnel = tunnel {
                 // We're modifying an existing tunnel
                 tunnelsManager.modify(tunnel: tunnel, tunnelConfiguration: tunnelConfiguration, onDemandOption: onDemandOption) { [weak self] error in
@@ -226,6 +241,9 @@ extension TunnelEditTableViewController {
         case .addPeer:
             return 1
         case .onDemand:
+            if let customRules = onDemandViewModel.customRules {
+                return customRules.count + 1
+            }
             if onDemandViewModel.isWiFiInterfaceEnabled {
                 return 3
             } else {
@@ -253,6 +271,9 @@ extension TunnelEditTableViewController {
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         if case .interface = sections[section], interfaceFieldsBySection[section].contains(.excludedIPs) {
             return tr("tunnelSectionFooterBypass")
+        }
+        if case .onDemand = sections[section], onDemandViewModel.customRules != nil {
+            return tr("tunnelOnDemandCustomRulesFooter")
         }
         return nil
     }
@@ -610,6 +631,9 @@ extension TunnelEditTableViewController {
     }
 
     private func onDemandCell(for tableView: UITableView, at indexPath: IndexPath) -> UITableViewCell {
+        if let customRules = onDemandViewModel.customRules {
+            return customOnDemandRuleCell(for: tableView, at: indexPath, rules: customRules)
+        }
         let field = onDemandFields[indexPath.row]
         if indexPath.row < 2 {
             let cell: SwitchCell = tableView.dequeueReusableCell(for: indexPath)
@@ -635,6 +659,27 @@ extension TunnelEditTableViewController {
             cell.detailMessage = onDemandViewModel.localizedSSIDDescription
             return cell
         }
+    }
+
+    /// Phase 1 shows custom rules read-only, with a way back to the switches.
+    private func customOnDemandRuleCell(for tableView: UITableView, at indexPath: IndexPath, rules: [OnDemandRule]) -> UITableViewCell {
+        if indexPath.row < rules.count {
+            let cell: TextCell = tableView.dequeueReusableCell(for: indexPath)
+            cell.message = rules[indexPath.row].localizedSummary
+            cell.textLabel?.numberOfLines = 0
+            cell.selectionStyle = .none
+            return cell
+        }
+        let cell: ButtonCell = tableView.dequeueReusableCell(for: indexPath)
+        cell.buttonText = tr("tunnelOnDemandUseSimpleSettings")
+        cell.hasDestructiveAction = true
+        cell.onTapped = { [weak self] in
+            guard let self = self, let section = self.sections.firstIndex(where: { $0 == .onDemand }) else { return }
+            self.onDemandViewModel.customRules = nil
+            self.tunnelViewModel.onDemandRules = nil
+            self.tableView.reloadSections(IndexSet(integer: section), with: .fade)
+        }
+        return cell
     }
 
     func appendEmptyPeer() -> IndexSet {
@@ -664,7 +709,7 @@ extension TunnelEditTableViewController {
                 return nil
             }
         case .onDemand:
-            if indexPath.row == 2 {
+            if onDemandViewModel.customRules == nil && indexPath.row == 2 {
                 return indexPath
             }
             return nil
@@ -683,6 +728,7 @@ extension TunnelEditTableViewController {
                 handlePresetSelection(preset, in: indexPath.section, peerData: peerData)
             }
         case .onDemand:
+            guard onDemandViewModel.customRules == nil else { return }
             assert(indexPath.row == 2)
             tableView.deselectRow(at: indexPath, animated: true)
             let ssidOptionVC = SSIDOptionEditTableViewController(option: onDemandViewModel.ssidOption, ssids: onDemandViewModel.selectedSSIDs)

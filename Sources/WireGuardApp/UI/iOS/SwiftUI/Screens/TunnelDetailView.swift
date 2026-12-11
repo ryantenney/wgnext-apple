@@ -261,7 +261,12 @@ struct TunnelDetailView: View {
             SectionHeader(title: tr("tunnelSectionTitleOnDemand"))
             GroupedCard {
                 KeyValueRow(key: tr("tunnelOnDemandKey"), value: model.localizedInterfaceDescription, monoValue: false)
-                if model.isWiFiInterfaceEnabled {
+                if let customRules = model.customRules {
+                    ForEach(Array(customRules.enumerated()), id: \.offset) { index, rule in
+                        RowDivider()
+                        KeyValueRow(key: tr(format: "tunnelOnDemandRuleKey (%d)", index + 1), value: rule.localizedSummary, monoValue: false)
+                    }
+                } else if model.isWiFiInterfaceEnabled {
                     RowDivider()
                     if model.ssidOption == .anySSID {
                         KeyValueRow(key: tr("tunnelOnDemandSSIDsKey"), value: model.ssidOption.localizedUIString, monoValue: false)

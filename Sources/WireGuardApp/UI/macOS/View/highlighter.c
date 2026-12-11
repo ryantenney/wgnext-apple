@@ -368,6 +368,19 @@ enum field {
 	Endpoint,
 	PersistentKeepalive,
 
+	/* WGnext on-demand rules; see DESIGN-on-demand-rules.md. */
+	OnDemandSection,
+	Action,
+	Interface,
+	SSID,
+	DNSSearchDomain,
+	DNSServer,
+	ProbeURL,
+	ConnectDomains,
+	NeverConnectDomains,
+	DomainDNSServer,
+	DomainProbeURL,
+
 	Invalid
 };
 
@@ -375,8 +388,10 @@ static enum field section_for_field(enum field t)
 {
 	if (t > InterfaceSection && t < PeerSection)
 		return InterfaceSection;
-	if (t > PeerSection && t < Invalid)
+	if (t > PeerSection && t < OnDemandSection)
 		return PeerSection;
+	if (t > OnDemandSection && t < Invalid)
+		return OnDemandSection;
 	return Invalid;
 }
 
@@ -395,6 +410,16 @@ static enum field get_field(string_span_t s)
 	check_enum(AllowedIPs);
 	check_enum(Endpoint);
 	check_enum(PersistentKeepalive);
+	check_enum(Action);
+	check_enum(Interface);
+	check_enum(SSID);
+	check_enum(DNSSearchDomain);
+	check_enum(DNSServer);
+	check_enum(ProbeURL);
+	check_enum(ConnectDomains);
+	check_enum(NeverConnectDomains);
+	check_enum(DomainDNSServer);
+	check_enum(DomainProbeURL);
 #ifndef MOBILE_WGQUICK_SUBSET
 	check_enum(FwMark);
 	check_enum(Table);
@@ -414,6 +439,8 @@ static enum field get_sectiontype(string_span_t s)
 		return PeerSection;
 	if (is_caseless_same(s, "[Interface]"))
 		return InterfaceSection;
+	if (is_caseless_same(s, "[OnDemand]"))
+		return OnDemandSection;
 	return Invalid;
 }
 
@@ -520,6 +547,168 @@ static void highlight_multivalue(struct highlight_span_array *ret, const string_
 		ret->spans[ret->len - 1].type = HighlightError;
 }
 
+static bool is_valid_ondemand_action(string_span_t s)
+{
+	return is_caseless_same(s, "Connect") || is_caseless_same(s, "Disconnect") ||
+	       is_caseless_same(s, "Ignore") || is_caseless_same(s, "EvaluateConnection");
+}
+
+static bool is_valid_ondemand_interface(string_span_t s)
+{
+	return is_caseless_same(s, "Any") || is_caseless_same(s, "WiFi") ||
+	       is_caseless_same(s, "Cellular") || is_caseless_same(s, "Ethernet") ||
+	       is_caseless_same(s, "NonWiFi");
+}
+
+/* A domain name, optionally with a leading "*." wildcard. */
+static bool is_valid_ondemand_domain(string_span_t s)
+{
+	if (s.len > 2 && s.s[0] == '*' && s.s[1] == '.')
+		s = (string_span_t){ s.s + 2, s.len - 2 };
+	if (!s.len || s.len > 253 || s.s[0] == '.' || s.s[0] == '-')
+		return false;
+	for (size_t i = 0; i < s.len; ++i) {
+		if (!is_alphabet(s.s[i]) && !is_decimal(s.s[i]) && s.s[i] != '-' && s.s[i] != '.' && s.s[i] != '_')
+			return false;
+	}
+	return true;
+}
+
+static bool is_valid_ondemand_url(string_span_t s)
+{
+	size_t scheme;
+
+	if (s.len > 7 && is_caseless_same((string_span_t){ s.s, 7 }, "http://"))
+		scheme = 7;
+	else if (s.len > 8 && is_caseless_same((string_span_t){ s.s, 8 }, "https://"))
+		scheme = 8;
+	else
+		return false;
+	for (size_t i = scheme; i < s.len; ++i) {
+		if (s.s[i] == ' ' || s.s[i] == '\t' || s.s[i] == '"')
+			return false;
+	}
+	return true;
+}
+
+static void highlight_ondemand_item(struct highlight_span_array *ret, const string_span_t parent, string_span_t s, bool quoted, enum field section)
+{
+	bool valid;
+
+	switch (section) {
+	case SSID:
+		valid = s.len > (quoted ? 2 : 0);
+		break;
+	case DNSSearchDomain:
+	case ConnectDomains:
+	case NeverConnectDomains:
+		valid = quoted ? is_valid_ondemand_domain((string_span_t){ s.s + 1, s.len - 2 }) : is_valid_ondemand_domain(s);
+		break;
+	case DNSServer:
+	case DomainDNSServer:
+		if (quoted) {
+			string_span_t inner = { s.s + 1, s.len - 2 };
+			valid = is_valid_ipv4(inner) || is_valid_ipv6(inner);
+		} else {
+			valid = is_valid_ipv4(s) || is_valid_ipv6(s);
+		}
+		append_highlight_span(ret, parent.s, s, valid ? HighlightIP : HighlightError);
+		return;
+	default:
+		valid = false;
+	}
+	append_highlight_span(ret, parent.s, s, valid ? HighlightHost : HighlightError);
+}
+
+/* Comma-separated items in an [OnDemand] section. An item may be double-quoted,
+ * with \" and \\ as the only escapes, so it can contain commas, '#' and edge
+ * spaces (SSIDs). Mirrors OnDemandRule.list in Swift. */
+static void highlight_ondemand_list(struct highlight_span_array *ret, const string_span_t parent, const string_span_t s, enum field section)
+{
+	size_t i = 0;
+
+	for (;;) {
+		size_t start;
+
+		while (i < s.len && (s.s[i] == ' ' || s.s[i] == '\t'))
+			++i;
+		start = i;
+		if (i < s.len && s.s[i] == '"') {
+			bool closed = false, bad_escape = false;
+
+			for (++i; i < s.len; ++i) {
+				if (s.s[i] == '\\') {
+					if (i + 1 >= s.len || (s.s[i + 1] != '"' && s.s[i + 1] != '\\'))
+						bad_escape = true;
+					++i;
+				} else if (s.s[i] == '"') {
+					closed = true;
+					++i;
+					break;
+				}
+			}
+			if (!closed || bad_escape) {
+				append_highlight_span(ret, parent.s, (string_span_t){ s.s + start, s.len - start }, HighlightError);
+				return;
+			}
+			highlight_ondemand_item(ret, parent, (string_span_t){ s.s + start, i - start }, true, section);
+			while (i < s.len && (s.s[i] == ' ' || s.s[i] == '\t'))
+				++i;
+			if (i < s.len && s.s[i] != ',') {
+				append_highlight_span(ret, parent.s, (string_span_t){ s.s + i, s.len - i }, HighlightError);
+				return;
+			}
+		} else {
+			size_t end;
+			bool has_quote = false;
+
+			while (i < s.len && s.s[i] != ',') {
+				if (s.s[i] == '"')
+					has_quote = true;
+				++i;
+			}
+			end = i;
+			while (end > start && (s.s[end - 1] == ' ' || s.s[end - 1] == '\t'))
+				--end;
+			if (has_quote)
+				append_highlight_span(ret, parent.s, (string_span_t){ s.s + start, end - start }, HighlightError);
+			else if (end > start)
+				highlight_ondemand_item(ret, parent, (string_span_t){ s.s + start, end - start }, false, section);
+		}
+		if (i >= s.len)
+			return;
+		append_highlight_span(ret, parent.s, (string_span_t){ s.s + i, 1 }, HighlightDelimiter);
+		++i;
+	}
+}
+
+static void highlight_ondemand_single(struct highlight_span_array *ret, const string_span_t parent, const string_span_t s, enum field section)
+{
+	string_span_t inner = s;
+	bool valid;
+
+	if (s.len >= 2 && s.s[0] == '"' && s.s[s.len - 1] == '"')
+		inner = (string_span_t){ s.s + 1, s.len - 2 };
+	switch (section) {
+	case Action:
+		valid = is_valid_ondemand_action(inner);
+		break;
+	case Interface:
+		valid = is_valid_ondemand_interface(inner);
+		break;
+	case ProbeURL:
+		valid = is_caseless_same(inner, "none") || is_valid_ondemand_url(inner);
+		append_highlight_span(ret, parent.s, s, valid ? HighlightHost : HighlightError);
+		return;
+	case DomainProbeURL:
+		append_highlight_span(ret, parent.s, s, is_valid_ondemand_url(inner) ? HighlightHost : HighlightError);
+		return;
+	default:
+		valid = false;
+	}
+	append_highlight_span(ret, parent.s, s, valid ? HighlightBool : HighlightError);
+}
+
 static void highlight_value(struct highlight_span_array *ret, const string_span_t parent, const string_span_t s, enum field section)
 {
 	switch (section) {
@@ -577,6 +766,20 @@ static void highlight_value(struct highlight_span_array *ret, const string_span_
 	case ExcludeLocalNetwork:
 		append_highlight_span(ret, parent.s, s, is_valid_bool(s) ? HighlightBool : HighlightError);
 		break;
+	case Action:
+	case Interface:
+	case ProbeURL:
+	case DomainProbeURL:
+		highlight_ondemand_single(ret, parent, s, section);
+		break;
+	case SSID:
+	case DNSSearchDomain:
+	case DNSServer:
+	case ConnectDomains:
+	case NeverConnectDomains:
+	case DomainDNSServer:
+		highlight_ondemand_list(ret, parent, s, section);
+		break;
 	case Address:
 	case DNS:
 	case AllowedIPs:
@@ -596,9 +799,21 @@ struct highlight_span *highlight_config(const char *config)
 	enum field current_section = Invalid, current_field = Invalid;
 	enum { OnNone, OnKey, OnValue, OnComment, OnSection } state = OnNone;
 	size_t len_at_last_space = 0, equals_location = 0;
+	bool in_quotes = false, escaped = false;
 
 	for (size_t i = 0; i <= s.len; ++i) {
-		if (i == s.len || s.s[i] == '\n' || (state != OnComment && s.s[i] == '#')) {
+		/* In [OnDemand] values a quoted '#' is text (SSIDs can contain one). */
+		if (i < s.len && state == OnValue && section_for_field(current_field) == OnDemandSection) {
+			if (escaped)
+				escaped = false;
+			else if (in_quotes && s.s[i] == '\\')
+				escaped = true;
+			else if (s.s[i] == '"')
+				in_quotes = !in_quotes;
+		}
+		if (i == s.len || s.s[i] == '\n' || (state != OnComment && s.s[i] == '#' && !in_quotes)) {
+			in_quotes = false;
+			escaped = false;
 			if (state == OnKey) {
 				current_span.len = len_at_last_space;
 				append_highlight_span(&ret, s.s, current_span, HighlightError);

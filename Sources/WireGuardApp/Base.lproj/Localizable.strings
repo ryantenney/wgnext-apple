@@ -131,6 +131,22 @@
 
 "tunnelOnDemandKey" = "On-demand";
 "tunnelOnDemandOptionOff" = "Off";
+"tunnelOnDemandOptionCustomRules" = "Custom rules";
+"tunnelOnDemandRuleKey (%d)" = "Rule %d";
+"tunnelOnDemandRuleSummary (%1$@ %2$@)" = "%1$@ → %2$@";
+"tunnelOnDemandRuleAnyNetwork" = "Any network";
+"tunnelOnDemandRuleSSIDs (%@)" = "SSID %@";
+"tunnelOnDemandRuleSearchDomains (%@)" = "search domain %@";
+"tunnelOnDemandRuleDNSServers (%@)" = "DNS server %@";
+"tunnelOnDemandRuleProbe (%@)" = "%@ reachable";
+"tunnelOnDemandRuleActionConnect" = "Connect";
+"tunnelOnDemandRuleActionDisconnect" = "Disconnect";
+"tunnelOnDemandRuleActionIgnore" = "Leave as is";
+"tunnelOnDemandRuleActionEvaluate (%@)" = "Per domain: %@";
+"tunnelOnDemandRuleConnectDomains (%@)" = "connect for %@";
+"tunnelOnDemandRuleNeverConnectDomains (%@)" = "never for %@";
+"tunnelOnDemandCustomRulesFooter" = "These rules come from the [OnDemand] sections of the configuration file.";
+"tunnelOnDemandUseSimpleSettings" = "Replace with Simple Settings";
 "tunnelOnDemandOptionWiFiOnly" = "Wi-Fi only";
 "tunnelOnDemandOptionWiFiOrCellular" = "Wi-Fi or cellular";
 "tunnelOnDemandOptionCellularOnly" = "Cellular only";
@@ -458,6 +474,7 @@
 "macMenuConnectionDetails" = "Connection Details…";
 "macFieldOnDemand" = "On-Demand:";
 "macFieldOnDemandSSIDs" = "SSIDs:";
+"macOnDemandSetByConfigSections" = "Set by the [OnDemand] sections below";
 
 // Mac status display
 
@@ -496,6 +513,18 @@
 "macAlertInfoUnrecognizedPeerKey" = "Valid keys are: ‘PublicKey’, ‘PresharedKey’, ‘AllowedIPs’, ‘Endpoint’ and ‘PersistentKeepalive’";
 
 "macAlertMultipleEntriesForKey (%@)" = "There should be only one entry per section for key ‘%@’";
+"macAlertOnDemandRuleInvalid (%d)" = "Invalid [OnDemand] section (rule %d)";
+"onDemandParseErrorNoAction" = "The section has no Action. Use Connect, Disconnect, Ignore or EvaluateConnection.";
+"onDemandParseErrorInvalidAction (%@)" = "‘%@’ is not an Action. Use Connect, Disconnect, Ignore or EvaluateConnection.";
+"onDemandParseErrorInvalidInterface (%@)" = "‘%@’ is not an Interface. Use Any, WiFi, Cellular, Ethernet or NonWiFi.";
+"onDemandParseErrorInvalidDNSServer (%@)" = "‘%@’ is not an IP address. DNS servers in on-demand rules must be addresses.";
+"onDemandParseErrorInvalidProbeURL (%@)" = "‘%@’ is not an http or https URL.";
+"onDemandParseErrorInvalidValue (%1$@ %2$@)" = "Invalid value for %1$@: %2$@";
+"onDemandParseErrorUnterminatedQuote (%@)" = "A quoted value is missing its closing quote: %@";
+"onDemandParseErrorDomainKeyWithoutEvaluate (%@)" = "%@ is only allowed with Action = EvaluateConnection.";
+"onDemandParseErrorEvaluateWithoutDomains" = "EvaluateConnection needs ConnectDomains or NeverConnectDomains.";
+"onDemandParseErrorDomainOptionWithoutConnectDomains (%@)" = "%@ applies to ConnectDomains, which this section does not have.";
+"onDemandParseErrorUnrecognizedKey (%@)" = "‘%@’ is not a key an [OnDemand] section accepts.";
 
 // Mac about dialog
 

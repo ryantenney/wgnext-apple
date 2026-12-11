@@ -11,6 +11,7 @@ class TunnelDetailTableViewController: NSViewController {
         case peerFieldRow(peer: TunnelViewModel.PeerData, field: TunnelViewModel.PeerField)
         case onDemandRow
         case onDemandSSIDRow
+        case onDemandRuleRow(index: Int, rule: OnDemandRule)
         case spacerRow
 
         func localizedSectionKeyString() -> String {
@@ -20,6 +21,7 @@ class TunnelDetailTableViewController: NSViewController {
             case .peerFieldRow: return tr("tunnelSectionTitlePeer")
             case .onDemandRow: return tr("macFieldOnDemand")
             case .onDemandSSIDRow: return ""
+            case .onDemandRuleRow: return ""
             case .spacerRow: return ""
             }
         }
@@ -31,6 +33,7 @@ class TunnelDetailTableViewController: NSViewController {
             case .peerFieldRow(_, let field): return field == .publicKey
             case .onDemandRow: return true
             case .onDemandSSIDRow: return false
+            case .onDemandRuleRow: return false
             case .spacerRow: return false
             }
         }
@@ -221,7 +224,11 @@ class TunnelDetailTableViewController: NSViewController {
 
         var onDemandSection = [(isVisible: Bool, modelRow: TableViewModelRow)]()
         onDemandSection.append((isVisible: true, modelRow: .onDemandRow))
-        if onDemandViewModel.isWiFiInterfaceEnabled {
+        if let customRules = onDemandViewModel.customRules {
+            for (index, rule) in customRules.enumerated() {
+                onDemandSection.append((isVisible: true, modelRow: .onDemandRuleRow(index: index, rule: rule)))
+            }
+        } else if onDemandViewModel.isWiFiInterfaceEnabled {
             onDemandSection.append((isVisible: true, modelRow: .onDemandSSIDRow))
         }
         modelRowsBySection.append(onDemandSection)
@@ -480,6 +487,12 @@ extension TunnelDetailTableViewController: NSTableViewDelegate {
                            onDemandViewModel.selectedSSIDs.joined(separator: ", "))
             }
             cell.value = value
+            cell.isKeyInBold = false
+            return cell
+        case .onDemandRuleRow(let index, let rule):
+            let cell: KeyValueRow = tableView.dequeueReusableCell()
+            cell.key = tr(format: "macFieldKey (%@)", tr(format: "tunnelOnDemandRuleKey (%d)", index + 1))
+            cell.value = rule.localizedSummary
             cell.isKeyInBold = false
             return cell
         }
