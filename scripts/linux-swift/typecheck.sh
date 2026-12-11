@@ -8,7 +8,8 @@
 #   2. `swiftc -typecheck` over the platform-independent core: the tunnel
 #      configuration model, the wg-quick parser, FailoverSettings, the failover
 #      engine (ConnectionHealthMonitor) and UapiRuntimeSnapshot. Apple's
-#      Network framework is replaced by the small stub next to this script and
+#      Network framework is replaced by the small stub next to this script,
+#      CaptivePortalDetector (URLSession) by another, and
 #      the WireGuardKitC key helpers are imported through a bridging header.
 #
 # Anything that imports NetworkExtension, UIKit, AppKit, os.log or Security is
@@ -68,8 +69,10 @@ CORE_FILES=(
     Sources/WireGuardKit/FailoverSettings.swift
     Sources/WireGuardKit/ConnectionHealthMonitor.swift
     Sources/WireGuardKit/UapiRuntimeSnapshot.swift
+    Sources/WireGuardKit/UAPI.swift
     Sources/Shared/Model/TunnelConfiguration+WgQuickConfig.swift
     Sources/Shared/Model/String+ArrayConversion.swift
+    "$STUB_DIR/CaptivePortalDetector.swift"
 )
 
 echo "==> typecheck core (${#CORE_FILES[@]} files)"
