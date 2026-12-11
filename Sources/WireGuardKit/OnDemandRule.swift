@@ -392,8 +392,8 @@ extension OnDemandRule {
 
     /// Writes an item so that `list` reads it back unchanged.
     static func quotedIfNeeded(_ item: String) -> String {
-        let needsQuotes = item.isEmpty
-            || item.contains(where: { $0 == "," || $0 == "#" || $0 == "\"" || $0 == "\\" || $0.isNewline })
+        let hasSpecialCharacter = item.contains { $0 == "," || $0 == "#" || $0 == "\"" || $0 == "\\" || $0.isNewline }
+        let needsQuotes = item.isEmpty || hasSpecialCharacter
             || item.first?.isWhitespace == true
             || item.last?.isWhitespace == true
         guard needsQuotes else { return item }
