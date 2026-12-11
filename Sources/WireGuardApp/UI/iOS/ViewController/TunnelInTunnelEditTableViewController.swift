@@ -264,10 +264,15 @@ class TunnelInTunnelEditTableViewController: UITableViewController {
                 self.tableView.reloadSections(IndexSet([Section.innerTunnel.rawValue, Section.onDemand.rawValue]), with: .none)
             }
         case .onDemand:
-            if groupOnDemandRows(viewModel: onDemandViewModel)[indexPath.row] == .field(.ssid) {
+            switch groupOnDemandRows(viewModel: onDemandViewModel)[indexPath.row] {
+            case .field(.ssid):
                 let ssidOptionVC = SSIDOptionEditTableViewController(option: onDemandViewModel.ssidOption, ssids: onDemandViewModel.selectedSSIDs)
                 ssidOptionVC.delegate = self
                 navigationController?.pushViewController(ssidOptionVC, animated: true)
+            case .advancedRules:
+                showGroupOnDemandRuleEditor(viewModel: onDemandViewModel, onDemandSection: Section.onDemand.rawValue)
+            default:
+                break
             }
         case .delete:
             confirmDelete()

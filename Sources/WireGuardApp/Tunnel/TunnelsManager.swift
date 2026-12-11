@@ -1063,13 +1063,33 @@ class TunnelContainer: NSObject {
         return ActivateOnDemandOption(from: tunnelProvider)
     }
 
-    /// The tunnel's on-demand rules when no simple preset describes them
-    /// (they came from `[OnDemand]` sections); nil when they are a preset or
-    /// there are none. Read from the saved system rules, so no keychain access.
+    /// The tunnel's on-demand rules when no simple preset describes them;
+    /// nil when they are a preset or there are none.
+    ///
+    /// The app's own record wins and is compared exactly, so `ProbeURL = none`
+    /// or `Cellular` is not mistaken for a preset, as it would be when reading
+    /// the system copy back: a tunnel's `[OnDemand]` sections, or a group's
+    /// `ProviderConfigurationKeys.groupOnDemandRules` (a group's config text is
+    /// a member's, so its sections do not count). Without one (groups saved
+    /// before rules were stored), the system copy is read loosely.
     var customOnDemandRules: [OnDemandRule]? {
+        if let recordedRules = recordedOnDemandRules {
+            return ActivateOnDemandOption(exactlyMatching: recordedRules) == nil ? recordedRules : nil
+        }
         guard let systemRules = tunnelProvider.onDemandRules, !systemRules.isEmpty else { return nil }
         let rules = systemRules.compactMap { OnDemandRule(systemRule: $0) }
         return ActivateOnDemandOption(rules: rules) == nil ? rules : nil
+    }
+
+    private var recordedOnDemandRules: [OnDemandRule]? {
+        if groupKind != nil {
+            let providerConfiguration = (tunnelProvider.protocolConfiguration as? NETunnelProviderProtocol)?.providerConfiguration
+            guard let data = providerConfiguration?[ProviderConfigurationKeys.groupOnDemandRules] as? Data,
+                  let rules = try? JSONDecoder().decode([OnDemandRule].self, from: data), !rules.isEmpty else { return nil }
+            return rules
+        }
+        guard let textRules = tunnelConfiguration?.onDemandRules, !textRules.isEmpty else { return nil }
+        return textRules
     }
 
     #if os(macOS)

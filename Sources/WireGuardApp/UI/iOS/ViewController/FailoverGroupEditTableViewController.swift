@@ -444,10 +444,17 @@ class FailoverGroupEditTableViewController: UITableViewController {
                 return
             }
             presentValueEditor(for: row)
-        } else if sectionType == .onDemand && groupOnDemandRows(viewModel: onDemandViewModel)[indexPath.row] == .field(.ssid) {
-            let ssidOptionVC = SSIDOptionEditTableViewController(option: onDemandViewModel.ssidOption, ssids: onDemandViewModel.selectedSSIDs)
-            ssidOptionVC.delegate = self
-            navigationController?.pushViewController(ssidOptionVC, animated: true)
+        } else if sectionType == .onDemand {
+            switch groupOnDemandRows(viewModel: onDemandViewModel)[indexPath.row] {
+            case .field(.ssid):
+                let ssidOptionVC = SSIDOptionEditTableViewController(option: onDemandViewModel.ssidOption, ssids: onDemandViewModel.selectedSSIDs)
+                ssidOptionVC.delegate = self
+                navigationController?.pushViewController(ssidOptionVC, animated: true)
+            case .advancedRules:
+                showGroupOnDemandRuleEditor(viewModel: onDemandViewModel, onDemandSection: Section.onDemand.rawValue)
+            default:
+                break
+            }
         } else if sectionType == .delete {
             confirmDelete()
         }

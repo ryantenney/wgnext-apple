@@ -258,6 +258,17 @@ extension TunnelsManager {
     /// Members of a group whose own config has `[OnDemand]` sections. Those
     /// rules belong to the member's own manager and have no effect while it
     /// runs inside a group, so the group editors point them out.
+    /// Records a group's custom rules in its provider configuration (or
+    /// removes them for simple settings); see
+    /// `ProviderConfigurationKeys.groupOnDemandRules`.
+    static func storeOnDemandRules(of activation: OnDemandActivation, in providerConfiguration: inout [String: Any]) {
+        if let rules = activation.customRules, let data = try? JSONEncoder().encode(rules) {
+            providerConfiguration[ProviderConfigurationKeys.groupOnDemandRules] = data
+        } else {
+            providerConfiguration.removeValue(forKey: ProviderConfigurationKeys.groupOnDemandRules)
+        }
+    }
+
     func memberNamesWithOwnOnDemandRules(_ memberNames: [String]) -> [String] {
         return memberNames.filter { name in
             !(tunnel(named: name)?.tunnelConfiguration?.onDemandRules ?? []).isEmpty
@@ -317,6 +328,7 @@ extension TunnelsManager {
         finalConfig[ProviderConfigurationKeys.uid] = getuid()
         #endif
         finalConfig[spec.groupKind.groupIdKey] = groupId
+        TunnelsManager.storeOnDemandRules(of: spec.onDemandActivation, in: &finalConfig)
         proto.providerConfiguration = finalConfig
         tunnelProviderManager.protocolConfiguration = proto
 
@@ -416,7 +428,9 @@ extension TunnelsManager {
             proto.passwordReference = passwordRef
         }
 
-        proto.providerConfiguration = buildResult.providerConfiguration
+        var providerConfiguration = buildResult.providerConfiguration
+        TunnelsManager.storeOnDemandRules(of: spec.onDemandActivation, in: &providerConfiguration)
+        proto.providerConfiguration = providerConfiguration
 
         let isActivatingOnDemand = !tunnelProviderManager.isOnDemandEnabled && spec.onDemandActivation.isEnabled
         TunnelsManager.applyOnDemandActivation(spec.onDemandActivation, on: tunnelProviderManager)
