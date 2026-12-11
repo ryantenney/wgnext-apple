@@ -152,6 +152,7 @@ See `DESIGN-on-demand-rules.md`. Repeated `[OnDemand]` sections in the wg-quick 
 - `ActivateOnDemandOption` presets expand to `[OnDemandRule]`; `init?(rules:)` recognises a preset. `TunnelContainer.customOnDemandRules` is non-nil when no preset matches.
 - Sections in the text win over the simple settings (`TunnelsManager.applyOnDemandRules`); presets are never written into the text. `TunnelViewModel.onDemandRules` carries sections through form saves.
 - The macOS highlighter (`highlighter.c`) validates the section; the macOS editor hides the simple controls while the text has an `[OnDemand]` header.
+- Groups: `OnDemandActivation.rules` (optional, so old payloads decode) replaces the simple settings when non-empty; `TunnelsManager.applyOnDemandActivation` applies it. iOS group editors list custom rules read-only (`GroupEditShared.swift`, `GroupOnDemandRow`); macOS group editors take `[OnDemand]` sections in a text area (`GroupOnDemandRulesEditor`, parsed by `OnDemandRule.rules(fromWgQuickSections:)`). Members' own sections are ignored inside a group, and the editors say so.
 
 ## Connection Details View
 

@@ -241,6 +241,77 @@ extension OnDemandRule {
         return output
     }
 
+    /// Errors from `rules(fromWgQuickSections:)`, which reads a text made only
+    /// of `[OnDemand]` sections (a group's rules, which have no config file).
+    public enum SectionsParseError: Error, Equatable {
+        /// A line that is neither a section header nor `Key = value`, or a
+        /// `Key = value` line before the first `[OnDemand]` header.
+        case invalidLine(String)
+        /// A section header other than `[OnDemand]`, e.g. `[Interface]`.
+        case unexpectedSection(String)
+        /// A key given twice in one section that does not take a list.
+        case multipleEntriesForKey(String)
+        /// Section `index` (zero-based) is not a valid rule.
+        case invalidRule(index: Int, error: ParseError)
+    }
+
+    /// Reads a text made only of `[OnDemand]` sections, in the same syntax as
+    /// in a tunnel's config file: comments, blank lines, quoting and repeated
+    /// list keys behave the same, and each section goes through
+    /// `init(wgQuickAttributes:)`. Returns nil when the text has no sections
+    /// (empty, or only comments and blank lines).
+    public static func rules(fromWgQuickSections text: String) throws -> [OnDemandRule]? {
+        var rules = [OnDemandRule]()
+        var attributes: [String: String]?
+
+        func finishSection() throws {
+            guard let sectionAttributes = attributes else { return }
+            do {
+                rules.append(try OnDemandRule(wgQuickAttributes: sectionAttributes))
+            } catch let error as ParseError {
+                throw SectionsParseError.invalidRule(index: rules.count, error: error)
+            }
+        }
+
+        for line in text.split(whereSeparator: { $0.isNewline }) {
+            let trimmedLine = stripComment(line).trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmedLine.isEmpty { continue }
+            if trimmedLine.hasPrefix("[") {
+                guard trimmedLine.lowercased() == "[ondemand]" else {
+                    throw SectionsParseError.unexpectedSection(trimmedLine)
+                }
+                try finishSection()
+                attributes = [:]
+                continue
+            }
+            guard let equalsIndex = trimmedLine.firstIndex(of: "="), attributes != nil else {
+                throw SectionsParseError.invalidLine(trimmedLine)
+            }
+            let keyWithCase = trimmedLine[..<equalsIndex].trimmingCharacters(in: .whitespacesAndNewlines)
+            let key = keyWithCase.lowercased()
+            let value = trimmedLine[trimmedLine.index(after: equalsIndex)...].trimmingCharacters(in: .whitespacesAndNewlines)
+            guard wgQuickKeys.contains(key) else {
+                throw SectionsParseError.invalidRule(index: rules.count, error: .unrecognizedKey(keyWithCase))
+            }
+            if let presentValue = attributes?[key] {
+                guard wgQuickListKeys.contains(key) else {
+                    throw SectionsParseError.multipleEntriesForKey(keyWithCase)
+                }
+                attributes?[key] = presentValue + "," + value
+            } else {
+                attributes?[key] = value
+            }
+        }
+        try finishSection()
+        return rules.isEmpty ? nil : rules
+    }
+
+    /// The rules as `[OnDemand]` sections separated by blank lines; what
+    /// `rules(fromWgQuickSections:)` reads back.
+    public static func wgQuickSections(_ rules: [OnDemandRule]) -> String {
+        return rules.map { $0.wgQuickSection() }.joined(separator: "\n")
+    }
+
     private static func wgQuickKeyName(_ lowercasedKey: String) -> String {
         switch lowercasedKey {
         case "connectdomains": return "ConnectDomains"

@@ -1,6 +1,6 @@
 # On-Demand Rules: Exposing the Full NEOnDemandRule Model
 
-Status: phase 1 implemented (see Phases). Not yet built in Xcode or tested on a device.
+Status: phases 1 and 3 implemented (see Phases). Not yet built in Xcode or tested on a device.
 
 ## Problem Statement
 
@@ -204,9 +204,24 @@ Import: a config with `[OnDemand]` sections installs the rules disarmed. `Tunnel
 
 ## Groups
 
-Failover and tunnel-in-tunnel groups store `OnDemandActivation` (the simple model) in their provider configuration. It gains an optional `rules: [OnDemandRule]` with `decodeIfPresent`, so older groups decode unchanged and keep using the presets.
+Failover and tunnel-in-tunnel groups have no config text of their own: their on-demand settings travel from the editors to `TunnelsManager.addGroup` / `modifyGroup` as an `OnDemandActivation` (`Sources/WireGuardApp/Tunnel/FailoverGroup.swift`), and the manager's `onDemandRules` are the stored result. Reading a group back goes through the same `TunnelContainer.customOnDemandRules` as a tunnel, so a group whose rules match no preset reports them like a tunnel does.
 
-A member's own `[OnDemand]` sections have no effect while it runs inside a group: the group's manager is the one the system evaluates. The group editors should say so if a member has rules.
+`OnDemandActivation` gains `rules: [OnDemandRule]?`. It is optional, so the synthesized `Codable` decodes it with `decodeIfPresent` and omits it when nil: payloads from before the field (the `FailoverGroup` / `TunnelInTunnelGroup` models nest it) decode as simple settings, and simple-only activations encode exactly as before.
+
+- **Custom mode**: `rules` set and not empty (`customRules`). The rules are applied as written and the simple fields are ignored. An empty list means simple mode.
+- **`isEnabled`**: true when there are custom rules, otherwise either simple interface switch. Saving a group arms on-demand whenever it has rules, as groups always did; unlike tunnels, groups have never kept arming as a separate setting across edits.
+- **`toActivateOnDemandOption()`** still describes only the simple fields. Nothing applies it directly any more: `TunnelsManager.applyOnDemandActivation(_:on:)` applies the custom rules through `OnDemandRule.apply`, or the preset, then arms on-demand if `isEnabled` and at least one rule survived conversion (rules for an interface the platform lacks are dropped). It mirrors `applyOnDemandRules(of:fallback:on:)` for tunnels.
+- **View model**: `ActivateOnDemandViewModel.toOnDemandActivation()` copies `customRules` into `rules`, and `init(from:)` reads them back, so saving a group's other settings never drops its rules.
+- **Warm spare** is not offered for groups; `supportsWarmSpare` reads the preset, which is `.off` for custom rules, so nothing changes there.
+- **Import**: groups imported from a zip get an empty `OnDemandActivation()`, as before. Group exports (`[FailoverGroup]`, `[TunnelInTunnelGroup]`) carry no on-demand settings, preset or custom; adding `[OnDemand]` sections to them would be a natural follow-up using the helper below.
+
+Editors:
+
+- **iOS** (`FailoverGroupEditTableViewController`, `TunnelInTunnelEditTableViewController`, shared rows in `GroupEditShared.swift`): as in the tunnel editor, custom rules are listed read-only with "Replace with Simple Settings"; otherwise the switches and SSID row are shown. The section's rows come from `groupOnDemandRows(viewModel:)` (`GroupOnDemandRow`), which is where the "Advanced Rules…" row from phase 2 goes (marked `TODO(on-demand phase 2 merge)`).
+- **macOS** (`FailoverGroupEditViewController`, `TunnelInTunnelEditViewController`, `GroupOnDemandRulesEditor`): an "Advanced On-Demand Rules" text area under the simple controls, in which the user writes `[OnDemand]` sections in the same syntax as a tunnel config. It reuses `ConfTextView`, so highlighting, quoting and the Save gate on highlighter errors work as in the tunnel editor. While the text contains an `[OnDemand]` header the simple controls give way to "Set by the [OnDemand] sections below" (`OnDemandControlsRow.isOverriddenByConfigText`); empty text means the simple controls apply. On save the text goes through `OnDemandRule.rules(fromWgQuickSections:)`, a small reader for text made only of `[OnDemand]` sections that reuses the section parser (`init(wgQuickAttributes:)`, quote-aware comment stripping, list-key joining); `wgQuickSections(_:)` writes the current rules back into the editor. Errors use the existing `ParseError.localizedMessage`, plus messages for a stray line or a non-`[OnDemand]` section. A text editor was chosen over a macOS rule list because the tunnel editor on macOS is already text, the syntax is documented once, and the parser, highlighter and error messages already exist; a list editor can follow if the iOS one proves itself.
+- **Detail views** (iOS UIKit and SwiftUI, macOS): custom group rules are summarised one line per rule, as for tunnels. The SwiftUI failover and tunnel-in-tunnel screens gained an on-demand section for this (`GroupOnDemandSection`, sharing `OnDemandSummaryRows` with the tunnel screen).
+
+A member's own `[OnDemand]` sections have no effect while it runs inside a group: the group's manager is the one the system evaluates. Both group editors on both platforms say so, naming the members whose configs have sections (`TunnelsManager.memberNamesWithOwnOnDemandRules`), and update the note as members change.
 
 ## Interactions With Existing Features
 
@@ -234,7 +249,7 @@ Simple mode stays the default. The existing controls (Wi-Fi / cellular or Ethern
 
 1. **Done.** Model, parser and serialiser, tests, NetworkExtension conversion, migration fallback, read-only summaries in detail views (iOS UIKit and SwiftUI, macOS), the macOS highlighter and custom-rules state, macOS parse-error alerts. `EvaluateConnection` is parsed and applied as well, so it can be tried on a device; no UI offers it.
 2. iOS rule editor (add, delete, reorder, per-rule editor).
-3. Group `OnDemandActivation.rules` and group editors.
+3. **Done.** Group `OnDemandActivation.rules`, applied ahead of the simple settings; read-only custom rules with "Replace with Simple Settings" in the iOS group editors (the phase 2 "Advanced Rules…" row is still to be added there); an `[OnDemand]` text area in the macOS group editors; rule summaries in all group detail views; the member-rules note. See Groups.
 4. `EvaluateConnection` in the editors and docs, after device testing. The API accepts it on a tunnel provider manager, but it depends on the system resolver triggering the VPN, and there are forum reports of DNS-triggered on-demand behaving differently across apps on macOS [[Apple Developer Forums; 2023](https://developer.apple.com/forums/thread/737122)]. It should not ship until it has been seen working on both platforms.
 
 ## Open Questions

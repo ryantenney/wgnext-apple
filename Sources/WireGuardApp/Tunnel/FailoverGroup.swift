@@ -3,12 +3,24 @@
 
 import Foundation
 
-/// Codable representation of on-demand activation settings for a failover group.
+/// Codable representation of on-demand activation settings for a group
+/// (failover or tunnel-in-tunnel).
+///
+/// Two modes, as for tunnels (see DESIGN-on-demand-rules.md, Groups):
+/// - Simple: the interface switches and SSID list below, expanded through
+///   `ActivateOnDemandOption` (`toActivateOnDemandOption()`).
+/// - Custom: `rules` is set and not empty. The rules are applied as they are
+///   and the simple fields are ignored; `customRules` is the accessor that
+///   treats an empty list as "no custom rules".
 struct OnDemandActivation: Codable, Equatable {
     var isWiFiInterfaceEnabled: Bool = false
     var isNonWiFiInterfaceEnabled: Bool = false
     var ssidOption: SSIDOption = .anySSID
     var selectedSSIDs: [String] = []
+    /// Custom rules, which replace the simple settings when not empty.
+    /// Optional, so the synthesized Codable uses `decodeIfPresent` and stored
+    /// payloads from before this field existed decode as simple settings.
+    var rules: [OnDemandRule]?
 
     enum SSIDOption: String, Codable {
         case anySSID
@@ -16,8 +28,22 @@ struct OnDemandActivation: Codable, Equatable {
         case exceptSpecificSSIDs
     }
 
-    var isEnabled: Bool { isWiFiInterfaceEnabled || isNonWiFiInterfaceEnabled }
+    /// The custom rules, or nil when the simple settings apply.
+    var customRules: [OnDemandRule]? {
+        guard let rules = rules, !rules.isEmpty else { return nil }
+        return rules
+    }
 
+    /// Whether on-demand should be armed: custom rules arm it; otherwise
+    /// either simple interface switch does.
+    var isEnabled: Bool {
+        if customRules != nil { return true }
+        return isWiFiInterfaceEnabled || isNonWiFiInterfaceEnabled
+    }
+
+    /// The simple settings as a preset. Ignores `rules`: callers that apply
+    /// the activation to a manager use
+    /// `TunnelsManager.applyOnDemandActivation(_:on:)`, which prefers them.
     func toActivateOnDemandOption() -> ActivateOnDemandOption {
         switch (isWiFiInterfaceEnabled, isNonWiFiInterfaceEnabled) {
         case (false, false):

@@ -35,7 +35,6 @@ class FailoverGroupEditTableViewController: UITableViewController {
 
     // On-demand activation
     private var onDemandViewModel: ActivateOnDemandViewModel
-    private let onDemandFields: [ActivateOnDemandViewModel.OnDemandField] = [.nonWiFiInterface, .wiFiInterface, .ssid]
 
     // All available tunnel names for selection
     private var availableTunnelNames: [String]
@@ -234,7 +233,7 @@ class FailoverGroupEditTableViewController: UITableViewController {
         case .settings:
             return persistentKeepaliveOverride != nil ? SettingsRow.allCases.count : SettingsRow.allCases.count - 1
         case .onDemand:
-            return onDemandViewModel.isWiFiInterfaceEnabled ? 3 : 2
+            return groupOnDemandRows(viewModel: onDemandViewModel).count
         case .delete:
             return 1
         }
@@ -265,6 +264,9 @@ class FailoverGroupEditTableViewController: UITableViewController {
             return tr("failoverGroupFooterConnections")
         case .settings:
             return tr("failoverGroupFooterSettings")
+        case .onDemand:
+            return groupOnDemandFooter(viewModel: onDemandViewModel,
+                                       memberNamesWithRules: tunnelsManager.memberNamesWithOwnOnDemandRules(selectedTunnelNames))
         default:
             return nil
         }
@@ -415,9 +417,14 @@ class FailoverGroupEditTableViewController: UITableViewController {
 
     private func onDemandCell(for tableView: UITableView, at indexPath: IndexPath) -> UITableViewCell {
         return groupOnDemandCell(for: tableView, at: indexPath,
-                                 fields: onDemandFields,
                                  viewModel: onDemandViewModel,
                                  onDemandSection: Section.onDemand.rawValue)
+    }
+
+    /// The on-demand footer names members whose own rules are ignored, so it
+    /// follows membership changes.
+    private func updateOnDemandFooter() {
+        tableView.reloadSections(IndexSet(integer: Section.onDemand.rawValue), with: .none)
     }
 
     // MARK: - UITableViewDelegate
@@ -437,7 +444,7 @@ class FailoverGroupEditTableViewController: UITableViewController {
                 return
             }
             presentValueEditor(for: row)
-        } else if sectionType == .onDemand && indexPath.row == 2 {
+        } else if sectionType == .onDemand && groupOnDemandRows(viewModel: onDemandViewModel)[indexPath.row] == .field(.ssid) {
             let ssidOptionVC = SSIDOptionEditTableViewController(option: onDemandViewModel.ssidOption, ssids: onDemandViewModel.selectedSSIDs)
             ssidOptionVC.delegate = self
             navigationController?.pushViewController(ssidOptionVC, animated: true)
@@ -469,6 +476,7 @@ class FailoverGroupEditTableViewController: UITableViewController {
             tableView.deleteRows(at: [indexPath], with: .automatic)
             let remaining = (0..<self.selectedTunnelNames.count).map { IndexPath(row: $0, section: Section.tunnels.rawValue) }
             tableView.reloadRows(at: remaining, with: .none)
+            self.updateOnDemandFooter()
             completionHandler(true)
         }
         return UISwipeActionsConfiguration(actions: [deleteAction])
@@ -481,6 +489,7 @@ class FailoverGroupEditTableViewController: UITableViewController {
             // Reload remaining rows to update Primary/Fallback labels
             let remainingIndexPaths = (0..<selectedTunnelNames.count).map { IndexPath(row: $0, section: Section.tunnels.rawValue) }
             tableView.reloadRows(at: remainingIndexPaths, with: .none)
+            updateOnDemandFooter()
         }
     }
 
@@ -525,6 +534,7 @@ class FailoverGroupEditTableViewController: UITableViewController {
                 self.selectedTunnelNames.append(name)
             }
             self.tableView.reloadSections(IndexSet(integer: Section.tunnels.rawValue), with: .automatic)
+            self.updateOnDemandFooter()
         }
         navigationController?.pushViewController(picker, animated: true)
     }
@@ -635,7 +645,7 @@ extension FailoverGroupEditTableViewController: SSIDOptionEditTableViewControlle
         onDemandViewModel.ssidOption = option
         onDemandViewModel.fixSSIDOption()
         let onDemandSection = Section.onDemand.rawValue
-        if let ssidRowIndex = onDemandFields.firstIndex(of: .ssid) {
+        if let ssidRowIndex = groupOnDemandRows(viewModel: onDemandViewModel).firstIndex(of: .field(.ssid)) {
             let indexPath = IndexPath(row: ssidRowIndex, section: onDemandSection)
             tableView.reloadRows(at: [indexPath], with: .none)
         }

@@ -183,7 +183,7 @@ extension TunnelInTunnelDetailTableViewController {
         case .tunnels: return 2
         case .outerStats: return visibleOuterStatFields.count
         case .innerStats: return visibleInnerStatFields.count
-        case .onDemand: return onDemandViewModel.isWiFiInterfaceEnabled ? 2 : 1
+        case .onDemand: return onDemandRowCount
         case .diagnostics: return 1
         case .delete: return 1
         }
@@ -259,8 +259,7 @@ extension TunnelInTunnelDetailTableViewController {
 
 extension TunnelInTunnelDetailTableViewController {
     override func tableView(_ tableView: UITableView, willSelectRowAt indexPath: IndexPath) -> IndexPath? {
-        if case .onDemand = sections[indexPath.section],
-           case .ssid = GroupDetailBaseTableViewController.onDemandFields[indexPath.row] {
+        if case .onDemand = sections[indexPath.section], isOnDemandSSIDRow(indexPath) {
             return indexPath
         }
         if case .diagnostics = sections[indexPath.section] {
@@ -273,8 +272,7 @@ extension TunnelInTunnelDetailTableViewController {
     }
 
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        if case .onDemand = sections[indexPath.section],
-           case .ssid = GroupDetailBaseTableViewController.onDemandFields[indexPath.row] {
+        if case .onDemand = sections[indexPath.section], isOnDemandSSIDRow(indexPath) {
             handleSSIDRowSelection()
         } else if case .diagnostics = sections[indexPath.section] {
             showConnectionDiagnostics()

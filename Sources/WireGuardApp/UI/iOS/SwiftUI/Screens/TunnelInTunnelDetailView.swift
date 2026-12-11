@@ -22,6 +22,8 @@ struct TunnelInTunnelDetailView: View {
                     header
                     pathSection
                     layerCardsSection
+                    GroupOnDemandSection(node: node)
+                        .padding(.top, 18)
                     diagnosticsSection
                 }
                 .padding(.horizontal, 18)

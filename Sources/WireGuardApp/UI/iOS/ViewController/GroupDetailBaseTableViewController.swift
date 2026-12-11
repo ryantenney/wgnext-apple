@@ -79,6 +79,7 @@ class GroupDetailBaseTableViewController: UITableViewController {
         tableView.register(KeyValueCell.self)
         tableView.register(ButtonCell.self)
         tableView.register(ChevronCell.self)
+        tableView.register(TextCell.self)
 
         restorationIdentifier = "\(restorationPrefix):\(tunnel.name)"
     }
@@ -215,7 +216,28 @@ class GroupDetailBaseTableViewController: UITableViewController {
         return cell
     }
 
+    /// Rows in the on-demand section: the mode, then the SSID row or one row
+    /// per custom rule.
+    var onDemandRowCount: Int {
+        return onDemandViewModel.detailRowCount
+    }
+
+    /// Whether this on-demand row is the SSID row, which opens the SSID list.
+    /// Custom-rule rows are read-only.
+    func isOnDemandSSIDRow(_ indexPath: IndexPath) -> Bool {
+        return onDemandViewModel.customRules == nil
+            && GroupDetailBaseTableViewController.onDemandFields.indices.contains(indexPath.row)
+            && GroupDetailBaseTableViewController.onDemandFields[indexPath.row] == .ssid
+    }
+
     func onDemandCell(for tableView: UITableView, at indexPath: IndexPath) -> UITableViewCell {
+        if let customRules = onDemandViewModel.customRules, indexPath.row > 0 {
+            let cell: TextCell = tableView.dequeueReusableCell(for: indexPath)
+            cell.message = customRules[indexPath.row - 1].localizedSummary
+            cell.textLabel?.numberOfLines = 0
+            cell.selectionStyle = .none
+            return cell
+        }
         let field = GroupDetailBaseTableViewController.onDemandFields[indexPath.row]
         if field == .onDemand {
             let cell: KeyValueCell = tableView.dequeueReusableCell(for: indexPath)

@@ -19,7 +19,6 @@ class TunnelInTunnelEditTableViewController: UITableViewController {
 
     // On-demand activation
     private var onDemandViewModel: ActivateOnDemandViewModel
-    private let onDemandFields: [ActivateOnDemandViewModel.OnDemandField] = [.nonWiFiInterface, .wiFiInterface, .ssid]
 
     // All available tunnel names
     private var availableTunnelNames: [String]
@@ -72,6 +71,7 @@ class TunnelInTunnelEditTableViewController: UITableViewController {
         tableView.register(KeyValueCell.self)
         tableView.register(ButtonCell.self)
         tableView.register(ChevronCell.self)
+        tableView.register(TextCell.self)
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 44
         tableView.allowsSelectionDuringEditing = true
@@ -162,7 +162,7 @@ class TunnelInTunnelEditTableViewController: UITableViewController {
         case .innerTunnel:
             return 1
         case .onDemand:
-            return onDemandViewModel.isWiFiInterfaceEnabled ? 3 : 2
+            return groupOnDemandRows(viewModel: onDemandViewModel).count
         case .delete:
             return 1
         }
@@ -189,6 +189,9 @@ class TunnelInTunnelEditTableViewController: UITableViewController {
         switch sectionType {
         case .outerTunnel:
             return tr("titGroupFooter")
+        case .onDemand:
+            return groupOnDemandFooter(viewModel: onDemandViewModel,
+                                       memberNamesWithRules: tunnelsManager.memberNamesWithOwnOnDemandRules([outerTunnelName, innerTunnelName]))
         default:
             return nil
         }
@@ -236,7 +239,6 @@ class TunnelInTunnelEditTableViewController: UITableViewController {
 
     private func onDemandCell(for tableView: UITableView, at indexPath: IndexPath) -> UITableViewCell {
         return groupOnDemandCell(for: tableView, at: indexPath,
-                                 fields: onDemandFields,
                                  viewModel: onDemandViewModel,
                                  onDemandSection: Section.onDemand.rawValue)
     }
@@ -253,16 +255,16 @@ class TunnelInTunnelEditTableViewController: UITableViewController {
             presentTunnelPicker(excluding: innerTunnelName) { [weak self] selected in
                 guard let self = self else { return }
                 self.outerTunnelName = selected
-                self.tableView.reloadSections(IndexSet(integer: Section.outerTunnel.rawValue), with: .none)
+                self.tableView.reloadSections(IndexSet([Section.outerTunnel.rawValue, Section.onDemand.rawValue]), with: .none)
             }
         case .innerTunnel:
             presentTunnelPicker(excluding: outerTunnelName) { [weak self] selected in
                 guard let self = self else { return }
                 self.innerTunnelName = selected
-                self.tableView.reloadSections(IndexSet(integer: Section.innerTunnel.rawValue), with: .none)
+                self.tableView.reloadSections(IndexSet([Section.innerTunnel.rawValue, Section.onDemand.rawValue]), with: .none)
             }
         case .onDemand:
-            if indexPath.row == 2 {
+            if groupOnDemandRows(viewModel: onDemandViewModel)[indexPath.row] == .field(.ssid) {
                 let ssidOptionVC = SSIDOptionEditTableViewController(option: onDemandViewModel.ssidOption, ssids: onDemandViewModel.selectedSSIDs)
                 ssidOptionVC.delegate = self
                 navigationController?.pushViewController(ssidOptionVC, animated: true)
@@ -314,7 +316,7 @@ extension TunnelInTunnelEditTableViewController: SSIDOptionEditTableViewControll
         onDemandViewModel.ssidOption = option
         onDemandViewModel.fixSSIDOption()
         let onDemandSection = Section.onDemand.rawValue
-        if let ssidRowIndex = onDemandFields.firstIndex(of: .ssid) {
+        if let ssidRowIndex = groupOnDemandRows(viewModel: onDemandViewModel).firstIndex(of: .field(.ssid)) {
             let indexPath = IndexPath(row: ssidRowIndex, section: onDemandSection)
             tableView.reloadRows(at: [indexPath], with: .none)
         }

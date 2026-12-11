@@ -162,4 +162,62 @@ class OnDemandRuleTests: XCTestCase {
         assertParseError("Action = Connect\nSSID = \"\"", .invalidValue(key: "SSID", value: "\"\""))
         assertParseError("Action = Connect\nSSIDMatch = Home", .unrecognizedKey("ssidmatch"))
     }
+
+    // MARK: - Sections-only text (group rules)
+
+    private func assertSectionsError(_ text: String, _ expected: OnDemandRule.SectionsParseError, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertThrowsError(try OnDemandRule.rules(fromWgQuickSections: text), file: file, line: line) { error in
+            XCTAssertEqual(error as? OnDemandRule.SectionsParseError, expected, file: file, line: line)
+        }
+    }
+
+    func testSectionsParse() throws {
+        let rules = try OnDemandRule.rules(fromWgQuickSections: """
+        # Home: stay off
+        [OnDemand]
+        Action = Disconnect
+        Interface = WiFi
+        SSID = Home, "Joe's, upstairs"
+        SSID = "Café #2" # second line
+
+        [ondemand]
+        action = connect
+        """)
+        XCTAssertEqual(rules, [
+            OnDemandRule(action: .disconnect, interfaceType: .wiFi, ssids: ["Home", "Joe's, upstairs", "Café #2"]),
+            OnDemandRule(action: .connect)
+        ])
+    }
+
+    func testSectionsWithoutRulesAreNil() throws {
+        XCTAssertNil(try OnDemandRule.rules(fromWgQuickSections: ""))
+        XCTAssertNil(try OnDemandRule.rules(fromWgQuickSections: "\n  \n# only a comment\n"))
+    }
+
+    func testSectionsRoundTrip() throws {
+        let rules = [
+            OnDemandRule(action: .disconnect, interfaceType: .wiFi, ssids: ["Home", " edge ", #"q"q"#], dnsServers: ["192.168.50.1"]),
+            OnDemandRule(action: .ignore, dnsSearchDomains: ["corp.example.com"]),
+            OnDemandRule(action: .evaluateConnection, connectDomains: ["*.corp.example.com"], domainDNSServers: ["10.0.0.53"]),
+            OnDemandRule(action: .connect, probe: .none)
+        ]
+        let text = OnDemandRule.wgQuickSections(rules)
+        XCTAssertEqual(try OnDemandRule.rules(fromWgQuickSections: text), rules, text)
+        XCTAssertEqual(OnDemandRule.wgQuickSections([OnDemandRule(action: .connect), OnDemandRule(action: .disconnect)]),
+                       "[OnDemand]\nAction = Connect\n\n[OnDemand]\nAction = Disconnect\n")
+    }
+
+    func testSectionsErrors() {
+        assertSectionsError("Action = Connect", .invalidLine("Action = Connect"))
+        assertSectionsError("[OnDemand]\nAction = Connect\njunk", .invalidLine("junk"))
+        assertSectionsError("[Interface]\nPrivateKey = x", .unexpectedSection("[Interface]"))
+        assertSectionsError("[OnDemand]\nAction = Connect\n[Peer]", .unexpectedSection("[Peer]"))
+        assertSectionsError("[OnDemand]\nAction = Connect\nAction = Disconnect", .multipleEntriesForKey("Action"))
+        assertSectionsError("[OnDemand]\nAction = Connect\n\n[OnDemand]\nAction = Maybe",
+                            .invalidRule(index: 1, error: .invalidAction("Maybe")))
+        assertSectionsError("[OnDemand]\nAction = Connect\n[OnDemand]\nSSIDMatch = Home",
+                            .invalidRule(index: 1, error: .unrecognizedKey("SSIDMatch")))
+        assertSectionsError("[OnDemand]\nInterface = WiFi", .invalidRule(index: 0, error: .noAction))
+        assertSectionsError("[OnDemand]", .invalidRule(index: 0, error: .noAction))
+    }
 }

@@ -4,7 +4,7 @@
 import SwiftUI
 
 /// The headline failover screen: live priority order with probe/hot-spare
-/// health, the failover-behavior controls, and a recent-event line.
+/// health, the failover-behavior controls, on-demand, and a recent-event line.
 struct FailoverGroupView: View {
     @ObservedObject var node: TunnelNode
     @EnvironmentObject var store: TunnelStore
@@ -19,6 +19,8 @@ struct FailoverGroupView: View {
                     headerBlock
                     prioritySection
                     behaviorSection
+                    GroupOnDemandSection(node: node)
+                        .padding(.bottom, 18)
                     diagnosticsSection
                     recentSection
                 }
