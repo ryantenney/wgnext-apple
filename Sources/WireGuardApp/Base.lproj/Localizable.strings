@@ -651,15 +651,15 @@
 
 "speedTestViewTitle" = "Speed Test";
 "speedTestSectionTitleConfiguration" = "Configuration";
-"speedTestSectionTitleTest" = "Test";
 "speedTestSectionTitleResults" = "Results";
 "speedTestFieldServer" = "Server";
 "speedTestFieldDirection" = "Direction";
 "speedTestFieldDuration" = "Duration";
+"speedTestFieldStreams" = "Parallel Streams";
 "speedTestNoServerSelected" = "None";
 "speedTestDirectionDownload" = "Download";
 "speedTestDirectionUpload" = "Upload";
-"speedTestDirectionBidirectional" = "Bidirectional";
+"speedTestDirectionBidirectional" = "Download + Upload";
 "speedTestDurationValue (%d)" = "%d seconds";
 "speedTestStartButtonTitle" = "Start Test";
 "speedTestStopButtonTitle" = "Stop Test";
@@ -667,8 +667,17 @@
 "speedTestUploadLabel" = "Upload";
 "speedTestStatusIdle" = "Ready";
 "speedTestStatusConnecting" = "Connecting…";
-"speedTestStatusRunning (%d) (%d)" = "Running… %d of %d seconds";
-"speedTestStatusDone" = "Test complete — saved to history";
+"speedTestStatusWarmingUpDownload" = "Warming up download…";
+"speedTestStatusWarmingUpUpload" = "Warming up upload…";
+"speedTestStatusDownloading (%d) (%d)" = "Testing download… %d of %d s";
+"speedTestStatusUploading (%d) (%d)" = "Testing upload… %d of %d s";
+"speedTestStatusDone" = "Test complete";
+"speedTestSummaryLatency (%@)" = "Latency %@";
+"speedTestSummaryStreams (%d)" = "Streams %d";
+"speedTestSummaryRetransmits (%d)" = "Retransmits %d";
+"speedTestTunnelFooterActive (%@)" = "Tunnel “%@” is active. The test runs through it if its routes cover the server.";
+"speedTestTunnelFooterInactive" = "No tunnel is active. The test measures the direct connection.";
+"speedTestConfigurationFooter (%d)" = "Each direction warms up for %d seconds before it is measured. More parallel streams fill a fast, distant or lossy link more completely.";
 "speedTestHistoryButtonTitle" = "Test History";
 
 // Speed test server kinds
@@ -710,6 +719,7 @@
 "speedTestAlertTestFailedTitle" = "Speed test failed";
 "speedTestErrorInvalidEndpoint" = "The server address is invalid.";
 "speedTestErrorConnectionFailed (%@)" = "Could not connect to the server: %@";
+"speedTestErrorConnectionLost (%@)" = "The connection to the server was lost during the test: %@";
 "speedTestErrorServerBusy" = "The server is busy running another test. Try again in a moment.";
 "speedTestErrorProtocol (%@)" = "The test failed: %@";
 "speedTestErrorTimedOut" = "The test timed out.";
@@ -742,6 +752,9 @@
 "speedTestResultFieldRadio" = "Cellular radio";
 "speedTestResultFieldLocation" = "Location";
 "speedTestResultFieldVPNTunnel" = "VPN tunnel";
+"speedTestResultFieldStreams" = "Parallel streams";
+"speedTestResultFieldLatency" = "Latency";
+"speedTestResultFieldRetransmits" = "Download retransmits";
 "speedTestResultValueNone" = "None";
 "speedTestResultValueUnknown" = "Unknown";
 "speedTestResultDeleteButtonTitle" = "Delete result";

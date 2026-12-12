@@ -15,7 +15,7 @@ class SpeedTestPickerViewController: UITableViewController {
     init(title: String, options: [String], selectedIndex: Int) {
         self.options = options
         self.selectedIndex = selectedIndex
-        super.init(style: .grouped)
+        super.init(style: .insetGrouped)
         self.title = title
     }
 

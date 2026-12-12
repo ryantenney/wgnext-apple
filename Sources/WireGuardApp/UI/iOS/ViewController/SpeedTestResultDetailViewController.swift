@@ -12,7 +12,7 @@ class SpeedTestResultDetailViewController: UITableViewController {
 
     init(result: SpeedTestResult) {
         self.result = result
-        super.init(style: .grouped)
+        super.init(style: .insetGrouped)
     }
 
     required init?(coder aDecoder: NSCoder) {
@@ -55,6 +55,15 @@ class SpeedTestResultDetailViewController: UITableViewController {
         }
         if let uploadBytes = result.uploadBytes, uploadBytes > 0 {
             rows.append((tr("speedTestResultFieldUploadedData"), FormattingHelpers.prettyBytes(UInt64(uploadBytes))))
+        }
+        if let parallelStreams = result.parallelStreams {
+            rows.append((tr("speedTestResultFieldStreams"), "\(parallelStreams)"))
+        }
+        if let latencyMs = result.latencyMs {
+            rows.append((tr("speedTestResultFieldLatency"), SpeedTestResult.formatLatency(latencyMs)))
+        }
+        if let downloadRetransmits = result.downloadRetransmits {
+            rows.append((tr("speedTestResultFieldRetransmits"), "\(downloadRetransmits)"))
         }
         rows.append((tr("speedTestResultFieldNetworkType"), result.networkType ?? tr("speedTestResultValueUnknown")))
         if let ssid = result.wifiSSID {

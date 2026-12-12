@@ -16,7 +16,7 @@ class SpeedTestResultsViewController: UITableViewController {
     }()
 
     init() {
-        super.init(style: .grouped)
+        super.init(style: .insetGrouped)
     }
 
     required init?(coder aDecoder: NSCoder) {
@@ -91,14 +91,7 @@ class SpeedTestResultsViewController: UITableViewController {
         let cell: SpeedTestServerCell = tableView.dequeueReusableCell(for: indexPath)
         let result = results[indexPath.row]
         cell.name = result.summaryLine
-        var detailParts = [dateFormatter.string(from: result.date), result.serverName]
-        if let networkType = result.networkType {
-            detailParts.append(networkType)
-        }
-        if let tunnelName = result.activeTunnelName {
-            detailParts.append(tunnelName)
-        }
-        cell.detail = detailParts.joined(separator: " · ")
+        cell.detail = result.detailLine(dateFormatter: dateFormatter)
         cell.accessoryType = .disclosureIndicator
         return cell
     }

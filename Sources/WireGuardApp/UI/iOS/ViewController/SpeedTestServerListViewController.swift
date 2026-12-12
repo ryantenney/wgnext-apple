@@ -15,7 +15,7 @@ class SpeedTestServerListViewController: UITableViewController {
 
     init(selectedServerId: UUID?) {
         self.selectedServerId = selectedServerId
-        super.init(style: .grouped)
+        super.init(style: .insetGrouped)
     }
 
     required init?(coder aDecoder: NSCoder) {
