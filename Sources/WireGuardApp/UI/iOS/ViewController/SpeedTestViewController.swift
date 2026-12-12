@@ -258,8 +258,8 @@ class SpeedTestViewController: UITableViewController {
         if let parallelStreams = result.parallelStreams {
             parts.append(tr(format: "speedTestSummaryStreams (%d)", parallelStreams))
         }
-        if let downloadRetransmits = result.downloadRetransmits {
-            parts.append(tr(format: "speedTestSummaryRetransmits (%d)", downloadRetransmits))
+        if let retransmits = result.retransmitsDescription {
+            parts.append(tr(format: "speedTestSummaryRetransmits (%@)", retransmits))
         }
         return parts.joined(separator: " · ")
     }

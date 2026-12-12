@@ -62,8 +62,11 @@ class SpeedTestResultDetailViewController: UITableViewController {
         if let latencyMs = result.latencyMs {
             rows.append((tr("speedTestResultFieldLatency"), SpeedTestResult.formatLatency(latencyMs)))
         }
-        if let downloadRetransmits = result.downloadRetransmits {
-            rows.append((tr("speedTestResultFieldRetransmits"), "\(downloadRetransmits)"))
+        if let retransmits = result.retransmitsDescription {
+            rows.append((tr("speedTestResultFieldRetransmits"), retransmits))
+        }
+        if let serverCongestionControl = result.serverCongestionControl {
+            rows.append((tr("speedTestResultFieldCongestionControl"), serverCongestionControl))
         }
         rows.append((tr("speedTestResultFieldNetworkType"), result.networkType ?? tr("speedTestResultValueUnknown")))
         if let ssid = result.wifiSSID {

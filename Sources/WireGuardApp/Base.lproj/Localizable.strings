@@ -674,7 +674,7 @@
 "speedTestStatusDone" = "Test complete";
 "speedTestSummaryLatency (%@)" = "Latency %@";
 "speedTestSummaryStreams (%d)" = "Streams %d";
-"speedTestSummaryRetransmits (%d)" = "Retransmits %d";
+"speedTestSummaryRetransmits (%@)" = "Retransmits %@";
 "speedTestTunnelFooterActive (%@)" = "Tunnel “%@” is active. The test runs through it if its routes cover the server.";
 "speedTestTunnelFooterInactive" = "No tunnel is active. The test measures the direct connection.";
 "speedTestConfigurationFooter (%d)" = "Each direction warms up for %d seconds before it is measured. More parallel streams fill a fast, distant or lossy link more completely.";
@@ -755,6 +755,7 @@
 "speedTestResultFieldStreams" = "Parallel streams";
 "speedTestResultFieldLatency" = "Latency";
 "speedTestResultFieldRetransmits" = "Download retransmits";
+"speedTestResultFieldCongestionControl" = "Server congestion control";
 "speedTestResultValueNone" = "None";
 "speedTestResultValueUnknown" = "Unknown";
 "speedTestResultDeleteButtonTitle" = "Delete result";

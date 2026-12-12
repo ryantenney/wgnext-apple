@@ -42,6 +42,7 @@ final class SpeedTestEngine {
         var seconds: Double
         var latencyMs: Double?
         var retransmits: Int?
+        var congestionControl: String?
 
         var mbps: Double {
             return seconds > 0 ? Double(bytes) * 8 / seconds / 1_000_000 : 0
@@ -100,7 +101,8 @@ final class SpeedTestEngine {
                 activeTunnelName: activeTunnelName,
                 parallelStreams: parallelStreams,
                 latencyMs: download?.latencyMs ?? upload?.latencyMs,
-                downloadRetransmits: download?.retransmits
+                downloadRetransmits: download?.retransmits,
+                serverCongestionControl: download?.congestionControl
             )
             SpeedTestResultsStore.append(result)
             completion(.success(result))
@@ -186,7 +188,8 @@ final class SpeedTestEngine {
                         bytes: isDownload ? summary.downloadBytes : summary.uploadBytes,
                         seconds: isDownload ? summary.downloadSeconds : summary.uploadSeconds,
                         latencyMs: summary.latencyMs,
-                        retransmits: isDownload ? summary.retransmits : nil
+                        retransmits: isDownload ? summary.retransmits : nil,
+                        congestionControl: isDownload ? summary.congestionControl : nil
                     )))
                 case .failure(let error):
                     completion(.failure(SpeedTestError(message: SpeedTestEngine.message(forIperfError: error))))
