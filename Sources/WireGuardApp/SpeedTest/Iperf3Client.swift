@@ -22,6 +22,17 @@ import Security
 ///      server's. DISPLAY_RESULTS → client replies IPERF_DONE and closes.
 ///
 /// JSON blobs are framed with a 4-byte big-endian length prefix.
+///
+/// Three server behaviours shape the code below (all checked against iperf
+/// 3.16):
+///
+///   * Stream ids in the results are 1, 3, 4, 5, … and the server aborts the
+///     exchange ("stream has an invalid id") if ours don't match.
+///   * On TEST_END the server closes every data socket at once. An upload
+///     stream still has our data in flight, so that close reaches us as a
+///     TCP reset. It is the normal end of an upload, not a failure.
+///   * The server drops and recreates its listener between tests, so a
+///     second run started straight after the first can be refused briefly.
 final class Iperf3Client {
 
     struct Configuration {
@@ -29,18 +40,29 @@ final class Iperf3Client {
         var port: UInt16
         var direction: SpeedTestDirection
         var durationSeconds: Int
-        var parallelStreams = 2
+        /// Seconds of traffic before measuring starts, sent to the server as
+        /// iperf3's `omit` so both ends skip TCP slow start.
+        var warmupSeconds = 0
+        var parallelStreams = 4
     }
 
     struct Summary {
         var downloadBytes: Int64
         var uploadBytes: Int64
-        var durationSeconds: Double
+        var downloadSeconds: Double
+        var uploadSeconds: Double
+        /// Round trip on the control connection, in milliseconds.
+        var latencyMs: Double?
+        /// Segments the server retransmitted on the streams it sent.
+        var retransmits: Int?
     }
 
     enum ClientError: Error {
         case invalidEndpoint
+        /// The server could not be reached in the first place.
         case connectionFailed(String)
+        /// A connection that was up broke before the measurement finished.
+        case connectionLost(String)
         case serverBusy
         case protocolError(String)
         case timedOut
@@ -62,11 +84,24 @@ final class Iperf3Client {
     private static let stateServerError: Int8 = -2
 
     private static let blockSize = 131072
+    private static let progressInterval = 0.25
+    private static let maxControlConnectAttempts = 6
+    private static let controlConnectRetryDelay = 0.5
+    /// How long to wait for the server's half of the results exchange before
+    /// settling for our own counters.
+    private static let resultsTimeout = 5.0
 
     private final class DataStream {
         let connection: NWConnection
         let isSender: Bool
+        var isReady = false
         var bytesTransferred: Int64 = 0
+        /// Bytes moved before measuring began (the warm-up).
+        var warmupBytes: Int64 = 0
+
+        var measuredBytes: Int64 {
+            return bytesTransferred - warmupBytes
+        }
 
         init(connection: NWConnection, isSender: Bool) {
             self.connection = connection
@@ -75,22 +110,34 @@ final class Iperf3Client {
     }
 
     private let configuration: Configuration
-    private let queue = DispatchQueue(label: "SpeedTest.Iperf3Client")
+    private let queue = DispatchQueue(label: "SpeedTest.Iperf3Client", qos: .userInitiated)
     private let cookie: Data
     private let sendBlock: Data
 
     private var controlConnection: NWConnection?
+    private var controlConnectAttempts = 0
+    private var controlIsEstablished = false
+    private var cookieSentTime: Double?
+    private var latencyMs: Double?
     private var streams = [DataStream]()
+    private var pendingStreamCount = 0
     private var isStopped = false
     private var isFinished = false
     private var measuredDuration: Double = 0
-    private var testStartTime: DispatchTime?
+    /// When data started flowing (TEST_RUNNING), warm-up included.
+    private var runStartTime: Double?
+    /// When measuring started: `runStartTime` plus the warm-up.
+    private var testStartTime: Double?
     private var intervalTimer: DispatchSourceTimer?
     private var watchdogTimer: DispatchSourceTimer?
+    private var warmupWorkItem: DispatchWorkItem?
     private var endWorkItem: DispatchWorkItem?
-    private var previousDownloadBytes: Int64 = 0
-    private var previousUploadBytes: Int64 = 0
-    private var previousIntervalTime: DispatchTime?
+    private var resultsWorkItem: DispatchWorkItem?
+    private var downloadRate = SpeedTestRateWindow()
+    private var uploadRate = SpeedTestRateWindow()
+    private var serverUploadBytes: Int64?
+    private var serverUploadSeconds: Double?
+    private var serverRetransmits: Int?
     private var onProgress: ((SpeedTestProgress) -> Void)?
     private var completionHandler: ((Result<Summary, ClientError>) -> Void)?
 
@@ -122,6 +169,35 @@ final class Iperf3Client {
         return data
     }
 
+    private static func now() -> Double {
+        return Double(DispatchTime.now().uptimeNanoseconds) / 1_000_000_000
+    }
+
+    private static func makeParameters() -> NWParameters {
+        let tcpOptions = NWProtocolTCP.Options()
+        tcpOptions.connectionTimeout = 10
+        return NWParameters(tls: nil, tcp: tcpOptions)
+    }
+
+    /// iperf3 numbers its streams 1, 3, 4, 5, … (2 is skipped, a quirk it
+    /// keeps for compatibility) and matches results by these ids.
+    static func streamId(forIndex index: Int) -> Int {
+        return index == 0 ? 1 : index + 2
+    }
+
+    /// "Connection reset by peer" rather than NWError's
+    /// "The operation couldn't be completed. (Network.NWError error 54 …)".
+    private static func describe(_ error: NWError) -> String {
+        switch error {
+        case .posix(let code):
+            return String(cString: strerror(code.rawValue))
+        case .dns:
+            return "The server's hostname could not be resolved"
+        default:
+            return error.localizedDescription
+        }
+    }
+
     // MARK: - Public API
 
     func start(onProgress: @escaping (SpeedTestProgress) -> Void,
@@ -142,24 +218,39 @@ final class Iperf3Client {
     // MARK: - Setup
 
     private func startOnQueue() {
-        guard let port = NWEndpoint.Port(rawValue: configuration.port) else {
+        guard NWEndpoint.Port(rawValue: configuration.port) != nil else {
             finish(with: .failure(.invalidEndpoint))
             return
         }
-
         startWatchdog()
+        connectControl()
+    }
 
-        let connection = NWConnection(host: NWEndpoint.Host(configuration.host), port: port, using: .tcp)
+    private func connectControl() {
+        guard !isFinished, let port = NWEndpoint.Port(rawValue: configuration.port) else { return }
+        controlConnectAttempts += 1
+
+        let connection = NWConnection(host: NWEndpoint.Host(configuration.host), port: port, using: Iperf3Client.makeParameters())
         controlConnection = connection
-        connection.stateUpdateHandler = { [weak self] state in
-            guard let self = self, !self.isFinished else { return }
+        connection.stateUpdateHandler = { [weak self, weak connection] state in
+            guard let self = self, let connection = connection,
+                  !self.isFinished, connection === self.controlConnection else { return }
             switch state {
             case .ready:
+                guard !self.controlIsEstablished else { return }
+                self.controlIsEstablished = true
                 self.sendRaw(on: connection, data: self.cookie) {
+                    self.cookieSentTime = Iperf3Client.now()
                     self.readControlState()
                 }
-            case .failed(let error):
-                self.finish(with: .failure(.connectionFailed(error.localizedDescription)))
+            case .waiting(let error), .failed(let error):
+                // NWConnection parks a refused or unreachable connection in
+                // .waiting instead of failing it, so both end up here.
+                if self.controlIsEstablished {
+                    self.controlConnectionLost(Iperf3Client.describe(error))
+                } else {
+                    self.controlConnectFailed(error)
+                }
             default:
                 break
             }
@@ -167,11 +258,48 @@ final class Iperf3Client {
         connection.start(queue: queue)
     }
 
+    private func controlConnectFailed(_ error: NWError) {
+        // A refusal can be the gap while the server recreates its listener
+        // after the previous test; anything else is not worth repeating.
+        var isRefusal = false
+        if case .posix(let code) = error, code == .ECONNREFUSED {
+            isRefusal = true
+        }
+        guard isRefusal, retryControlConnection() else {
+            finish(with: .failure(.connectionFailed(Iperf3Client.describe(error))))
+            return
+        }
+    }
+
+    /// Starts over with a fresh control connection after a short pause, while
+    /// attempts remain and no test is under way. Returns false otherwise.
+    private func retryControlConnection() -> Bool {
+        guard runStartTime == nil, streams.isEmpty,
+              controlConnectAttempts < Iperf3Client.maxControlConnectAttempts else { return false }
+        controlConnection?.stateUpdateHandler = nil
+        controlConnection?.cancel()
+        controlConnection = nil
+        controlIsEstablished = false
+        cookieSentTime = nil
+        latencyMs = nil
+        queue.asyncAfter(deadline: .now() + Iperf3Client.controlConnectRetryDelay) { [weak self] in
+            self?.connectControl()
+        }
+        return true
+    }
+
+    private func controlConnectionLost(_ detail: String) {
+        if finishSuccessfullyIfMeasured() { return }
+        finish(with: .failure(.connectionLost(detail)))
+    }
+
     private func startWatchdog() {
         let timer = DispatchSource.makeTimerSource(queue: queue)
-        timer.schedule(deadline: .now() + .seconds(configuration.durationSeconds + 30))
+        timer.schedule(deadline: .now() + .seconds(configuration.warmupSeconds + configuration.durationSeconds + 30))
         timer.setEventHandler { [weak self] in
-            self?.finish(with: .failure(.timedOut))
+            guard let self = self else { return }
+            if self.finishSuccessfullyIfMeasured() { return }
+            self.finish(with: .failure(.timedOut))
         }
         timer.resume()
         watchdogTimer = timer
@@ -180,19 +308,22 @@ final class Iperf3Client {
     // MARK: - Control channel
 
     private func readControlState() {
-        controlConnection?.receive(minimumIncompleteLength: 1, maximumLength: 1) { [weak self] data, _, isComplete, error in
-            guard let self = self, !self.isFinished else { return }
+        guard let connection = controlConnection else { return }
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 1) { [weak self, weak connection] data, _, isComplete, error in
+            guard let self = self, !self.isFinished, connection === self.controlConnection else { return }
             if let error = error {
-                if self.finishSuccessfullyIfMeasured() { return }
-                self.finish(with: .failure(.protocolError("Control channel error: \(error.localizedDescription)")))
+                self.controlConnectionLost(Iperf3Client.describe(error))
                 return
             }
             guard let byte = data?.first else {
                 if isComplete {
-                    if self.finishSuccessfullyIfMeasured() { return }
-                    self.finish(with: .failure(.protocolError("Control connection closed by server")))
+                    self.controlConnectionLost("The server closed the connection")
                 }
                 return
+            }
+            if self.latencyMs == nil, let cookieSentTime = self.cookieSentTime {
+                // The server answers the cookie with its first state byte.
+                self.latencyMs = (Iperf3Client.now() - cookieSentTime) * 1000
             }
             self.handleControlState(Int8(bitPattern: byte))
         }
@@ -203,7 +334,7 @@ final class Iperf3Client {
         case Iperf3Client.stateParamExchange:
             sendParameters()
         case Iperf3Client.stateCreateStreams:
-            connectNextStream(index: 0)
+            connectStreams()
         case Iperf3Client.stateTestStart, Iperf3Client.stateIperfStart:
             readControlState()
         case Iperf3Client.stateTestRunning:
@@ -216,7 +347,12 @@ final class Iperf3Client {
                 self.finish(with: .success(self.makeSummary()))
             }
         case Iperf3Client.stateAccessDenied:
-            finish(with: .failure(.serverBusy))
+            // iperf3 serves one test at a time. Straight after a previous run
+            // the server may still be wrapping that one up, so ask again a
+            // few times before reporting it busy.
+            if !retryControlConnection() {
+                finish(with: .failure(.serverBusy))
+            }
         case Iperf3Client.stateServerError, Iperf3Client.stateServerTerminate:
             finish(with: .failure(.protocolError("Server reported an error")))
         default:
@@ -236,7 +372,8 @@ final class Iperf3Client {
         connection.send(content: data, completion: .contentProcessed { [weak self] error in
             guard let self = self, !self.isFinished else { return }
             if let error = error {
-                self.finish(with: .failure(.protocolError("Send failed: \(error.localizedDescription)")))
+                if self.finishSuccessfullyIfMeasured() { return }
+                self.finish(with: .failure(.connectionLost(Iperf3Client.describe(error))))
                 return
             }
             continuation?()
@@ -248,7 +385,7 @@ final class Iperf3Client {
     private func sendParameters() {
         var params: [String: Any] = [
             "tcp": true,
-            "omit": 0,
+            "omit": configuration.warmupSeconds,
             "time": configuration.durationSeconds,
             "parallel": configuration.parallelStreams,
             "len": Iperf3Client.blockSize,
@@ -300,7 +437,19 @@ final class Iperf3Client {
         }
     }
 
-    private func connectNextStream(index: Int) {
+    private func connectStreams() {
+        if configuration.direction == .bidirectional {
+            // Accept order decides each stream's role on the server.
+            connectStream(index: 0, sequentially: true)
+            return
+        }
+        pendingStreamCount = totalStreamCount
+        for index in 0..<totalStreamCount {
+            connectStream(index: index, sequentially: false)
+        }
+    }
+
+    private func connectStream(index: Int, sequentially: Bool) {
         if index == totalStreamCount {
             readControlState()
             return
@@ -309,18 +458,27 @@ final class Iperf3Client {
             finish(with: .failure(.invalidEndpoint))
             return
         }
-        let connection = NWConnection(host: NWEndpoint.Host(configuration.host), port: port, using: .tcp)
+        let connection = NWConnection(host: NWEndpoint.Host(configuration.host), port: port, using: Iperf3Client.makeParameters())
         let stream = DataStream(connection: connection, isSender: streamIsSender(at: index))
         streams.append(stream)
         connection.stateUpdateHandler = { [weak self] state in
             guard let self = self, !self.isFinished else { return }
             switch state {
             case .ready:
+                guard !stream.isReady else { return }
+                stream.isReady = true
                 self.sendRaw(on: connection, data: self.cookie) {
-                    self.connectNextStream(index: index + 1)
+                    if sequentially {
+                        self.connectStream(index: index + 1, sequentially: true)
+                    } else {
+                        self.pendingStreamCount -= 1
+                        if self.pendingStreamCount == 0 {
+                            self.readControlState()
+                        }
+                    }
                 }
-            case .failed(let error):
-                self.finish(with: .failure(.connectionFailed("Data stream failed: \(error.localizedDescription)")))
+            case .waiting(let error), .failed(let error):
+                self.dataStreamFailed(stream, error: error)
             default:
                 break
             }
@@ -328,12 +486,24 @@ final class Iperf3Client {
         connection.start(queue: queue)
     }
 
+    private func dataStreamFailed(_ stream: DataStream, error: NWError) {
+        // Once measuring has stopped the server closes its end of every
+        // stream. On an upload our unread data is still in flight, so the
+        // close arrives as ECONNRESET: expected, and the results exchange on
+        // the control connection carries on regardless.
+        guard !isStopped else { return }
+        let detail = Iperf3Client.describe(error)
+        finish(with: .failure(stream.isReady ? .connectionLost(detail) : .connectionFailed(detail)))
+    }
+
     // MARK: - Running the test
 
     private func beginTest() {
-        guard testStartTime == nil else { return }
-        testStartTime = .now()
-        previousIntervalTime = testStartTime
+        guard runStartTime == nil else { return }
+        let now = Iperf3Client.now()
+        runStartTime = now
+        downloadRate.reset(time: now)
+        uploadRate.reset(time: now)
 
         for stream in streams {
             if stream.isSender {
@@ -344,18 +514,36 @@ final class Iperf3Client {
         }
 
         let timer = DispatchSource.makeTimerSource(queue: queue)
-        timer.schedule(deadline: .now() + 1, repeating: 1)
+        timer.schedule(deadline: .now() + Iperf3Client.progressInterval, repeating: Iperf3Client.progressInterval)
         timer.setEventHandler { [weak self] in
-            self?.reportInterval()
+            self?.reportProgress()
         }
         timer.resume()
         intervalTimer = timer
+
+        if configuration.warmupSeconds > 0 {
+            let warmupItem = DispatchWorkItem { [weak self] in
+                self?.beginMeasuring()
+            }
+            warmupWorkItem = warmupItem
+            queue.asyncAfter(deadline: .now() + .seconds(configuration.warmupSeconds), execute: warmupItem)
+        } else {
+            beginMeasuring()
+        }
 
         let endItem = DispatchWorkItem { [weak self] in
             self?.endTest()
         }
         endWorkItem = endItem
-        queue.asyncAfter(deadline: .now() + .seconds(configuration.durationSeconds), execute: endItem)
+        queue.asyncAfter(deadline: .now() + .seconds(configuration.warmupSeconds + configuration.durationSeconds), execute: endItem)
+    }
+
+    private func beginMeasuring() {
+        guard testStartTime == nil, !isStopped else { return }
+        for stream in streams {
+            stream.warmupBytes = stream.bytesTransferred
+        }
+        testStartTime = Iperf3Client.now()
     }
 
     private func sendPump(_ stream: DataStream) {
@@ -381,26 +569,21 @@ final class Iperf3Client {
         }
     }
 
-    private func reportInterval() {
-        guard let startTime = testStartTime, !isStopped else { return }
-        let now = DispatchTime.now()
-        let elapsed = Double(now.uptimeNanoseconds - startTime.uptimeNanoseconds) / 1_000_000_000
-        let intervalSeconds = Double(now.uptimeNanoseconds - (previousIntervalTime ?? startTime).uptimeNanoseconds) / 1_000_000_000
-        guard intervalSeconds > 0 else { return }
-
-        let downloadBytes = totalBytes(sender: false)
-        let uploadBytes = totalBytes(sender: true)
-        let downloadDelta = downloadBytes - previousDownloadBytes
-        let uploadDelta = uploadBytes - previousUploadBytes
-        previousDownloadBytes = downloadBytes
-        previousUploadBytes = uploadBytes
-        previousIntervalTime = now
+    private func reportProgress() {
+        guard let runStartTime = runStartTime, !isStopped else { return }
+        let now = Iperf3Client.now()
+        let downloadMbps = downloadRate.rate(time: now, bytes: transferredBytes(sender: false))
+        let uploadMbps = uploadRate.rate(time: now, bytes: transferredBytes(sender: true))
+        let runSeconds = Double(configuration.warmupSeconds + configuration.durationSeconds)
 
         let progress = SpeedTestProgress(
-            elapsedSeconds: elapsed,
+            phase: configuration.direction,
+            isWarmingUp: testStartTime == nil,
+            elapsedSeconds: testStartTime.map { now - $0 } ?? 0,
             totalSeconds: Double(configuration.durationSeconds),
-            downloadMbps: hasReceivers ? Double(downloadDelta) * 8 / intervalSeconds / 1_000_000 : nil,
-            uploadMbps: hasSenders ? Double(uploadDelta) * 8 / intervalSeconds / 1_000_000 : nil
+            overallFraction: runSeconds > 0 ? min((now - runStartTime) / runSeconds, 1) : 0,
+            downloadMbps: hasReceivers ? downloadMbps : nil,
+            uploadMbps: hasSenders ? uploadMbps : nil
         )
         if let onProgress = onProgress {
             DispatchQueue.main.async {
@@ -417,8 +600,12 @@ final class Iperf3Client {
         return configuration.direction != .upload
     }
 
-    private func totalBytes(sender: Bool) -> Int64 {
+    private func transferredBytes(sender: Bool) -> Int64 {
         return streams.filter { $0.isSender == sender }.reduce(0) { $0 + $1.bytesTransferred }
+    }
+
+    private func measuredBytes(sender: Bool) -> Int64 {
+        return streams.filter { $0.isSender == sender }.reduce(0) { $0 + $1.measuredBytes }
     }
 
     private func stopMeasuring() {
@@ -426,9 +613,20 @@ final class Iperf3Client {
         isStopped = true
         intervalTimer?.cancel()
         intervalTimer = nil
-        if let startTime = testStartTime {
-            measuredDuration = Double(DispatchTime.now().uptimeNanoseconds - startTime.uptimeNanoseconds) / 1_000_000_000
+        warmupWorkItem?.cancel()
+        warmupWorkItem = nil
+        if let testStartTime = testStartTime {
+            measuredDuration = Iperf3Client.now() - testStartTime
         }
+
+        // The numbers are in hand; don't let a server that never finishes the
+        // results exchange hold them back.
+        let resultsItem = DispatchWorkItem { [weak self] in
+            guard let self = self, !self.finishSuccessfullyIfMeasured() else { return }
+            self.finish(with: .failure(.timedOut))
+        }
+        resultsWorkItem = resultsItem
+        queue.asyncAfter(deadline: .now() + Iperf3Client.resultsTimeout, execute: resultsItem)
     }
 
     private func endTest() {
@@ -450,8 +648,8 @@ final class Iperf3Client {
         var streamResults = [[String: Any]]()
         for (index, stream) in streams.enumerated() {
             streamResults.append([
-                "id": index + 1,
-                "bytes": stream.bytesTransferred,
+                "id": Iperf3Client.streamId(forIndex: index),
+                "bytes": stream.measuredBytes,
                 "retransmits": -1,
                 "jitter": 0,
                 "errors": 0,
@@ -464,7 +662,7 @@ final class Iperf3Client {
             "cpu_util_total": 0.0,
             "cpu_util_user": 0.0,
             "cpu_util_system": 0.0,
-            "sender_has_retransmits": 0,
+            "sender_has_retransmits": -1,
             "streams": streamResults
         ]
         guard let json = try? JSONSerialization.data(withJSONObject: results) else {
@@ -527,33 +725,63 @@ final class Iperf3Client {
         }
     }
 
-    private var serverReportedUploadBytes: Int64?
-
+    /// The server's view of each stream, matched to ours by id. What it
+    /// received is the true upload figure: our own count is of bytes handed
+    /// to the socket, some of which are still queued when the test ends. For
+    /// the streams it sent, it also knows how many segments TCP retransmitted.
     private func processServerResults(_ results: [String: Any]?) {
-        guard let streamEntries = results?["streams"] as? [[String: Any]] else { return }
-        let totalServerBytes = streamEntries.reduce(Int64(0)) { total, entry in
-            total + ((entry["bytes"] as? NSNumber)?.int64Value ?? 0)
+        guard let results = results, let entries = results["streams"] as? [[String: Any]] else { return }
+        let senderHasRetransmits = (results["sender_has_retransmits"] as? NSNumber)?.intValue == 1
+
+        var uploadBytes: Int64 = 0
+        var uploadSeconds: Double = 0
+        var matchedSenders = 0
+        var retransmits = 0
+        var sawRetransmits = false
+
+        for entry in entries {
+            guard let id = (entry["id"] as? NSNumber)?.intValue,
+                  let index = streams.indices.first(where: { Iperf3Client.streamId(forIndex: $0) == id }) else { continue }
+            if streams[index].isSender {
+                matchedSenders += 1
+                uploadBytes += (entry["bytes"] as? NSNumber)?.int64Value ?? 0
+                uploadSeconds = max(uploadSeconds, (entry["end_time"] as? NSNumber)?.doubleValue ?? 0)
+            } else if senderHasRetransmits, let count = (entry["retransmits"] as? NSNumber)?.intValue, count >= 0 {
+                retransmits += count
+                sawRetransmits = true
+            }
         }
-        // In upload-only mode every byte the server reports is a byte it
-        // received from us, which is more accurate than our sent-count.
-        if configuration.direction == .upload, totalServerBytes > 0 {
-            serverReportedUploadBytes = totalServerBytes
+
+        let senderCount = streams.filter { $0.isSender }.count
+        if senderCount > 0, matchedSenders == senderCount, uploadBytes > 0 {
+            serverUploadBytes = uploadBytes
+            // Pair the server's byte count with the server's own clock.
+            if uploadSeconds > 0 {
+                serverUploadSeconds = uploadSeconds
+            }
+        }
+        if sawRetransmits {
+            serverRetransmits = retransmits
         }
     }
 
     // MARK: - Completion
 
     private func makeSummary() -> Summary {
+        let duration = measuredDuration > 0 ? measuredDuration : Double(configuration.durationSeconds)
         return Summary(
-            downloadBytes: totalBytes(sender: false),
-            uploadBytes: serverReportedUploadBytes ?? totalBytes(sender: true),
-            durationSeconds: measuredDuration > 0 ? measuredDuration : Double(configuration.durationSeconds)
+            downloadBytes: measuredBytes(sender: false),
+            uploadBytes: serverUploadBytes ?? measuredBytes(sender: true),
+            downloadSeconds: duration,
+            uploadSeconds: serverUploadBytes != nil ? (serverUploadSeconds ?? duration) : duration,
+            latencyMs: latencyMs,
+            retransmits: serverRetransmits
         )
     }
 
     /// True once the data transfer produced a usable measurement.
     private var hasUsableMeasurement: Bool {
-        return measuredDuration > 0 && (totalBytes(sender: false) > 0 || totalBytes(sender: true) > 0)
+        return measuredDuration > 0 && (measuredBytes(sender: false) > 0 || measuredBytes(sender: true) > 0)
     }
 
     /// The transfer completed and was measured, so a failure during the
@@ -576,8 +804,12 @@ final class Iperf3Client {
         intervalTimer = nil
         watchdogTimer?.cancel()
         watchdogTimer = nil
+        warmupWorkItem?.cancel()
+        warmupWorkItem = nil
         endWorkItem?.cancel()
         endWorkItem = nil
+        resultsWorkItem?.cancel()
+        resultsWorkItem = nil
         controlConnection?.cancel()
         controlConnection = nil
         for stream in streams {

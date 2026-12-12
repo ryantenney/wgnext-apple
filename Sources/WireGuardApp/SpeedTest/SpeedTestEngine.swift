@@ -28,9 +28,30 @@ final class SpeedTestEngine {
 
     private init() {}
 
+    /// Seconds each phase runs before measuring starts, so TCP slow start
+    /// doesn't drag the average down.
+    static let warmupSeconds = 2
+
+    /// Pause between the download and upload phases. iperf3 serves one test at
+    /// a time and needs a moment to wrap the first one up.
+    private static let pauseBetweenPhases = 0.5
+
+    /// What one single-direction phase measured.
+    private struct PhaseOutcome {
+        var bytes: Int64
+        var seconds: Double
+        var latencyMs: Double?
+        var retransmits: Int?
+
+        var mbps: Double {
+            return seconds > 0 ? Double(bytes) * 8 / seconds / 1_000_000 : 0
+        }
+    }
+
     func start(server: SpeedTestServer,
                direction: SpeedTestDirection,
                durationSeconds: Int,
+               parallelStreams: Int,
                activeTunnelName: String?,
                onProgress: @escaping (SpeedTestProgress) -> Void,
                completion: @escaping (Result<SpeedTestResult, SpeedTestError>) -> Void) {
@@ -52,11 +73,11 @@ final class SpeedTestEngine {
         }
 
         // Build the combined result from whichever phases ran, and persist it.
-        let store: (_ download: (bytes: Int64, duration: Double)?, _ upload: (bytes: Int64, duration: Double)?) -> Void = { [weak self] download, upload in
+        let store: (_ download: PhaseOutcome?, _ upload: PhaseOutcome?) -> Void = { [weak self] download, upload in
             guard let self = self else { return }
             self.isRunning = false
             let context = self.networkContext ?? SpeedTestNetworkContext()
-            var result = SpeedTestResult(
+            let result = SpeedTestResult(
                 id: UUID(),
                 date: Date(),
                 serverName: server.name,
@@ -64,11 +85,11 @@ final class SpeedTestEngine {
                 serverKind: server.kind,
                 direction: direction,
                 requestedDurationSeconds: durationSeconds,
-                actualDurationSeconds: (download?.duration ?? 0) + (upload?.duration ?? 0),
-                downloadMbps: nil,
-                uploadMbps: nil,
-                downloadBytes: nil,
-                uploadBytes: nil,
+                actualDurationSeconds: (download?.seconds ?? 0) + (upload?.seconds ?? 0),
+                downloadMbps: download?.mbps,
+                uploadMbps: upload?.mbps,
+                downloadBytes: download?.bytes,
+                uploadBytes: upload?.bytes,
                 networkType: context.networkType,
                 wifiSSID: context.wifiSSID,
                 carrierName: context.carrierName,
@@ -76,60 +97,61 @@ final class SpeedTestEngine {
                 locationDescription: context.locationDescription,
                 latitude: context.latitude,
                 longitude: context.longitude,
-                activeTunnelName: activeTunnelName
+                activeTunnelName: activeTunnelName,
+                parallelStreams: parallelStreams,
+                latencyMs: download?.latencyMs ?? upload?.latencyMs,
+                downloadRetransmits: download?.retransmits
             )
-            if let download = download {
-                result.downloadBytes = download.bytes
-                result.downloadMbps = download.duration > 0 ? Double(download.bytes) * 8 / download.duration / 1_000_000 : 0
-            }
-            if let upload = upload {
-                result.uploadBytes = upload.bytes
-                result.uploadMbps = upload.duration > 0 ? Double(upload.bytes) * 8 / upload.duration / 1_000_000 : 0
-            }
             SpeedTestResultsStore.append(result)
             completion(.success(result))
         }
 
         switch direction {
         case .download:
-            runPhase(server: server, direction: .download, durationSeconds: durationSeconds, onProgress: onProgress) { result in
+            runPhase(server: server, direction: .download, durationSeconds: durationSeconds, parallelStreams: parallelStreams, onProgress: onProgress) { result in
                 switch result {
                 case .failure(let error): fail(error.message)
-                case .success(let phase): store((bytes: phase.down, duration: phase.dur), nil)
+                case .success(let download): store(download, nil)
                 }
             }
         case .upload:
-            runPhase(server: server, direction: .upload, durationSeconds: durationSeconds, onProgress: onProgress) { result in
+            runPhase(server: server, direction: .upload, durationSeconds: durationSeconds, parallelStreams: parallelStreams, onProgress: onProgress) { result in
                 switch result {
                 case .failure(let error): fail(error.message)
-                case .success(let phase): store(nil, (bytes: phase.up, duration: phase.dur))
+                case .success(let upload): store(nil, upload)
                 }
             }
         case .bidirectional:
-            // Run download first, then upload — two standard uni-directional
-            // tests — so we never use iperf3's fragile concurrent bidirectional
-            // mode (which resets data streams on many public servers).
-            runPhase(server: server, direction: .download, durationSeconds: durationSeconds, onProgress: { progress in
-                onProgress(SpeedTestProgress(elapsedSeconds: progress.elapsedSeconds, totalSeconds: progress.totalSeconds, downloadMbps: progress.downloadMbps, uploadMbps: nil))
+            // Download, then upload, as two single-direction tests. Each
+            // direction gets the whole link to itself, which is what a speed
+            // test is expected to report; iperf3's concurrent bidirectional
+            // mode has the two directions (and their ACKs) compete.
+            runPhase(server: server, direction: .download, durationSeconds: durationSeconds, parallelStreams: parallelStreams, onProgress: { progress in
+                var progress = progress
+                progress.overallFraction /= 2
+                onProgress(progress)
             }) { [weak self] downloadResult in
-                guard let self = self else { return }
                 switch downloadResult {
                 case .failure(let error):
                     fail(error.message)
-                case .success(let downloadPhase):
-                    if self.wasCancelled {
-                        fail(tr("speedTestErrorCancelled"))
-                        return
-                    }
-                    let downloadMbps = downloadPhase.dur > 0 ? Double(downloadPhase.down) * 8 / downloadPhase.dur / 1_000_000 : 0
-                    self.runPhase(server: server, direction: .upload, durationSeconds: durationSeconds, onProgress: { progress in
-                        // Carry the finished download figure so the UI shows both.
-                        onProgress(SpeedTestProgress(elapsedSeconds: progress.elapsedSeconds, totalSeconds: progress.totalSeconds, downloadMbps: downloadMbps, uploadMbps: progress.uploadMbps))
-                    }) { uploadResult in
-                        switch uploadResult {
-                        case .failure(let error): fail(error.message)
-                        case .success(let uploadPhase):
-                            store((bytes: downloadPhase.down, duration: downloadPhase.dur), (bytes: uploadPhase.up, duration: uploadPhase.dur))
+                case .success(let download):
+                    DispatchQueue.main.asyncAfter(deadline: .now() + SpeedTestEngine.pauseBetweenPhases) {
+                        guard let self = self else { return }
+                        if self.wasCancelled {
+                            fail(tr("speedTestErrorCancelled"))
+                            return
+                        }
+                        self.runPhase(server: server, direction: .upload, durationSeconds: durationSeconds, parallelStreams: parallelStreams, onProgress: { progress in
+                            // Carry the finished download figure so the UI shows both.
+                            var progress = progress
+                            progress.overallFraction = 0.5 + progress.overallFraction / 2
+                            progress.downloadMbps = download.mbps
+                            onProgress(progress)
+                        }) { uploadResult in
+                            switch uploadResult {
+                            case .failure(let error): fail(error.message)
+                            case .success(let upload): store(download, upload)
+                            }
                         }
                     }
                 }
@@ -137,27 +159,35 @@ final class SpeedTestEngine {
         }
     }
 
-    /// Runs a single-direction test with the right client for the server kind,
-    /// reporting its byte totals and measured duration.
+    /// Runs a single-direction test with the right client for the server kind.
     private func runPhase(server: SpeedTestServer,
                           direction: SpeedTestDirection,
                           durationSeconds: Int,
+                          parallelStreams: Int,
                           onProgress: @escaping (SpeedTestProgress) -> Void,
-                          completion: @escaping (Result<(down: Int64, up: Int64, dur: Double), SpeedTestError>) -> Void) {
+                          completion: @escaping (Result<PhaseOutcome, SpeedTestError>) -> Void) {
         switch server.kind {
         case .iperf3:
             let client = Iperf3Client(configuration: Iperf3Client.Configuration(
                 host: server.host,
                 port: server.port,
                 direction: direction,
-                durationSeconds: durationSeconds
+                durationSeconds: durationSeconds,
+                warmupSeconds: SpeedTestEngine.warmupSeconds,
+                parallelStreams: parallelStreams
             ))
             iperfClient = client
             client.start(onProgress: onProgress, completion: { [weak self] result in
                 self?.iperfClient = nil
                 switch result {
                 case .success(let summary):
-                    completion(.success((down: summary.downloadBytes, up: summary.uploadBytes, dur: summary.durationSeconds)))
+                    let isDownload = direction == .download
+                    completion(.success(PhaseOutcome(
+                        bytes: isDownload ? summary.downloadBytes : summary.uploadBytes,
+                        seconds: isDownload ? summary.downloadSeconds : summary.uploadSeconds,
+                        latencyMs: summary.latencyMs,
+                        retransmits: isDownload ? summary.retransmits : nil
+                    )))
                 case .failure(let error):
                     completion(.failure(SpeedTestError(message: SpeedTestEngine.message(forIperfError: error))))
                 }
@@ -166,14 +196,19 @@ final class SpeedTestEngine {
             let client = HTTPSpeedTestClient(configuration: HTTPSpeedTestClient.Configuration(
                 server: server,
                 direction: direction,
-                durationSeconds: durationSeconds
+                durationSeconds: durationSeconds,
+                warmupSeconds: SpeedTestEngine.warmupSeconds,
+                parallelConnections: parallelStreams
             ))
             httpClient = client
             client.start(onProgress: onProgress, completion: { [weak self] result in
                 self?.httpClient = nil
                 switch result {
                 case .success(let summary):
-                    completion(.success((down: summary.downloadBytes, up: summary.uploadBytes, dur: summary.durationSeconds)))
+                    completion(.success(PhaseOutcome(
+                        bytes: direction == .download ? summary.downloadBytes : summary.uploadBytes,
+                        seconds: summary.durationSeconds
+                    )))
                 case .failure(let error):
                     completion(.failure(SpeedTestError(message: SpeedTestEngine.message(forHTTPError: error))))
                 }
@@ -197,6 +232,8 @@ final class SpeedTestEngine {
             return tr("speedTestErrorInvalidEndpoint")
         case .connectionFailed(let detail):
             return tr(format: "speedTestErrorConnectionFailed (%@)", detail)
+        case .connectionLost(let detail):
+            return tr(format: "speedTestErrorConnectionLost (%@)", detail)
         case .serverBusy:
             return tr("speedTestErrorServerBusy")
         case .protocolError(let detail):

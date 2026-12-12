@@ -33,7 +33,7 @@ class SpeedTestServerEditViewController: UITableViewController {
             isNewServer = true
         }
         portText = String(self.server.port)
-        super.init(style: .grouped)
+        super.init(style: .insetGrouped)
     }
 
     required init?(coder aDecoder: NSCoder) {
