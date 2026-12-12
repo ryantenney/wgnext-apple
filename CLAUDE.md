@@ -190,7 +190,7 @@ The iOS app root is `RootTabBarController` (`Sources/WireGuardApp/UI/iOS/RootTab
   - `SpeedTestEngine.swift` — orchestrates a run, persists results. "Download + Upload" runs two single-direction phases back to back (not iperf3's concurrent mode), each with a `warmupSeconds` warm-up that is not measured.
   - `SpeedTestMetadataCollector.swift` — best-effort capture of network type, Wi-Fi SSID (NEHotspotNetwork), carrier + radio tech (CoreTelephony), one-shot reverse-geocoded location (CoreLocation).
   - `SpeedTestServerStore.swift` / `SpeedTestResultsStore.swift` — JSON persistence in app group container; server list seeded with public iperf3 servers.
-- UI: `SpeedTestViewController` (tab root), server list/editor, results history/detail under `Sources/WireGuardApp/UI/iOS/ViewController/SpeedTest*`. The root's first row is `SpeedTestRunCell` (metric tiles, `SpeedTestChartView`, progress, Start/Stop); it keeps a fixed height and is refreshed in place at 4 Hz from `SpeedTestProgress`.
+- UI: `SpeedTestViewController` (tab root), server list/editor, results history/detail under `Sources/WireGuardApp/UI/iOS/ViewController/SpeedTest*`. The root's first row is `SpeedTestRunCell` (`SpeedTestChartView` with the download/upload `SpeedTestMetricReadout`s laid over its top corners, progress, Start/Stop); it keeps a fixed height and is refreshed in place at 4 Hz from `SpeedTestProgress`.
 
 ### Notes
 - Results record which VPN tunnel (if any) was active, via `activeTunnelNameProvider` wired in `RootTabBarController`, plus stream count, control-connection latency and (iperf3 downloads) the server's TCP retransmit count.

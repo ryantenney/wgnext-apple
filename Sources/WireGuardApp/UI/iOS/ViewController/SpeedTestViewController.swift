@@ -3,7 +3,7 @@
 
 import UIKit
 
-/// The Speed Test tab: a card with the live readout, chart and Start button,
+/// The Speed Test tab: a card with the live chart, readouts and Start button,
 /// the test's configuration, and the most recent results.
 class SpeedTestViewController: UITableViewController {
 
@@ -233,7 +233,7 @@ class SpeedTestViewController: UITableViewController {
     private func makeRunState() -> SpeedTestRunCell.State {
         var state = SpeedTestRunCell.State()
         state.isRunning = engine.isRunning
-        state.dimsEmptyTiles = engine.isRunning || lastResult != nil
+        state.dimsEmptyReadouts = engine.isRunning || lastResult != nil
         state.statusText = statusText
         state.downloadSamples = downloadSamples
         state.uploadSamples = uploadSamples
