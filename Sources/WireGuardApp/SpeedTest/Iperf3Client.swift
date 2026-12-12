@@ -310,7 +310,8 @@ final class Iperf3Client {
     private func readControlState() {
         guard let connection = controlConnection else { return }
         connection.receive(minimumIncompleteLength: 1, maximumLength: 1) { [weak self, weak connection] data, _, isComplete, error in
-            guard let self = self, !self.isFinished, connection === self.controlConnection else { return }
+            guard let self = self, let connection = connection,
+                  !self.isFinished, connection === self.controlConnection else { return }
             if let error = error {
                 self.controlConnectionLost(Iperf3Client.describe(error))
                 return
