@@ -140,6 +140,31 @@ struct SpeedTestResult: Codable {
     var latencyMs: Double?
     /// TCP segments the server had to retransmit during the download.
     var downloadRetransmits: Int?
+    /// The server's TCP congestion control during the download ("cubic", "bbr", …).
+    var serverCongestionControl: String?
+
+    /// A typical TCP payload per segment: 1240 bytes through a tunnel with
+    /// the default 1280 MTU, 1448 on plain Ethernet. iperf3 does not report
+    /// the real figure, so the retransmit rate is an estimate.
+    private static let nominalSegmentBytes = 1300.0
+
+    /// Retransmitted segments as a share of all segments sent, in percent.
+    /// A count alone says little: the same 700 is noise in a gigabyte and
+    /// heavy loss in ten megabytes.
+    var estimatedRetransmitPercent: Double? {
+        guard let downloadRetransmits = downloadRetransmits, downloadRetransmits > 0,
+              let downloadBytes = downloadBytes, downloadBytes > 0 else { return nil }
+        let segments = Double(downloadBytes) / SpeedTestResult.nominalSegmentBytes + Double(downloadRetransmits)
+        return Double(downloadRetransmits) / segments * 100
+    }
+
+    /// "760 (≈0.8%)", or just the count when there is no rate to give.
+    var retransmitsDescription: String? {
+        guard let downloadRetransmits = downloadRetransmits else { return nil }
+        guard let percent = estimatedRetransmitPercent else { return "\(downloadRetransmits)" }
+        let rate = percent < 0.1 ? "<0.1%" : String(format: "≈%.1f%%", percent)
+        return "\(downloadRetransmits) (\(rate))"
+    }
 
     var summaryLine: String {
         var parts = [String]()

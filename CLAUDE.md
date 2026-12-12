@@ -193,7 +193,7 @@ The iOS app root is `RootTabBarController` (`Sources/WireGuardApp/UI/iOS/RootTab
 - UI: `SpeedTestViewController` (tab root), server list/editor, results history/detail under `Sources/WireGuardApp/UI/iOS/ViewController/SpeedTest*`. The root's first row is `SpeedTestRunCell` (`SpeedTestChartView` with the download/upload `SpeedTestMetricReadout`s laid over its top corners, progress, Start/Stop); it keeps a fixed height and is refreshed in place at 4 Hz from `SpeedTestProgress`.
 
 ### Notes
-- Results record which VPN tunnel (if any) was active, via `activeTunnelNameProvider` wired in `RootTabBarController`, plus stream count, control-connection latency and (iperf3 downloads) the server's TCP retransmit count.
+- Results record which VPN tunnel (if any) was active, via `activeTunnelNameProvider` wired in `RootTabBarController`, plus stream count, control-connection latency and (iperf3 downloads) the server's TCP retransmit count and congestion control. Retransmits are shown with an estimated rate (`estimatedRetransmitPercent`, nominal 1300-byte segments, since iperf3 does not report the MSS).
 - Upload figures come from the server's results (bytes it received); the client's own count is of bytes handed to the socket and overstates slow links.
 - iOS `Info.plist` gained `NSLocationWhenInUseUsageDescription`, `NSLocalNetworkUsageDescription`, and ATS `NSAllowsArbitraryLoads` (user-entered plain-HTTP speed test servers).
 - No macOS UI for this feature yet; the `SpeedTest/` sources are not in the macOS target.
