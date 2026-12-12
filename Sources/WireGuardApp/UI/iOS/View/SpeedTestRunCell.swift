@@ -3,9 +3,11 @@
 
 import UIKit
 
-/// One direction's readout: a tinted arrow and caption over a large number
-/// with its unit.
-final class SpeedTestMetricTile: UIView {
+/// One direction's readout, laid over the chart: a tinted arrow and caption
+/// above a large number with its unit. It has no background of its own; a
+/// soft halo in the card's colour keeps the digits legible where the chart's
+/// line passes behind them.
+final class SpeedTestMetricReadout: UIView {
 
     private let valueLabel = UILabel()
     private let unitLabel = UILabel()
@@ -14,13 +16,9 @@ final class SpeedTestMetricTile: UIView {
         didSet { alpha = isDimmed ? 0.45 : 1 }
     }
 
-    init(title: String, symbolName: String, color: UIColor) {
+    /// `isTrailing` right-aligns the readout, for the chart's trailing corner.
+    init(title: String, symbolName: String, color: UIColor, isTrailing: Bool) {
         super.init(frame: .zero)
-
-        backgroundColor = .tertiarySystemFill
-        layer.cornerRadius = 14
-        layer.cornerCurve = .continuous
-        directionalLayoutMargins = NSDirectionalEdgeInsets(top: 12, leading: 14, bottom: 12, trailing: 14)
 
         let iconView = UIImageView(image: UIImage(systemName: symbolName))
         iconView.tintColor = color
@@ -39,7 +37,7 @@ final class SpeedTestMetricTile: UIView {
         headerStack.alignment = .center
         headerStack.spacing = 6
 
-        valueLabel.font = SpeedTestMetricTile.roundedFont(ofSize: 34, weight: .bold)
+        valueLabel.font = SpeedTestMetricReadout.roundedFont(ofSize: 34, weight: .bold)
         valueLabel.textColor = .label
         valueLabel.adjustsFontSizeToFitWidth = true
         valueLabel.minimumScaleFactor = 0.5
@@ -58,18 +56,24 @@ final class SpeedTestMetricTile: UIView {
 
         let stack = UIStackView(arrangedSubviews: [headerStack, valueStack])
         stack.axis = .vertical
-        stack.alignment = .leading
-        stack.spacing = 6
+        stack.alignment = isTrailing ? .trailing : .leading
+        stack.spacing = 2
 
         addSubview(stack)
         stack.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: layoutMarginsGuide.leadingAnchor),
-            layoutMarginsGuide.trailingAnchor.constraint(greaterThanOrEqualTo: stack.trailingAnchor),
-            stack.topAnchor.constraint(equalTo: layoutMarginsGuide.topAnchor),
-            layoutMarginsGuide.bottomAnchor.constraint(equalTo: stack.bottomAnchor)
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor),
+            stack.topAnchor.constraint(equalTo: topAnchor),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor)
         ])
 
+        layer.shadowOffset = .zero
+        layer.shadowRadius = 5
+        layer.shadowOpacity = 1
+        updateHaloColor()
+
+        isUserInteractionEnabled = false
         isAccessibilityElement = true
         accessibilityLabel = title
         setSpeed(nil)
@@ -77,6 +81,16 @@ final class SpeedTestMetricTile: UIView {
 
     required init?(coder aDecoder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        updateHaloColor()
+    }
+
+    /// Layer colours don't follow light/dark mode by themselves.
+    private func updateHaloColor() {
+        layer.shadowColor = UIColor.secondarySystemGroupedBackground.resolvedColor(with: traitCollection).cgColor
     }
 
     private static func roundedFont(ofSize size: CGFloat, weight: UIFont.Weight) -> UIFont {
@@ -99,16 +113,17 @@ final class SpeedTestMetricTile: UIView {
     }
 }
 
-/// The speed test's main card: download and upload readouts, a live chart of
-/// the run, progress and status, and the Start/Stop button. Its height never
-/// changes, so it can be refreshed in place while a test runs.
+/// The speed test's main card: a live chart of the run with the download and
+/// upload figures laid over its top corners, then progress, status and the
+/// Start/Stop button. Its height never changes, so it can be refreshed in
+/// place while a test runs.
 class SpeedTestRunCell: UITableViewCell {
 
     struct State {
         var downloadMbps: Double?
         var uploadMbps: Double?
-        /// Fade the tile of a direction that has no figure (yet).
-        var dimsEmptyTiles = false
+        /// Fade the readout of a direction that has no figure (yet).
+        var dimsEmptyReadouts = false
         var isRunning = false
         /// 0...1 across the whole run.
         var progress: Float = 0
@@ -120,17 +135,25 @@ class SpeedTestRunCell: UITableViewCell {
 
     var onStartStopTapped: (() -> Void)?
 
-    private let downloadTile = SpeedTestMetricTile(
+    private let downloadReadout = SpeedTestMetricReadout(
         title: tr("speedTestDownloadLabel"),
         symbolName: "arrow.down.circle.fill",
-        color: SpeedTestPalette.download
+        color: SpeedTestPalette.download,
+        isTrailing: false
     )
 
-    private let uploadTile = SpeedTestMetricTile(
+    private let uploadReadout = SpeedTestMetricReadout(
         title: tr("speedTestUploadLabel"),
         symbolName: "arrow.up.circle.fill",
-        color: SpeedTestPalette.upload
+        color: SpeedTestPalette.upload,
+        isTrailing: true
     )
+
+    /// The chart's height, and how far below its top edge the plot's ceiling
+    /// sits: under the readouts' caption row, so the figures overlap the plot
+    /// while a typical curve still passes beneath them.
+    private static let chartHeight: CGFloat = 190
+    private static let plotTopInset: CGFloat = 36
 
     private let chartView = SpeedTestChartView()
 
@@ -174,12 +197,13 @@ class SpeedTestRunCell: UITableViewCell {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         selectionStyle = .none
 
-        let tilesStack = UIStackView(arrangedSubviews: [downloadTile, uploadTile])
-        tilesStack.axis = .horizontal
-        tilesStack.distribution = .fillEqually
-        tilesStack.spacing = 12
+        chartView.plotTopInset = SpeedTestRunCell.plotTopInset
+        for readout in [downloadReadout, uploadReadout] {
+            chartView.addSubview(readout)
+            readout.translatesAutoresizingMaskIntoConstraints = false
+        }
 
-        let mainStack = UIStackView(arrangedSubviews: [tilesStack, chartView, progressView, statusLabel, detailLabel, startStopButton])
+        let mainStack = UIStackView(arrangedSubviews: [chartView, progressView, statusLabel, detailLabel, startStopButton])
         mainStack.axis = .vertical
         mainStack.spacing = 12
         mainStack.setCustomSpacing(2, after: statusLabel)
@@ -190,7 +214,7 @@ class SpeedTestRunCell: UITableViewCell {
 
         // Below required, so it yields to the table's own height constraint
         // while the cell is being measured.
-        let chartHeight = chartView.heightAnchor.constraint(equalToConstant: 104)
+        let chartHeight = chartView.heightAnchor.constraint(equalToConstant: SpeedTestRunCell.chartHeight)
         chartHeight.priority = UILayoutPriority(999)
 
         NSLayoutConstraint.activate([
@@ -198,7 +222,14 @@ class SpeedTestRunCell: UITableViewCell {
             contentView.layoutMarginsGuide.trailingAnchor.constraint(equalTo: mainStack.trailingAnchor),
             mainStack.topAnchor.constraint(equalTo: contentView.layoutMarginsGuide.topAnchor, constant: 6),
             contentView.layoutMarginsGuide.bottomAnchor.constraint(equalTo: mainStack.bottomAnchor, constant: 6),
-            chartHeight
+            chartHeight,
+
+            downloadReadout.leadingAnchor.constraint(equalTo: chartView.leadingAnchor, constant: 6),
+            downloadReadout.topAnchor.constraint(equalTo: chartView.topAnchor, constant: 4),
+            downloadReadout.widthAnchor.constraint(lessThanOrEqualTo: chartView.widthAnchor, multiplier: 0.46),
+            chartView.trailingAnchor.constraint(equalTo: uploadReadout.trailingAnchor, constant: 6),
+            uploadReadout.topAnchor.constraint(equalTo: chartView.topAnchor, constant: 4),
+            uploadReadout.widthAnchor.constraint(lessThanOrEqualTo: chartView.widthAnchor, multiplier: 0.46)
         ])
 
         startStopButton.addTarget(self, action: #selector(startStopTapped), for: .touchUpInside)
@@ -219,10 +250,10 @@ class SpeedTestRunCell: UITableViewCell {
     }
 
     func update(_ state: State) {
-        downloadTile.setSpeed(state.downloadMbps)
-        uploadTile.setSpeed(state.uploadMbps)
-        downloadTile.isDimmed = state.dimsEmptyTiles && state.downloadMbps == nil
-        uploadTile.isDimmed = state.dimsEmptyTiles && state.uploadMbps == nil
+        downloadReadout.setSpeed(state.downloadMbps)
+        uploadReadout.setSpeed(state.uploadMbps)
+        downloadReadout.isDimmed = state.dimsEmptyReadouts && state.downloadMbps == nil
+        uploadReadout.isDimmed = state.dimsEmptyReadouts && state.uploadMbps == nil
 
         chartView.downloadSamples = state.downloadSamples
         chartView.uploadSamples = state.uploadSamples
