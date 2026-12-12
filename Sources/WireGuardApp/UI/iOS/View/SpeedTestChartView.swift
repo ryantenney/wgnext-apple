@@ -11,7 +11,8 @@ enum SpeedTestPalette {
 
 /// Live throughput chart for the speed test: one filled line per direction,
 /// plotted against progress through the whole run, so a download-then-upload
-/// test draws its two phases side by side.
+/// test draws its two phases side by side. The host lays the speed readouts
+/// over the top corners (see `plotTopInset`).
 final class SpeedTestChartView: UIView {
 
     struct Sample {
@@ -28,7 +29,14 @@ final class SpeedTestChartView: UIView {
         didSet { setNeedsDisplay() }
     }
 
-    private static let gridLineCount = 3
+    /// Space left above the plot's ceiling (the axis maximum) for whatever
+    /// the host lays over the top of the chart.
+    var plotTopInset: CGFloat = 0 {
+        didSet { setNeedsDisplay() }
+    }
+
+    /// Grid lines at every quarter of the axis; the half-way one is labelled.
+    private static let gridDivisions = 4
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -69,16 +77,18 @@ final class SpeedTestChartView: UIView {
 
     override func draw(_ rect: CGRect) {
         // Inset so the line's width and the leading dot stay inside the view.
-        let plot = bounds.insetBy(dx: 4, dy: 4)
+        var plot = bounds.insetBy(dx: 4, dy: 4)
+        plot.origin.y += plotTopInset
+        plot.size.height -= plotTopInset
         guard plot.width > 0, plot.height > 0 else { return }
 
         let peak = (downloadSamples + uploadSamples).reduce(0.0) { max($0, $1.mbps) }
-        // A little headroom keeps the peak off the top edge.
+        // A little headroom keeps the peak off the ceiling.
         let maximum = SpeedTestChartView.axisMaximum(for: peak * 1.05)
 
         let grid = UIBezierPath()
-        for index in 0...SpeedTestChartView.gridLineCount {
-            let y = plot.minY + plot.height * CGFloat(index) / CGFloat(SpeedTestChartView.gridLineCount)
+        for index in 0...SpeedTestChartView.gridDivisions {
+            let y = plot.minY + plot.height * CGFloat(index) / CGFloat(SpeedTestChartView.gridDivisions)
             grid.move(to: CGPoint(x: plot.minX, y: y))
             grid.addLine(to: CGPoint(x: plot.maxX, y: y))
         }
@@ -90,9 +100,12 @@ final class SpeedTestChartView: UIView {
         drawSeries(uploadSamples, color: SpeedTestPalette.upload, in: plot, maximum: maximum)
 
         if peak > 0 {
-            let label = SpeedTestChartView.axisLabel(for: maximum) as NSString
-            label.draw(at: CGPoint(x: plot.minX + 2, y: plot.minY + 2), withAttributes: [
-                .font: UIFont.preferredFont(forTextStyle: .caption2),
+            // The top corners belong to the readouts, so the scale is given
+            // on the half-way line instead of the ceiling.
+            let font = UIFont.preferredFont(forTextStyle: .caption2)
+            let label = SpeedTestChartView.axisLabel(for: maximum / 2) as NSString
+            label.draw(at: CGPoint(x: plot.minX + 2, y: plot.midY - font.lineHeight - 1), withAttributes: [
+                .font: font,
                 .foregroundColor: UIColor.tertiaryLabel
             ])
         }
