@@ -55,6 +55,8 @@ final class Iperf3Client {
         var latencyMs: Double?
         /// Segments the server retransmitted on the streams it sent.
         var retransmits: Int?
+        /// The TCP congestion control the server used ("cubic", "bbr", …).
+        var congestionControl: String?
     }
 
     enum ClientError: Error {
@@ -138,6 +140,7 @@ final class Iperf3Client {
     private var serverUploadBytes: Int64?
     private var serverUploadSeconds: Double?
     private var serverRetransmits: Int?
+    private var serverCongestionControl: String?
     private var onProgress: ((SpeedTestProgress) -> Void)?
     private var completionHandler: ((Result<Summary, ClientError>) -> Void)?
 
@@ -733,6 +736,9 @@ final class Iperf3Client {
     private func processServerResults(_ results: [String: Any]?) {
         guard let results = results, let entries = results["streams"] as? [[String: Any]] else { return }
         let senderHasRetransmits = (results["sender_has_retransmits"] as? NSNumber)?.intValue == 1
+        if let congestionControl = results["congestion_used"] as? String, !congestionControl.isEmpty {
+            serverCongestionControl = congestionControl
+        }
 
         var uploadBytes: Int64 = 0
         var uploadSeconds: Double = 0
@@ -776,7 +782,8 @@ final class Iperf3Client {
             downloadSeconds: duration,
             uploadSeconds: serverUploadBytes != nil ? (serverUploadSeconds ?? duration) : duration,
             latencyMs: latencyMs,
-            retransmits: serverRetransmits
+            retransmits: serverRetransmits,
+            congestionControl: serverCongestionControl
         )
     }
 
