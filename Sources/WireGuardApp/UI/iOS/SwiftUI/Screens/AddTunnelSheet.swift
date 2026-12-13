@@ -9,6 +9,12 @@ import SwiftUI
 struct AddTunnelSheet: View {
     @EnvironmentObject var router: AppRouter
     @EnvironmentObject var theme: AppTheme
+    @ObservedObject var pro = ProEntitlement.shared
+
+    /// Shown on the rows that need Pro while it is locked (store builds only).
+    private var proBadge: Badge? {
+        pro.isUnlocked ? nil : Badge(text: tr("proBadge"), color: theme.accent.color)
+    }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -32,9 +38,9 @@ struct AddTunnelSheet: View {
                         OptionRow(icon: "qrcode.viewfinder", title: tr("addTunnelOptionScanTitle"),
                                   subtitle: tr("addTunnelOptionScanSubtitle")) { router.scanQRCode() }
                         OptionRow(icon: "arrow.triangle.branch", title: tr("addTunnelOptionFailoverTitle"),
-                                  subtitle: tr("addTunnelOptionFailoverSubtitle")) { router.createFailoverGroup() }
+                                  subtitle: tr("addTunnelOptionFailoverSubtitle"), badge: proBadge) { router.createFailoverGroup() }
                         OptionRow(icon: "square.stack.3d.up", title: tr("addTunnelOptionTiTTitle"),
-                                  subtitle: tr("addTunnelOptionTiTSubtitle")) { router.createTiTGroup() }
+                                  subtitle: tr("addTunnelOptionTiTSubtitle"), badge: proBadge) { router.createTiTGroup() }
                     }
 
                     HStack(spacing: 10) {
@@ -98,6 +104,7 @@ private struct OptionRow: View {
     let title: String
     var subtitle: String
     var mono: Bool = false
+    var badge: Badge?
     let action: () -> Void
 
     var body: some View {
@@ -118,6 +125,9 @@ private struct OptionRow: View {
                         .foregroundColor(Palette.secondaryText)
                 }
                 Spacer(minLength: 8)
+                if let badge = badge {
+                    badge
+                }
                 Image(systemName: "chevron.right")
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundColor(Palette.faintText)

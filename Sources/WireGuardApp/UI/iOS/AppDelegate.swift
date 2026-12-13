@@ -18,6 +18,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
         SpotlightIndexer.indexAppIfNeeded()
 
+        // Store builds only; a no-op without the STORE_GATING condition.
+        ProEntitlement.shared.start()
+
         let notificationCenter = UNUserNotificationCenter.current()
         notificationCenter.delegate = self
         // No custom actions — the category exists so taps can be routed to the sign-in sheet.

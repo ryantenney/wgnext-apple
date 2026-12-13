@@ -14,6 +14,7 @@ Sources/
   WireGuardNetworkExtension/  # NEPacketTunnelProvider implementation
   WireGuardApp/           # App targets (iOS + macOS)
     Tunnel/               # Tunnel lifecycle: TunnelsManager, TunnelStatus, on-demand rules
+    Store/                # WGnext Pro entitlement (StoreKit 2) for App Store builds
     Config/               # Xcode build config (Version.xcconfig, Developer.xcconfig)
     UI/iOS/               # iOS-specific UI (UIKit view controllers)
     UI/macOS/             # macOS-specific UI (AppKit view controllers)
@@ -243,12 +244,22 @@ Keeps a pre-warmed UDP socket on the cellular interface (`IP_BOUND_IF`) while Wi
 - Probes/keepalives go only to `probePort` (never the WireGuard port — premature re-homing) and target the tunnel endpoint IP (shares its routing exception)
 - Warm spare requires the always-connected on-demand mode (`ActivateOnDemandOption.anyInterface(.anySSID)`, i.e. "Always On"); `supportsWarmSpare` encodes this for UI
 
+## WGnext Pro (In-App Purchase Gating)
+
+See `DESIGN-pro-unlock.md`. The App Store build sells one non-consumable that unlocks failover groups, tunnel-in-tunnel and warm spare. Gating is opt-in at compile time: the `STORE_GATING` condition, set only by `fastlane ios beta` (via `STORE_GATING_CONDITION`), iOS app target only. Without it every feature is unlocked and StoreKit is never called — keep it that way for dev builds.
+
+- `Sources/WireGuardApp/Store/` — `ProAccessPolicy` (pure decision, unit tested), `ProEntitlement.shared` (StoreKit 2, the only `Task`-based code in the app layer)
+- Store builds are unlocked in the App Store sandbox (TestFlight, ad hoc, App Review) and by the purchase in production
+- Gate only creating/changing, only in the app: `AppRouter.requirePro`, `FailoverGroupView.updateSettings`, `WarmSpareViewController.requirePro`, with `TunnelsManagerError.proFeatureLocked` as the model-level backstop. Never gate the network extension, activation, deletion, or the member-edit group refresh — existing configurations must keep working
+- A new Pro feature needs a `ProFeature` case (title/detail/symbol in `ProFeature+Display.swift`) and a `requirePro` call at its entry point
+- `-ProForceLocked YES` launch argument makes a sandbox build of a gated build behave like production
+
 ## Testing
 
 - Simulator uses `MockTunnels` (see `Sources/WireGuardApp/Tunnel/MockTunnels.swift`)
 - Network Extension features require a real device with proper provisioning
 - **Go bridge tests** run natively on any host: `cd Sources/WireGuardKitGo && go vet ./... && go test -race ./...`. The cgo export files are darwin-tagged; OS-independent logic lives in untagged files (`stats.go`, `probeproto.go`, `handles.go`) so vet/test work off-Mac. Darwin-only non-cgo files (`warmspare.go`, `bridge-helpers.go`) type-check via `GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go vet ./...`.
-- **Swift unit tests**: `WireGuardKitTests` (Tests/WireGuardKitTests, wired via project.yml) covers pure Kit logic — UAPI parsers, settings Codables, PathPolicy predicates. Run with `xcodebuild test -scheme WireGuardKitTests` or Cmd-U in Xcode. It compiles the pure source files directly (no Go archive, no NetworkExtension).
+- **Swift unit tests**: `WireGuardKitTests` (Tests/WireGuardKitTests, wired via project.yml) covers pure Kit logic — UAPI parsers, settings Codables, PathPolicy predicates — plus `ProAccessPolicy`. Run with `xcodebuild test -scheme WireGuardKitTests` or Cmd-U in Xcode. It compiles the pure source files directly (no Go archive, no NetworkExtension).
 - Go bridge conventions: handle maps use `handleRegistry` (handles.go); providerConfiguration keys live in `Sources/Shared/Model/ProviderConfigurationKeys.swift`; IPC message types in `Sources/Shared/ProviderMessage.swift` — never spell either as literals.
 
 ### Compile Checks Without a Mac

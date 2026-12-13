@@ -7,12 +7,21 @@ import NetworkExtension
 extension TunnelsManager {
 
     // MARK: - Failover Group Convenience CRUD (delegates to shared GroupCRUD)
+    //
+    // Creating and changing a group is a Pro feature in store builds. The UI
+    // asks first and shows the upgrade sheet; these checks are the backstop
+    // for any path that does not (imports, screens added later). Removal,
+    // activation and the member-edit refresh below are never gated.
 
     func addFailoverGroup(name: String,
                           tunnelNames: [String],
                           settings: FailoverSettings,
                           onDemandActivation: OnDemandActivation,
                           completionHandler: @escaping (Result<TunnelContainer, TunnelsManagerError>) -> Void) {
+        guard ProEntitlement.isUnlocked else {
+            completionHandler(.failure(.proFeatureLocked(feature: .failoverGroups)))
+            return
+        }
         let spec = FailoverGroupSpec(name: name, tunnelNames: tunnelNames, settings: settings, onDemandActivation: onDemandActivation)
         addGroup(spec: spec, completionHandler: completionHandler)
     }
@@ -23,6 +32,10 @@ extension TunnelsManager {
                              settings: FailoverSettings,
                              onDemandActivation: OnDemandActivation,
                              completionHandler: @escaping (TunnelsManagerError?) -> Void) {
+        guard ProEntitlement.isUnlocked else {
+            completionHandler(.proFeatureLocked(feature: .failoverGroups))
+            return
+        }
         let spec = FailoverGroupSpec(name: name, tunnelNames: tunnelNames, settings: settings, onDemandActivation: onDemandActivation)
         modifyGroup(tunnel: tunnel, spec: spec, completionHandler: completionHandler)
     }

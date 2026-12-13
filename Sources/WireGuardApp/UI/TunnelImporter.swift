@@ -91,6 +91,9 @@ class TunnelImporter {
                                 if !tunnelInTunnelGroups.isEmpty {
                                     message += "\n" + tr(format: "alertImportedTunnelInTunnelGroupsMessage (%1$d of %2$d)", titGroupsImported, tunnelInTunnelGroups.count)
                                 }
+                                if !ProEntitlement.isUnlocked && !(failoverGroups.isEmpty && tunnelInTunnelGroups.isEmpty) {
+                                    message += "\n" + tr("alertImportedGroupsNeedProMessage")
+                                }
                                 alertText = (title: tr(format: "alertImportedFromZipTitle (%d)", numberSuccessful),
                                              message: message)
                             } else {
@@ -112,7 +115,9 @@ class TunnelImporter {
     }
 
     private static func importTunnelInTunnelGroups(_ groups: [TunnelInTunnelGroupConfig], into tunnelsManager: TunnelsManager, completionHandler: @escaping (Int) -> Void) {
-        guard !groups.isEmpty else {
+        // Creating groups needs Pro in store builds; the tunnels themselves
+        // are imported either way and the summary alert says why groups were not.
+        guard !groups.isEmpty, ProEntitlement.isUnlocked else {
             completionHandler(0)
             return
         }
@@ -151,7 +156,7 @@ class TunnelImporter {
     }
 
     private static func importFailoverGroups(_ groups: [FailoverGroupConfig], into tunnelsManager: TunnelsManager, completionHandler: @escaping (Int) -> Void) {
-        guard !groups.isEmpty else {
+        guard !groups.isEmpty, ProEntitlement.isUnlocked else {
             completionHandler(0)
             return
         }

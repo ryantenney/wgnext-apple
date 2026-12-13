@@ -255,6 +255,7 @@ targets:
           - WireGuardResult.swift
           - "*.lproj/**"
       - path: Sources/WireGuardApp/Tunnel
+      - path: Sources/WireGuardApp/Store
       - path: Sources/WireGuardApp/SpeedTest
       - path: Sources/WireGuardApp/ZipArchive
       - path: Sources/WireGuardApp/UI
@@ -277,6 +278,10 @@ targets:
       base:
         PRODUCT_NAME: WGnext
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID_IOS)
+        # Store builds pass STORE_GATING_CONDITION=STORE_GATING (fastlane ios beta)
+        # to sell the Pro features; unset, every feature is unlocked. See
+        # DESIGN-pro-unlock.md.
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) $(STORE_GATING_CONDITION)
         INFOPLIST_FILE: Sources/WireGuardApp/UI/iOS/Info.plist
         CODE_SIGN_ENTITLEMENTS: Sources/WireGuardApp/UI/iOS/WireGuard.entitlements
         CODE_SIGN_IDENTITY: iPhone Developer
@@ -399,6 +404,7 @@ targets:
           - WireGuardResult.swift
           - "*.lproj/**"
       - path: Sources/WireGuardApp/Tunnel
+      - path: Sources/WireGuardApp/Store
       - path: Sources/WireGuardApp/ZipArchive
       - path: Sources/WireGuardApp/UI
         excludes:
@@ -478,6 +484,7 @@ targets:
       - path: Sources/WireGuardKit/FailoverSettings.swift
       - path: Sources/WireGuardKit/WarmSpareSettings.swift
       - path: Sources/WireGuardKit/OnDemandRule.swift
+      - path: Sources/WireGuardApp/Store/ProAccess.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID_MACOS).kit-tests

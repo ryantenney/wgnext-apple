@@ -7,12 +7,19 @@ import NetworkExtension
 extension TunnelsManager {
 
     // MARK: - TiT Group Convenience CRUD (delegates to shared GroupCRUD)
+    //
+    // Creating and changing a group is a Pro feature in store builds; see the
+    // note on the failover equivalents in `TunnelsManager+Failover.swift`.
 
     func addTiTGroup(name: String,
                      outerTunnelName: String,
                      innerTunnelName: String,
                      onDemandActivation: OnDemandActivation,
                      completionHandler: @escaping (Result<TunnelContainer, TunnelsManagerError>) -> Void) {
+        guard ProEntitlement.isUnlocked else {
+            completionHandler(.failure(.proFeatureLocked(feature: .tunnelInTunnel)))
+            return
+        }
         let spec = TiTGroupSpec(name: name, outerTunnelName: outerTunnelName, innerTunnelName: innerTunnelName, onDemandActivation: onDemandActivation)
         addGroup(spec: spec, completionHandler: completionHandler)
     }
@@ -23,6 +30,10 @@ extension TunnelsManager {
                         innerTunnelName: String,
                         onDemandActivation: OnDemandActivation,
                         completionHandler: @escaping (TunnelsManagerError?) -> Void) {
+        guard ProEntitlement.isUnlocked else {
+            completionHandler(.proFeatureLocked(feature: .tunnelInTunnel))
+            return
+        }
         let spec = TiTGroupSpec(name: name, outerTunnelName: outerTunnelName, innerTunnelName: innerTunnelName, onDemandActivation: onDemandActivation)
         modifyGroup(tunnel: tunnel, spec: spec, completionHandler: completionHandler)
     }

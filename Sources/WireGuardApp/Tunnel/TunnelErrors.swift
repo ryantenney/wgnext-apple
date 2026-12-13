@@ -14,6 +14,7 @@ enum TunnelsManagerError: WireGuardAppError {
     case tunnelIsPartOfFailoverGroup(groupNames: String)
     case tunnelIsPartOfTiTGroup(groupNames: String)
     case groupConfigurationInvalid(groupName: String)
+    case proFeatureLocked(feature: ProFeature)
 
     var alertText: AlertText {
         switch self {
@@ -37,6 +38,8 @@ enum TunnelsManagerError: WireGuardAppError {
                     "This tunnel is used by the tunnel-in-tunnel group(s): \(groupNames). Remove it from the group(s) first.")
         case .groupConfigurationInvalid(let groupName):
             return ("Cannot save group", "The group '\(groupName)' references tunnels that no longer exist or could not be loaded.")
+        case .proFeatureLocked(let feature):
+            return (tr("alertProRequiredTitle"), tr(format: "alertProRequiredMessage (%@)", feature.title))
         }
     }
 }
