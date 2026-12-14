@@ -1,8 +1,9 @@
-name: Licence headers
+name: Licence checks
 
 # Checks every source file's SPDX/copyright header against SUBLICENSING by
 # comparing with the upstream wireguard-apple baseline (see
-# scripts/check-license-headers.py). Needs full history for that comparison.
+# scripts/check-license-headers.py; needs full history), and that the in-app
+# acknowledgements list the Go module versions in go.mod.
 
 on:
   push:
@@ -22,7 +23,7 @@ concurrency:
 
 jobs:
   check:
-    name: Check licence headers
+    name: Check licence headers and acknowledgements
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,3 +32,6 @@ jobs:
 
       - name: Check headers
         run: python3 scripts/check-license-headers.py
+
+      - name: Check acknowledgements
+        run: python3 scripts/generate-acknowledgements.py --check

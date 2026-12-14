@@ -263,6 +263,7 @@ targets:
           - "iOS/Info.plist"
           - "iOS/*.entitlements"
       - path: Sources/WireGuardApp/Resources/DocumentIcons
+      - path: Sources/WireGuardApp/Resources/Acknowledgements
     dependencies:
       - target: WireGuardGoBridgeiOS
         link: false
@@ -406,6 +407,7 @@ targets:
           - "macOS/Info.plist"
           - "macOS/*.entitlements"
           - "macOS/LoginItemHelper/**"
+      - path: Sources/WireGuardApp/Resources/Acknowledgements
     dependencies:
       - target: WireGuardGoBridgemacOS
         link: false

@@ -12,6 +12,7 @@ class SettingsTableViewController: UITableViewController {
     enum SettingsFields {
         case iosAppVersion
         case goBackendVersion
+        case acknowledgements
         case exportZipArchive
         case viewLog
         case sessionHistory
@@ -26,6 +27,7 @@ class SettingsTableViewController: UITableViewController {
             switch self {
             case .iosAppVersion: return tr("settingsVersionKeyWireGuardForIOS")
             case .goBackendVersion: return tr("settingsVersionKeyWireGuardGoBackend")
+            case .acknowledgements: return tr("settingsAcknowledgementsButtonTitle")
             case .exportZipArchive: return tr("settingsExportZipButtonTitle")
             case .viewLog: return tr("settingsViewLogButtonTitle")
             case .sessionHistory: return tr("settingsSessionHistoryButtonTitle")
@@ -40,7 +42,7 @@ class SettingsTableViewController: UITableViewController {
     }
 
     let settingsFieldsBySection: [[SettingsFields]] = [
-        [.iosAppVersion, .goBackendVersion],
+        [.iosAppVersion, .goBackendVersion, .acknowledgements],
         [.notifyOnDisconnect, .notifyOnFailover, .notifyOnCaptivePortal],
         [.ipDiscovery],
         [.mapHomeAtLaunch],
@@ -296,6 +298,13 @@ extension SettingsTableViewController {
             cell.buttonText = field.localizedUIString
             cell.onTapped = { [weak self] in
                 self?.presentLogView()
+            }
+            return cell
+        } else if field == .acknowledgements {
+            let cell: ButtonCell = tableView.dequeueReusableCell(for: indexPath)
+            cell.buttonText = field.localizedUIString
+            cell.onTapped = { [weak self] in
+                self?.navigationController?.pushViewController(AcknowledgementsViewController(), animated: true)
             }
             return cell
         } else if field == .sessionHistory {

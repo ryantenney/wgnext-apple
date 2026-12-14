@@ -202,7 +202,7 @@ extension AppDelegate {
         NSApp.orderFrontStandardAboutPanel(options: [
             .applicationVersion: appVersionString,
             .version: "",
-            .credits: ""
+            .credits: AcknowledgementsWindow.aboutPanelCredits()
         ])
     }
 }
