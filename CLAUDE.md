@@ -256,6 +256,13 @@ Keeps a pre-warmed UDP socket on the cellular interface (`IP_BOUND_IF`) while Wi
 - `.claude/hooks/session-start.sh` installs that toolchain in Claude Code on the web sessions (registered in `.claude/settings.json`), so run the script after touching Swift.
 - `.github/workflows/build.yml` does the full Xcode build of both apps (signing disabled, Xcode 27 on the `xcode-27` runner image) plus SwiftLint on a macOS runner. It runs for pushes and PRs to `main` and can be started for any branch with `workflow_dispatch`.
 
+## Licence Headers
+
+The fork is GPL-3.0-or-later over MIT upstream code; `SUBLICENSING` has the full rules and `NOTICE` explains the SPDX values. In short:
+- New file: `// SPDX-License-Identifier: GPL-3.0-or-later` + `// Copyright © 2026 Ryan Tenney.` Never `MIT`.
+- Upstream file you change substantively (5+ new lines), or a new file holding code copied from one: `MIT AND GPL-3.0-or-later`, keep the upstream copyright line verbatim, add `// Portions Copyright © 2026 Ryan Tenney.`
+- Upstream file untouched or only trivially changed: leave its header exactly as upstream wrote it. The upstream baseline is commit `2fec12a`.
+
 ## Important Notes
 
 - Only one VPN tunnel can be active at a time (iOS/macOS system constraint enforced by `TunnelsManager`)

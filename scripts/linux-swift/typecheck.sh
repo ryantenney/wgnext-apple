@@ -1,5 +1,5 @@
 #!/bin/bash
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright © 2026 Ryan Tenney.
 #
 # Compile-checks as much of the Swift code as a Linux toolchain can reach.

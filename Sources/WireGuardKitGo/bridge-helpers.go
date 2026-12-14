@@ -1,8 +1,9 @@
 //go:build darwin
 
-/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: MIT AND GPL-3.0-or-later
  *
- * Copyright (C) 2026 Ryan Tenney. All Rights Reserved.
+ * Copyright (C) 2018-2019 Jason A. Donenfeld <Jason@zx2c4.com>. All Rights Reserved.
+ * Portions Copyright (C) 2026 Ryan Tenney.
  */
 
 package main

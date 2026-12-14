@@ -26,31 +26,41 @@ version 3 or later (GPL-3.0-or-later). See LICENSE for details.
 
 ### 2. Copyright Headers — Modified Files
 
-For every file that has been modified from the upstream wireguard-apple source, update the header to:
+For every upstream file with a substantive modification (5 or more added lines
+of new code or text, not counting the header; rebranding string swaps and
+identifier renames do not count), update the header to:
 
 ```
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: MIT AND GPL-3.0-or-later
 // Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
-// Copyright © 2026 Ryan Tenney.
+// Portions Copyright © 2026 Ryan Tenney.
 ```
 
-- The SPDX identifier should replace any existing `SPDX-License-Identifier` line (some files may have `MIT` or `GPL-2.0`).
-- Preserve the original WireGuard LLC copyright line exactly as-is.
-- Add Ryan Tenney's copyright line after it.
+- `MIT AND GPL-3.0-or-later` records that the upstream portions remain MIT and the additions are GPL-3.0-or-later.
+- Preserve every original copyright line exactly as-is (WireGuard LLC or Jason A. Donenfeld).
+- Add the `Portions Copyright` line after them.
 - Adapt comment syntax to match the file type (`//`, `#`, `/* */`, etc.).
+
+Files with only trivial modifications keep their upstream header byte-for-byte:
+short phrases, renames and one-line wiring are not copyrightable, so they add no
+new portion to claim.
 
 ### 3. Copyright Headers — Unmodified Files
 
 **Do not touch these.** Leave their existing copyright headers and SPDX identifiers as-is. They remain MIT-licensed code by WireGuard LLC.
 
-### 4. Copyright Headers — New Files (written entirely by Ryan Tenney)
+### 4. Copyright Headers — New Files
 
-For any files that are entirely new (not derived from upstream), use:
+For files written from scratch, use:
 
 ```
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright © 2026 Ryan Tenney.
 ```
+
+A new file that contains code copied or adapted from an upstream file (a split,
+a move, or a view controller cloned from an upstream one) is a modified file for
+these purposes: use the section 2 header with that upstream file's copyright line.
 
 ### 5. README Update
 
@@ -70,7 +80,8 @@ The original MIT license is preserved in [LICENSE.MIT](LICENSE.MIT).
 ## Rules
 
 - NEVER remove or alter existing WireGuard LLC copyright notices.
-- NEVER add Ryan Tenney's copyright to files that have not been modified.
-- NEVER change the license identifier on unmodified files.
+- NEVER add Ryan Tenney's copyright to files that have not been modified, or only trivially modified.
+- NEVER change the license identifier on unmodified or trivially modified files.
+- NEVER mark a new file `MIT`; new code is GPL-3.0-or-later.
 - Preserve the original MIT license text in LICENSE.MIT exactly as-is.
 - Use `GPL-3.0-or-later` (not `GPL-3.0-only`) as the SPDX identifier to allow future version flexibility.

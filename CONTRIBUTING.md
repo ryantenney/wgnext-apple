@@ -31,6 +31,6 @@
 
 This project is a GPL-3.0-or-later fork of [wireguard-apple](https://git.zx2c4.com/wireguard-apple/) (MIT). See [SUBLICENSING](SUBLICENSING) for header rules.
 
-- **Modified files**: `GPL-3.0-or-later` SPDX header with both WireGuard LLC and contributor copyright
+- **Substantively modified upstream files** (and new files containing copied upstream code): `MIT AND GPL-3.0-or-later` SPDX header, the original WireGuard LLC line unchanged, then a `Portions Copyright` line
 - **New files**: `GPL-3.0-or-later` SPDX header with contributor copyright only
-- **Unmodified upstream files**: leave headers as-is
+- **Unmodified or trivially modified upstream files**: leave headers as-is

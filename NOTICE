@@ -5,3 +5,14 @@ The original MIT license is preserved in LICENSE.MIT.
 
 This derivative work is licensed under the GNU General Public License
 version 3 or later (GPL-3.0-or-later). See LICENSE for details.
+
+Each source file's SPDX-License-Identifier states which terms apply to it:
+
+  MIT                        Unmodified upstream code. Copyright WireGuard LLC
+                             (or Jason A. Donenfeld), licensed under LICENSE.MIT.
+  MIT AND GPL-3.0-or-later   Upstream code with additions by Ryan Tenney. The
+                             upstream portions remain under LICENSE.MIT; the
+                             portions copyright Ryan Tenney are licensed under
+                             GPL-3.0-or-later, and the file as a whole may only
+                             be distributed under GPL-3.0-or-later.
+  GPL-3.0-or-later           New code, copyright Ryan Tenney.

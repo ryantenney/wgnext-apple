@@ -1,6 +1,7 @@
-/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: MIT AND GPL-3.0-or-later
  *
  * Copyright (C) 2018-2023 WireGuard LLC. All Rights Reserved.
+ * Portions Copyright (C) 2026 Ryan Tenney.
  */
 
 #ifndef WIREGUARD_H
