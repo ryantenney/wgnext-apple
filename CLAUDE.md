@@ -243,6 +243,10 @@ Keeps a pre-warmed UDP socket on the cellular interface (`IP_BOUND_IF`) while Wi
 - Probes/keepalives go only to `probePort` (never the WireGuard port — premature re-homing) and target the tunnel endpoint IP (shares its routing exception)
 - Warm spare requires the always-connected on-demand mode (`ActivateOnDemandOption.anyInterface(.anySSID)`, i.e. "Always On"); `supportsWarmSpare` encodes this for UI
 
+## Android Port
+
+See `ASSESSMENT-android-portability.md` for what carries over to the Android app (`ryantenney/wireguard-android`, currently unmodified upstream), the recommended porting order, and the Android features worth bringing here (App Intents, a Control Center toggle, QR import from an image, tolerating `IncludedApplications`/`ExcludedApplications`).
+
 ## Testing
 
 - Simulator uses `MockTunnels` (see `Sources/WireGuardApp/Tunnel/MockTunnels.swift`)
