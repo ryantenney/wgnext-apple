@@ -330,6 +330,8 @@
 
 "settingsSectionTitleTunnelLog" = "Log";
 "settingsViewLogButtonTitle" = "View log";
+"settingsAcknowledgementsButtonTitle" = "Acknowledgements";
+"acknowledgementsViewTitle" = "Acknowledgements";
 
 "settingsSectionTitleSessionHistory" = "Session history";
 "settingsSessionHistoryButtonTitle" = "View session history";
@@ -482,6 +484,9 @@
 "macMenuViewLog" = "View Log";
 "macMenuExportTunnels" = "Export Tunnels to Zip…";
 "macMenuAbout" = "About WGnext";
+"macMenuAcknowledgements" = "Acknowledgements…";
+"macWindowTitleAcknowledgements" = "Acknowledgements";
+"macAboutLegalNotice" = "WGnext is free software under the GNU General Public License, version 3 or later, and comes with ABSOLUTELY NO WARRANTY. Acknowledgements… in the menu has the full license and third-party notices. Source code:";
 "macMenuQuit" = "Quit WGnext";
 
 "macMenuHideApp" = "Hide WGnext";

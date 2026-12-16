@@ -1,5 +1,6 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND GPL-3.0-or-later
 // Copyright © 2018 WireGuard LLC. All Rights Reserved.
+// Portions Copyright © 2026 Ryan Tenney.
 
 import Cocoa
 
@@ -30,6 +31,9 @@ class MainMenu: NSMenu {
         let aboutMenuItem = menu.addItem(withTitle: tr("macMenuAbout"),
             action: #selector(AppDelegate.aboutClicked), keyEquivalent: "")
         aboutMenuItem.target = NSApp.delegate
+        let acknowledgementsMenuItem = menu.addItem(withTitle: tr("macMenuAcknowledgements"),
+            action: #selector(AppDelegate.acknowledgementsClicked), keyEquivalent: "")
+        acknowledgementsMenuItem.target = NSApp.delegate
 
         menu.addItem(NSMenuItem.separator())
 

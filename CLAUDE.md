@@ -266,6 +266,8 @@ The fork is GPL-3.0-or-later over MIT upstream code; `SUBLICENSING` has the full
 - New file: `// SPDX-License-Identifier: GPL-3.0-or-later` + `// Copyright © 2026 Ryan Tenney.` Never `MIT`.
 - Upstream file you change substantively (5+ new lines), or a new file holding code copied from one: `MIT AND GPL-3.0-or-later`, keep the upstream copyright line verbatim, add `// Portions Copyright © 2026 Ryan Tenney.`
 - Upstream file untouched or only trivially changed: leave its header exactly as upstream wrote it. The upstream baseline is commit `2fec12a`.
+- `scripts/check-license-headers.py` enforces these rules (CI: `.github/workflows/license-headers.yml`). Contributors sign `CLA.md` through `.github/workflows/cla.yml`.
+- In-app legal notices (iOS Settings > Acknowledgements, macOS app/status menu > Acknowledgements… and the About panel credits) come from `Sources/WireGuardApp/Resources/Acknowledgements/Acknowledgements.json`. Regenerate it with `scripts/generate-acknowledgements.py` after changing `Sources/WireGuardKitGo/go.mod` or adding third-party code; CI fails when go.mod versions drift.
 
 ## Important Notes
 
