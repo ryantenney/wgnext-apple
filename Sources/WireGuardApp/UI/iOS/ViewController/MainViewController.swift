@@ -83,10 +83,32 @@ class MainViewController: UISplitViewController {
                 self.pendingTunnelsManagerActions = []
                 pending.forEach { $0(tunnelsManager) }
 
-                if MapHomeSettings.isShownAtLaunch {
-                    self.homeHost?.presentMapHomeAtLaunch()
-                }
+                self.presentLaunchScreen(tunnelsManager: tunnelsManager, hasPendingLaunchAction: !pending.isEmpty)
             }
+        }
+    }
+
+    /// What goes on top of the tunnels list at launch: first-run onboarding
+    /// for a new user, otherwise Map Home if the user asked for it.
+    private func presentLaunchScreen(tunnelsManager: TunnelsManager, hasPendingLaunchAction: Bool) {
+        let hasTunnels = tunnelsManager.numberOfTunnels() > 0 || tunnelsManager.numberOfFailoverGroups() > 0
+        if OnboardingSettings.isForcedAtLaunch {
+            homeHost?.presentOnboardingAtLaunch(includesAddTunnel: true)
+            return
+        }
+        switch OnboardingFlow.launchDecision(isCompleted: OnboardingSettings.isCompleted,
+                                             hasTunnels: hasTunnels,
+                                             hasPendingLaunchAction: hasPendingLaunchAction) {
+        case .present:
+            homeHost?.presentOnboardingAtLaunch(includesAddTunnel: true)
+            return
+        case .markCompleted:
+            OnboardingSettings.isCompleted = true
+        case .skip:
+            break
+        }
+        if MapHomeSettings.isShownAtLaunch {
+            homeHost?.presentMapHomeAtLaunch()
         }
     }
 

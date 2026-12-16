@@ -2,7 +2,6 @@
 // Copyright © 2026 Ryan Tenney.
 
 import SwiftUI
-import UserNotifications
 
 /// Settings: appearance (theme + live accent), failover defaults, notifications,
 /// IP discovery, data/logs, and version info.
@@ -61,12 +60,7 @@ struct SettingsView: View {
                             .font(.appMono(11))
                             .foregroundColor(theme.accent.color)
                     }
-                    HStack(spacing: 16) {
-                        ForEach(AppAccent.allCases) { accent in
-                            accentSwatch(accent)
-                        }
-                        Spacer()
-                    }
+                    AccentSwatchPicker(selection: $theme.accent)
                     Text(tr("settingsViewAccentFooter"))
                         .font(.appSans(11))
                         .foregroundColor(Palette.mutedText)
@@ -74,19 +68,6 @@ struct SettingsView: View {
                 .padding(15)
             }
         }
-    }
-
-    private func accentSwatch(_ accent: AppAccent) -> some View {
-        let isSelected = accent == theme.accent
-        return Circle()
-            .fill(accent.color)
-            .frame(width: 40, height: 40)
-            .padding(4)
-            .overlay(
-                Circle().strokeBorder(isSelected ? accent.color : Color.clear, lineWidth: 2)
-            )
-            .contentShape(Circle())
-            .onTapGesture { theme.accent = accent }
     }
 
     // MARK: - Failover defaults
@@ -160,7 +141,7 @@ struct SettingsView: View {
             setPreference(false, kind: kind)
             return
         }
-        requestNotificationPermission { granted in
+        NotificationAuthorization.request { granted in
             if granted {
                 setPreference(true, kind: kind)
             } else {
@@ -182,24 +163,6 @@ struct SettingsView: View {
         case .disconnect: NotificationSettings.isDisconnectNotificationEnabled = isOn
         case .failover: NotificationSettings.isFailoverNotificationEnabled = isOn
         case .captivePortal: NotificationSettings.isCaptivePortalNotificationEnabled = isOn
-        }
-    }
-
-    private func requestNotificationPermission(completion: @escaping (Bool) -> Void) {
-        let center = UNUserNotificationCenter.current()
-        center.getNotificationSettings { settings in
-            DispatchQueue.main.async {
-                switch settings.authorizationStatus {
-                case .authorized, .provisional:
-                    completion(true)
-                case .notDetermined:
-                    center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
-                        DispatchQueue.main.async { completion(granted) }
-                    }
-                default:
-                    completion(false)
-                }
-            }
         }
     }
 
@@ -245,6 +208,8 @@ struct SettingsView: View {
                 KeyValueRow(key: tr("settingsViewVersion"), value: appVersion)
                 RowDivider()
                 KeyValueRow(key: tr("settingsViewGoBackend"), value: WIREGUARD_GO_VERSION)
+                RowDivider()
+                DisclosureRow(title: tr("settingsViewSetupGuide")) { router.presentOnboarding() }
             }
         }
     }

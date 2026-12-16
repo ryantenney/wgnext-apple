@@ -198,6 +198,22 @@ The iOS app root is `RootTabBarController` (`Sources/WireGuardApp/UI/iOS/RootTab
 - iOS `Info.plist` gained `NSLocationWhenInUseUsageDescription`, `NSLocalNetworkUsageDescription`, and ATS `NSAllowsArbitraryLoads` (user-entered plain-HTTP speed test servers).
 - No macOS UI for this feature yet; the `SpeedTest/` sources are not in the macOS target.
 
+## Onboarding (iOS)
+
+First-run setup for new users, presented over the tunnels list. The user picks which topics to set up and the flow gains one page per pick, then ends on "add your first tunnel".
+
+- `Sources/WireGuardApp/UI/iOS/SwiftUI/Model/OnboardingFlow.swift` — pure model (Foundation only; covered by `OnboardingFlowTests`): `OnboardingTopic`, `OnboardingStep`, `OnboardingConfiguration.standard` (which topics are offered, their order, the default selection — the one place to change the flow), `OnboardingFlow` (page list + navigation) and `OnboardingFlow.launchDecision`.
+- `Sources/WireGuardApp/UI/iOS/SwiftUI/Model/OnboardingSettings.swift` — completed flag and last topic selection (`UserDefaults.standard`).
+- `Sources/WireGuardApp/UI/iOS/SwiftUI/Screens/Onboarding/` — `OnboardingView` (chrome, navigation, `OnboardingPage` scaffold) and `OnboardingPages.swift` (one view per step).
+- `AppRouter.presentOnboarding()` presents it (full screen in compact width, form sheet otherwise) and `finishOnboarding` hands the add-tunnel choice to the existing routes. `MainViewController.presentLaunchScreen` decides at launch; Settings > About > "Setup guide" replays it.
+
+Notes:
+- Shown only when there are no tunnels or groups and the app wasn't opened for a file, quick action or notification. A user who already has tunnels is marked completed without seeing it.
+- Topic pages write to the same stores as Settings as controls change (`AppTheme`, `NotificationSettings`, `FailoverDefaults`, `MapHomeSettings`, `EndpointLocationStore`, `SessionHistoryStore`, `IPDiscoverySettings`), so skipping part-way keeps earlier choices. Adding a topic means: a case in `OnboardingTopic`, an entry in `OnboardingConfiguration.standard`, icon/title/summary in `OnboardingPages.swift`, a page view, and a case in `OnboardingView.page`.
+- `FailoverDefaults` seeds new groups in `FailoverGroupEditTableViewController` (iOS).
+- The simulator's mock tunnels suppress the launch presentation; launch with `-wgnext.onboarding.force YES` to see the full flow there.
+- No macOS flow yet.
+
 ## Captive Portal Handling
 
 See `DESIGN-captive-portal-handling.md`. On-demand Connect rules carry a captive-check `probeURL` so on-demand doesn't block portal sign-in. `Sources/WireGuardKit/CaptivePortalDetector.swift` probes the underlying network from the extension (provider-process traffic bypasses the utun). When the underlying network is captive/offline, `ConnectionHealthMonitor` enters a `networkBlocked` holding state (no config cycling, probes suspended, detector polled) instead of failing over, and reports `networkBlocked`/`captivePortalDetected` via the type-1 IPC state message. Toggle: `FailoverSettings.captivePortalDetection` (default true).
@@ -248,7 +264,7 @@ Keeps a pre-warmed UDP socket on the cellular interface (`IP_BOUND_IF`) while Wi
 - Simulator uses `MockTunnels` (see `Sources/WireGuardApp/Tunnel/MockTunnels.swift`)
 - Network Extension features require a real device with proper provisioning
 - **Go bridge tests** run natively on any host: `cd Sources/WireGuardKitGo && go vet ./... && go test -race ./...`. The cgo export files are darwin-tagged; OS-independent logic lives in untagged files (`stats.go`, `probeproto.go`, `handles.go`) so vet/test work off-Mac. Darwin-only non-cgo files (`warmspare.go`, `bridge-helpers.go`) type-check via `GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go vet ./...`.
-- **Swift unit tests**: `WireGuardKitTests` (Tests/WireGuardKitTests, wired via project.yml) covers pure Kit logic — UAPI parsers, settings Codables, PathPolicy predicates. Run with `xcodebuild test -scheme WireGuardKitTests` or Cmd-U in Xcode. It compiles the pure source files directly (no Go archive, no NetworkExtension).
+- **Swift unit tests**: `WireGuardKitTests` (Tests/WireGuardKitTests, wired via project.yml) covers pure Kit logic — UAPI parsers, settings Codables, PathPolicy predicates — plus the onboarding flow model. Run with `xcodebuild test -scheme WireGuardKitTests` or Cmd-U in Xcode. It compiles the pure source files directly (no Go archive, no NetworkExtension).
 - Go bridge conventions: handle maps use `handleRegistry` (handles.go); providerConfiguration keys live in `Sources/Shared/Model/ProviderConfigurationKeys.swift`; IPC message types in `Sources/Shared/ProviderMessage.swift` — never spell either as literals.
 
 ### Compile Checks Without a Mac

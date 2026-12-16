@@ -478,6 +478,7 @@ targets:
       - path: Sources/WireGuardKit/FailoverSettings.swift
       - path: Sources/WireGuardKit/WarmSpareSettings.swift
       - path: Sources/WireGuardKit/OnDemandRule.swift
+      - path: Sources/WireGuardApp/UI/iOS/SwiftUI/Model/OnboardingFlow.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID_MACOS).kit-tests

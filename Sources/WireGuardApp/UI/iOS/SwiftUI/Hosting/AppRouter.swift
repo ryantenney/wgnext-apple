@@ -20,6 +20,8 @@ final class AppRouter: NSObject, ObservableObject {
     /// Navigation controller of the Settings tab; Settings-originated pushes
     /// (log, session history) land here so they stay on the Settings tab.
     weak var settingsNavigationController: UINavigationController?
+    /// The onboarding flow while it is on screen.
+    private weak var onboardingController: UIViewController?
 
     init(theme: AppTheme) {
         self.theme = theme
@@ -187,7 +189,11 @@ final class AppRouter: NSObject, ObservableObject {
 
     func pasteFromClipboard() {
         guard let manager = manager else { return }
-        guard let text = UIPasteboard.general.string, !text.isEmpty else { return }
+        guard let text = UIPasteboard.general.string, !text.isEmpty else {
+            showSimpleError(title: tr("alertBadConfigImportTitle"),
+                            message: tr("addTunnelClipboardInvalidMessage"))
+            return
+        }
         do {
             let config = try TunnelConfiguration(fromWgQuickConfig: text, called: "Imported")
             dismissPresented {
@@ -222,6 +228,50 @@ final class AppRouter: NSObject, ObservableObject {
             let editNC = UINavigationController(rootViewController: editVC)
             editNC.modalPresentationStyle = .formSheet
             self.present(editNC)
+        }
+    }
+
+    // MARK: - Onboarding
+
+    /// Presents the first-run setup flow: at launch for a new user, or again
+    /// from Settings. The "add your first tunnel" page is only part of it
+    /// while there are no tunnels, unless `includesAddTunnel` says otherwise.
+    func presentOnboarding(includesAddTunnel: Bool? = nil, animated: Bool = true) {
+        if let showing = onboardingController, showing.presentingViewController != nil { return }
+        guard let presenter = visibleTopViewController ?? hostController else { return }
+        let hasNoTunnels = store?.isEmpty ?? false
+        let flow = OnboardingFlow(selectedTopics: OnboardingSettings.selectedTopics,
+                                  includesAddTunnel: includesAddTunnel ?? hasNoTunnels)
+        let onboarding = OnboardingView(flow: flow) { [weak self] outcome in
+            self?.finishOnboarding(outcome)
+        }
+        let host = ThemedHostingController(rootView: AnyView(wrap(onboarding)))
+        // Leaving is explicit (Skip / Done), so a stray swipe can't end setup.
+        host.isModalInPresentation = true
+        let isCompact = presenter.view.window?.traitCollection.horizontalSizeClass == .compact
+        host.modalPresentationStyle = isCompact ? .fullScreen : .formSheet
+        onboardingController = host
+        presenter.present(host, animated: animated)
+    }
+
+    private func finishOnboarding(_ outcome: OnboardingOutcome) {
+        OnboardingSettings.isCompleted = true
+        switch outcome {
+        case .finished:
+            onboardingController?.dismiss(animated: true)
+        case .addTunnel(let route):
+            // The new tunnel shows up in the list, so end up there even when
+            // the flow was replayed from the Settings tab.
+            if let split = splitViewController {
+                split.tabBarController?.selectedViewController = split
+            }
+            // Each route dismisses the flow before presenting its own screen.
+            switch route {
+            case .scanQRCode: scanQRCode()
+            case .importFile: importFile()
+            case .createFromScratch: createTunnelFromScratch()
+            case .pasteFromClipboard: pasteFromClipboard()
+            }
         }
     }
 
