@@ -1,0 +1,51 @@
+name: CLA
+
+# Asks first-time contributors to sign CLA.md by commenting on their pull
+# request, and fails the "CLA" check until they have. Signatures are committed
+# as JSON to signatures/version1/cla.json on main, so main must stay
+# unprotected, or the branch input below must name an unprotected branch.
+#
+# pull_request_target runs with a write token in the context of the base
+# repository. This workflow never checks out or runs pull request code; keep it
+# that way. The action is pinned to the v2.6.1 commit; its repository is
+# archived, so there will be no further releases.
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_target:
+    types: [opened, closed, synchronize]
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+  statuses: write
+
+jobs:
+  cla:
+    name: CLA
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'pull_request_target' ||
+      (github.event.issue.pull_request &&
+       (github.event.comment.body == 'recheck' ||
+        github.event.comment.body == 'I have read the WGnext CLA and I hereby sign it'))
+    steps:
+      - name: CLA Assistant
+        uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08 # v2.6.1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          path-to-signatures: signatures/version1/cla.json
+          path-to-document: https://github.com/ryantenney/wgnext-apple/blob/main/CLA.md
+          branch: main
+          allowlist: ryantenney,dependabot[bot],github-actions[bot]
+          custom-pr-sign-comment: I have read the WGnext CLA and I hereby sign it
+          custom-notsigned-prcomment: >-
+            Thanks for your contribution! Before it can be merged, please read the
+            [WGnext Contributor License Agreement](https://github.com/ryantenney/wgnext-apple/blob/main/CLA.md).
+            It lets WGnext ship your code through the App Store; you keep your copyright.
+            To sign, post the comment below on this pull request.
+          create-file-commit-message: Create CLA signatures file
+          signed-commit-message: $contributorName has signed the CLA in $owner/$repo#$pullRequestNo

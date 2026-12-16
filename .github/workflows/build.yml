@@ -14,12 +14,14 @@ on:
       - 'website/**'
       - '**.md'
       - 'docs/**'
+      - 'signatures/**'
   pull_request:
     branches: [main]
     paths-ignore:
       - 'website/**'
       - '**.md'
       - 'docs/**'
+      - 'signatures/**'
   workflow_dispatch:
 
 permissions:

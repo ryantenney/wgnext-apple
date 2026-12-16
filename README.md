@@ -55,6 +55,7 @@ $ open WireGuard.xcodeproj
 ## Contributing
 
 Contributors who get a substantive PR merged earn a free license in perpetuity. Already paid? We'll issue a refund. See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+Contributors sign a short [CLA](CLA.md) on their first pull request.
 
 ## License
 
