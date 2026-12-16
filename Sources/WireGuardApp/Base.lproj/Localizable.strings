@@ -1203,3 +1203,35 @@
 "mapHomeOpenSettings" = "Open Settings";
 
 "tunnelDetailExportConfigButtonTitle" = "Export config";
+
+// WGnext Pro (App Store builds only; see DESIGN-pro-unlock.md)
+
+"proTitle" = "WGnext Pro";
+"proBadge" = "PRO";
+"proUpgradeSubtitle" = "One purchase, no subscription. Unlocks:";
+"proFeatureFailoverGroupsTitle" = "Failover Groups";
+"proFeatureFailoverGroupsDetail" = "Put tunnels in priority order and switch automatically when one stops passing traffic. Includes background probes and hot spare.";
+"proFeatureTunnelInTunnelTitle" = "Tunnel-in-Tunnel";
+"proFeatureTunnelInTunnelDetail" = "Route one tunnel through another for a second hop.";
+"proFeatureWarmSpareTitle" = "Warm Spare";
+"proFeatureWarmSpareDetail" = "Keep a cellular path ready so losing Wi-Fi does not interrupt the tunnel.";
+"proPurchaseButton (%@)" = "Unlock for %@";
+"proRestoreButton" = "Restore Purchase";
+"proContinueButton" = "Continue";
+"proDoneButton" = "Done";
+"proRetryButton" = "Try Again";
+"proStatusPurchased" = "Pro is unlocked. Thank you for supporting WGnext.";
+"proStatusTestBuild" = "This is a test build, so Pro features are unlocked without a purchase.";
+"proStatusUngated" = "Every feature is unlocked in this build.";
+"proStatusPending" = "Waiting for approval. Pro unlocks as soon as the purchase is approved.";
+"proProductUnavailable" = "The App Store is not reachable right now.";
+"proFootnoteExisting" = "Groups and warm spare settings you already have keep working without Pro. Pro is needed to create or change them.";
+"proNoticeUnverified" = "The App Store could not verify this purchase.";
+"proNoticeNothingToRestore" = "No previous purchase was found for this Apple Account.";
+"proSettingsRowTitle" = "Pro Features";
+"proSettingsStatusUnlocked" = "Unlocked";
+"proSettingsStatusTestBuild" = "Unlocked (test build)";
+"proSettingsStatusLocked" = "Not purchased";
+"alertProRequiredTitle" = "WGnext Pro required";
+"alertProRequiredMessage (%@)" = "%@ is part of WGnext Pro. You can unlock it in Settings.";
+"alertImportedGroupsNeedProMessage" = "Groups were not created because they need WGnext Pro.";

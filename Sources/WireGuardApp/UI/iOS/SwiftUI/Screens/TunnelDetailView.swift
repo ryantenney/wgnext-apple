@@ -11,6 +11,7 @@ struct TunnelDetailView: View {
     @EnvironmentObject var store: TunnelStore
     @EnvironmentObject var router: AppRouter
     @EnvironmentObject var theme: AppTheme
+    @ObservedObject var pro = ProEntitlement.shared
 
     @State private var showDeleteConfirmation = false
     @State private var discoveredIP: String?
@@ -277,6 +278,10 @@ struct TunnelDetailView: View {
             return tr("warmSpareSummaryRequiresAlwaysOn")
         }
         let isEnabled = store.manager.warmSpareSettings(for: node.container)?.enabled == true
+        if !isEnabled && !pro.isUnlocked {
+            // Store builds: turning warm spare on needs the Pro unlock.
+            return tr("proBadge")
+        }
         return isEnabled ? tr("warmSpareSummaryOn") : tr("warmSpareSummaryOff")
     }
 

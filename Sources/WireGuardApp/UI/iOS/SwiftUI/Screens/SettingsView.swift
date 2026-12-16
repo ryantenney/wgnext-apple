@@ -9,6 +9,7 @@ import UserNotifications
 struct SettingsView: View {
     @EnvironmentObject var router: AppRouter
     @EnvironmentObject var theme: AppTheme
+    @ObservedObject var pro = ProEntitlement.shared
 
     @State private var notifyOnDisconnect = NotificationSettings.isDisconnectNotificationEnabled
     @State private var notifyOnFailover = NotificationSettings.isFailoverNotificationEnabled
@@ -24,6 +25,9 @@ struct SettingsView: View {
             Palette.screenBackground.ignoresSafeArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    if ProEntitlement.isGatingCompiled {
+                        proSection
+                    }
                     appearanceSection
                     failoverDefaultsSection
                     notificationsSection
@@ -35,6 +39,24 @@ struct SettingsView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 24)
             }
+        }
+    }
+
+    // MARK: - WGnext Pro (store builds only)
+
+    private var proSection: some View {
+        section(tr("proTitle")) {
+            GroupedCard {
+                DisclosureRow(title: tr("proSettingsRowTitle"), value: proStatus) { router.showProUpgrade() }
+            }
+        }
+    }
+
+    private var proStatus: String {
+        switch pro.access {
+        case .unlocked(.testBuild): return tr("proSettingsStatusTestBuild")
+        case .unlocked: return tr("proSettingsStatusUnlocked")
+        case .locked: return tr("proSettingsStatusLocked")
         }
     }
 

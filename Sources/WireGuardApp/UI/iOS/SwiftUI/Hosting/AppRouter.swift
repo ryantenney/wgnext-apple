@@ -9,7 +9,8 @@ import NetworkExtension
 /// Bridges the SwiftUI screens to UIKit navigation and to the existing UIKit
 /// flows that the redesign does not (yet) cover: tunnel/group editors, the QR
 /// scanner, file import, the log viewer, session history, connection details,
-/// warm spare and Map Home. SwiftUI views call these methods through
+/// warm spare and Map Home. It is also where Pro features are gated in store
+/// builds (`requirePro`). SwiftUI views call these methods through
 /// `@EnvironmentObject`.
 final class AppRouter: NSObject, ObservableObject {
     let theme: AppTheme
@@ -205,23 +206,60 @@ final class AppRouter: NSObject, ObservableObject {
 
     func createFailoverGroup() {
         guard let manager = manager else { return }
-        dismissPresented {
-            let editVC = FailoverGroupEditTableViewController(tunnelsManager: manager, groupTunnel: nil)
-            editVC.delegate = self
-            let editNC = UINavigationController(rootViewController: editVC)
-            editNC.modalPresentationStyle = .formSheet
-            self.present(editNC)
+        requirePro(.failoverGroups) {
+            self.dismissPresented {
+                let editVC = FailoverGroupEditTableViewController(tunnelsManager: manager, groupTunnel: nil)
+                editVC.delegate = self
+                let editNC = UINavigationController(rootViewController: editVC)
+                editNC.modalPresentationStyle = .formSheet
+                self.present(editNC)
+            }
         }
     }
 
     func createTiTGroup() {
         guard let manager = manager else { return }
+        requirePro(.tunnelInTunnel) {
+            self.dismissPresented {
+                let editVC = TunnelInTunnelEditTableViewController(tunnelsManager: manager, groupTunnel: nil)
+                editVC.delegate = self
+                let editNC = UINavigationController(rootViewController: editVC)
+                editNC.modalPresentationStyle = .formSheet
+                self.present(editNC)
+            }
+        }
+    }
+
+    // MARK: - WGnext Pro
+
+    /// The upgrade sheet, opened from Settings.
+    func showProUpgrade() {
+        presentProUpgrade(highlighting: nil, onContinue: nil)
+    }
+
+    /// True when Pro features may be configured. Otherwise shows the upgrade
+    /// sheet and returns false, so a caller can simply drop the change.
+    @discardableResult
+    func requirePro(_ feature: ProFeature) -> Bool {
+        guard !ProEntitlement.isUnlocked else { return true }
+        presentProUpgrade(highlighting: feature, onContinue: nil)
+        return false
+    }
+
+    /// Runs `action` when Pro features may be configured. Otherwise shows the
+    /// upgrade sheet, and runs `action` if the user unlocks Pro from there.
+    private func requirePro(_ feature: ProFeature, then action: @escaping () -> Void) {
+        guard !ProEntitlement.isUnlocked else {
+            action()
+            return
+        }
+        presentProUpgrade(highlighting: feature, onContinue: action)
+    }
+
+    private func presentProUpgrade(highlighting feature: ProFeature?, onContinue: (() -> Void)?) {
         dismissPresented {
-            let editVC = TunnelInTunnelEditTableViewController(tunnelsManager: manager, groupTunnel: nil)
-            editVC.delegate = self
-            let editNC = UINavigationController(rootViewController: editVC)
-            editNC.modalPresentationStyle = .formSheet
-            self.present(editNC)
+            guard let presenter = self.visibleTopViewController ?? self.hostController else { return }
+            ProUpgradeViewController.present(from: presenter, highlighting: feature, onContinue: onContinue)
         }
     }
 
@@ -237,20 +275,24 @@ final class AppRouter: NSObject, ObservableObject {
 
     func editFailoverGroup(_ node: TunnelNode) {
         guard let manager = manager else { return }
-        let editVC = FailoverGroupEditTableViewController(tunnelsManager: manager, groupTunnel: node.container)
-        editVC.delegate = self
-        let editNC = UINavigationController(rootViewController: editVC)
-        editNC.modalPresentationStyle = .formSheet
-        present(editNC)
+        requirePro(.failoverGroups) {
+            let editVC = FailoverGroupEditTableViewController(tunnelsManager: manager, groupTunnel: node.container)
+            editVC.delegate = self
+            let editNC = UINavigationController(rootViewController: editVC)
+            editNC.modalPresentationStyle = .formSheet
+            self.present(editNC)
+        }
     }
 
     func editTiTGroup(_ node: TunnelNode) {
         guard let manager = manager else { return }
-        let editVC = TunnelInTunnelEditTableViewController(tunnelsManager: manager, groupTunnel: node.container)
-        editVC.delegate = self
-        let editNC = UINavigationController(rootViewController: editVC)
-        editNC.modalPresentationStyle = .formSheet
-        present(editNC)
+        requirePro(.tunnelInTunnel) {
+            let editVC = TunnelInTunnelEditTableViewController(tunnelsManager: manager, groupTunnel: node.container)
+            editVC.delegate = self
+            let editNC = UINavigationController(rootViewController: editVC)
+            editNC.modalPresentationStyle = .formSheet
+            self.present(editNC)
+        }
     }
 
     func exportConfig(for node: TunnelNode) {

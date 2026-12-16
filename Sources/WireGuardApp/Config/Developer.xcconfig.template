@@ -8,3 +8,8 @@ DEVELOPMENT_TEAM = <team_id>
 // with Network Extensions capabilty.
 APP_ID_IOS = <app_id>
 APP_ID_MACOS = <app_id>
+
+// Leave this unset: every feature is then unlocked, with no App Store setup.
+// Uncomment it only to work on the App Store build's Pro purchase flow
+// (see DESIGN-pro-unlock.md).
+// STORE_GATING_CONDITION = STORE_GATING

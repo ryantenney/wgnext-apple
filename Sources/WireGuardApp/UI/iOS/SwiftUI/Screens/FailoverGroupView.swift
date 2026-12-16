@@ -126,13 +126,20 @@ struct FailoverGroupView: View {
         .padding(.bottom, 20)
     }
 
+    /// Changing a group's behaviour is a Pro feature in store builds. A locked
+    /// change is dropped (the control springs back) and the upgrade sheet shown.
+    private func updateSettings(_ settings: FailoverSettings) {
+        guard router.requirePro(.failoverGroups) else { return }
+        store.updateFailoverSettings(settings, for: node)
+    }
+
     private var backgroundProbesBinding: Binding<Bool> {
         Binding(
             get: { node.failoverSettings.useBackgroundProbes },
             set: { newValue in
                 var settings = node.failoverSettings
                 settings.useBackgroundProbes = newValue
-                store.updateFailoverSettings(settings, for: node)
+                updateSettings(settings)
             })
     }
 
@@ -142,7 +149,7 @@ struct FailoverGroupView: View {
             set: { newValue in
                 var settings = node.failoverSettings
                 settings.hotSpare = newValue
-                store.updateFailoverSettings(settings, for: node)
+                updateSettings(settings)
             })
     }
 
@@ -151,7 +158,7 @@ struct FailoverGroupView: View {
             get: { FailoverSensitivity(from: node.failoverSettings) },
             set: { newValue in
                 let settings = newValue.applied(to: node.failoverSettings)
-                store.updateFailoverSettings(settings, for: node)
+                updateSettings(settings)
             })
     }
 

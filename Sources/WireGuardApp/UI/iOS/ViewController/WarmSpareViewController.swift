@@ -163,6 +163,15 @@ class WarmSpareViewController: UITableViewController {
 
     // MARK: - Settings persistence
 
+    /// Warm spare is a Pro feature in store builds. When it is locked this
+    /// shows the upgrade sheet and returns false; a tunnel that already has
+    /// warm spare on keeps it and can still turn it off.
+    private func requirePro() -> Bool {
+        guard !ProEntitlement.isUnlocked else { return true }
+        ProUpgradeViewController.present(from: self, highlighting: .warmSpare)
+        return false
+    }
+
     private func saveSettings() {
         tunnelsManager.setWarmSpareSettings(settings, for: tunnel) { [weak self] error in
             if let error = error, let self = self {
@@ -244,6 +253,11 @@ class WarmSpareViewController: UITableViewController {
             cell.isEnabled = supportsWarmSpare
             cell.onSwitchToggled = { [weak self] isOn in
                 guard let self = self else { return }
+                // Turning warm spare off never needs Pro; turning it on does.
+                guard !isOn || self.requirePro() else {
+                    self.reloadSections()
+                    return
+                }
                 self.settings.enabled = isOn
                 self.saveSettings()
                 self.reloadSections()
@@ -256,6 +270,10 @@ class WarmSpareViewController: UITableViewController {
             cell.isOn = settings.adaptiveWarming
             cell.onSwitchToggled = { [weak self] isOn in
                 guard let self = self else { return }
+                guard self.requirePro() else {
+                    self.reloadSections()
+                    return
+                }
                 self.settings.adaptiveWarming = isOn
                 self.saveSettings()
                 if let policySection = self.sections.firstIndex(of: .policy) {
@@ -359,6 +377,7 @@ class WarmSpareViewController: UITableViewController {
     // MARK: - Value editing
 
     private func presentValueEditor(for row: ThresholdRow) {
+        guard requirePro() else { return }
         let title: String
         let currentValue: Int
         switch row {

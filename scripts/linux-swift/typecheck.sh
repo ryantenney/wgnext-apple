@@ -73,6 +73,7 @@ CORE_FILES=(
     Sources/WireGuardKit/UAPI.swift
     Sources/Shared/Model/TunnelConfiguration+WgQuickConfig.swift
     Sources/Shared/Model/String+ArrayConversion.swift
+    Sources/WireGuardApp/Store/ProAccess.swift
     "$STUB_DIR/CaptivePortalDetector.swift"
 )
 
