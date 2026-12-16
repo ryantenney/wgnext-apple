@@ -1235,3 +1235,76 @@
 "alertProRequiredTitle" = "WGnext Pro required";
 "alertProRequiredMessage (%@)" = "%@ is part of WGnext Pro. You can unlock it in Settings.";
 "alertImportedGroupsNeedProMessage" = "Groups were not created because they need WGnext Pro.";
+
+// Onboarding (iOS first-run setup)
+
+"onboardingBack" = "Back";
+"onboardingSkip" = "Skip";
+"onboardingContinue" = "Continue";
+"onboardingGetStarted" = "Get Started";
+"onboardingDone" = "Done";
+"onboardingProgress (%1$d of %2$d)" = "Step %1$d of %2$d";
+
+"onboardingWelcomeTitle" = "Welcome to WGnext";
+"onboardingWelcomeSubtitle" = "A WireGuard client with a few extras. Here’s what’s inside.";
+"onboardingFeatureFailoverTitle" = "Automatic failover";
+"onboardingFeatureFailoverDetail" = "Group tunnels so a backup takes over when one stops responding.";
+"onboardingFeatureOnDemandTitle" = "On-demand rules";
+"onboardingFeatureOnDemandDetail" = "Connect and disconnect by network: Wi-Fi names, cellular, and more.";
+"onboardingFeatureMapTitle" = "Connection map";
+"onboardingFeatureMapDetail" = "See where your traffic is going on a world map.";
+"onboardingFeatureSpeedTestTitle" = "Speed test";
+"onboardingFeatureSpeedTestDetail" = "Measure your connection with the tunnel on or off.";
+"onboardingWelcomeFooter" = "Setup takes about a minute, and you can skip it at any point.";
+
+"onboardingTopicsTitle" = "Make it yours";
+"onboardingTopicsSubtitle" = "Choose what to set up now. Each one adds a step.";
+"onboardingTopicsFooter" = "Anything you leave out keeps its default and stays available in Settings.";
+"onboardingTopicsFooterNone" = "Nothing selected: the defaults stay as they are, and you can change them in Settings.";
+"onboardingTopicAppearanceTitle" = "Appearance";
+"onboardingTopicAppearanceSummary" = "Light or dark theme and an accent color";
+"onboardingTopicNotificationsTitle" = "Alerts";
+"onboardingTopicNotificationsSummary" = "Disconnects, failover and Wi-Fi sign-in";
+"onboardingTopicFailoverTitle" = "Failover";
+"onboardingTopicFailoverSummary" = "How quickly a backup tunnel takes over";
+"onboardingTopicMapHomeTitle" = "Map";
+"onboardingTopicMapHomeSummary" = "Open on the map and place yourself on it";
+"onboardingTopicPrivacyTitle" = "Privacy";
+"onboardingTopicPrivacySummary" = "Session history and public IP lookup";
+
+"onboardingAppearanceTitle" = "Appearance";
+"onboardingAppearanceSubtitle" = "Pick a theme and an accent color. Changes apply as you tap.";
+"onboardingAppearancePreview" = "Preview";
+"onboardingAppearancePreviewName" = "Example tunnel";
+"onboardingAppearancePreviewStatus" = "Connected";
+
+"onboardingNotificationsTitle" = "Alerts";
+"onboardingNotificationsSubtitle" = "Choose what WGnext tells you about while it runs in the background.";
+"onboardingNotifyDisconnectDetail" = "When a tunnel stops without you turning it off";
+"onboardingNotifyFailoverDetail" = "When a failover group switches tunnel or switches back";
+"onboardingNotifyCaptivePortalDetail" = "When a Wi-Fi network needs you to sign in first";
+"onboardingNotificationsFooter" = "iOS asks for permission the first time you turn one on.";
+
+"onboardingFailoverTitle" = "Failover";
+"onboardingFailoverSubtitle" = "A failover group is an ordered list of tunnels. When the one in use stops responding, the next takes over.";
+"onboardingFailoverSensitivityDetail (%d)" = "Switches after about %d seconds of sending without anything coming back.";
+"onboardingFailoverFooter" = "These are the starting values for new groups. Create one from the + button once you have two or more tunnels.";
+
+"onboardingMapHomeTitle" = "Map";
+"onboardingMapHomeSubtitle" = "The map draws your connection from where you are to where your tunnel ends.";
+"onboardingMapHomeAtLaunchDetail" = "Start on the map instead of the tunnels list";
+"onboardingMapHomeLocationDetail" = "Otherwise your position is estimated from the time zone";
+"onboardingMapHomeFooter" = "Your location stays on this device. Tunnel locations are ones you assign yourself; nothing is looked up from IP addresses.";
+
+"onboardingPrivacyTitle" = "Privacy";
+"onboardingPrivacySubtitle" = "Two features keep or send information. Decide whether you want them.";
+"onboardingPrivacyHistoryDetail" = "A log of when each tunnel connected, kept on this device";
+"onboardingPrivacyPublicIPDetail" = "Asks icanhazip.com for your address after connecting";
+"onboardingPrivacyFooter" = "WGnext has no accounts and no analytics.";
+
+"onboardingAddTunnelTitle" = "Add your first tunnel";
+"onboardingAddTunnelSubtitle" = "Bring a configuration from your VPN provider or server, or write one here.";
+"onboardingAddTunnelPasteDetail" = "Use a configuration you copied";
+"onboardingAddTunnelLater" = "I’ll Do This Later";
+
+"settingsViewSetupGuide" = "Setup guide";

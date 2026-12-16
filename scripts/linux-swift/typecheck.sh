@@ -7,7 +7,8 @@
 #   1. `swiftc -parse` over every Swift file, once per platform (syntax only).
 #   2. `swiftc -typecheck` over the platform-independent core: the tunnel
 #      configuration model, the wg-quick parser, FailoverSettings, the failover
-#      engine (ConnectionHealthMonitor) and UapiRuntimeSnapshot. Apple's
+#      engine (ConnectionHealthMonitor), UapiRuntimeSnapshot and the onboarding
+#      flow model. Apple's
 #      Network framework is replaced by the small stub next to this script,
 #      CaptivePortalDetector (URLSession) by another, and
 #      the WireGuardKitC key helpers are imported through a bridging header.
@@ -74,6 +75,7 @@ CORE_FILES=(
     Sources/Shared/Model/TunnelConfiguration+WgQuickConfig.swift
     Sources/Shared/Model/String+ArrayConversion.swift
     Sources/WireGuardApp/Store/ProAccess.swift
+    Sources/WireGuardApp/UI/iOS/SwiftUI/Model/OnboardingFlow.swift
     "$STUB_DIR/CaptivePortalDetector.swift"
 )
 

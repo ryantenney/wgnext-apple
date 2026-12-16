@@ -32,6 +32,9 @@ final class TunnelsHomeHostingController: UIHostingController<AnyView> {
     private var cancellables = Set<AnyCancellable>()
     /// Set when open-at-launch fires before this controller is in a window.
     private var pendingMapHomeAtLaunch = false
+    /// Set when first-run onboarding is due before this controller is in a
+    /// window; the value is whether to include the "add a tunnel" page.
+    private var pendingOnboardingAtLaunch: Bool?
 
     init() {
         let theme = AppTheme()
@@ -77,7 +80,10 @@ final class TunnelsHomeHostingController: UIHostingController<AnyView> {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        if pendingMapHomeAtLaunch {
+        if let includesAddTunnel = pendingOnboardingAtLaunch {
+            pendingOnboardingAtLaunch = nil
+            router.presentOnboarding(includesAddTunnel: includesAddTunnel)
+        } else if pendingMapHomeAtLaunch {
             pendingMapHomeAtLaunch = false
             presentMapHome(animated: false)
         }
@@ -100,6 +106,15 @@ final class TunnelsHomeHostingController: UIHostingController<AnyView> {
 
     func refreshStatuses() {
         router.store?.refreshStatuses()
+    }
+
+    /// Presents first-run onboarding as soon as this controller is in a window.
+    func presentOnboardingAtLaunch(includesAddTunnel: Bool) {
+        if viewIfLoaded?.window != nil {
+            router.presentOnboarding(includesAddTunnel: includesAddTunnel)
+        } else {
+            pendingOnboardingAtLaunch = includesAddTunnel
+        }
     }
 
     /// Presents the Map Home landing page as soon as this controller is in a

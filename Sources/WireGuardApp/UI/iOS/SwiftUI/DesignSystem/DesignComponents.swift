@@ -263,18 +263,20 @@ struct DisclosureRow: View {
     }
 }
 
-// MARK: - Sensitivity segmented control
+// MARK: - Segmented control
 
 /// Custom segmented control matching the redesign: an accent-filled selected
 /// segment with white text on a tinted track.
-struct SensitivityPicker: View {
-    @Binding var selection: FailoverSensitivity
+struct SegmentedPicker<Option: Hashable>: View {
+    let options: [Option]
+    let title: (Option) -> String
+    @Binding var selection: Option
     var accent: Color
 
     var body: some View {
         HStack(spacing: 6) {
-            ForEach(FailoverSensitivity.allCases) { option in
-                Text(option.displayName)
+            ForEach(options, id: \.self) { option in
+                Text(title(option))
                     .font(.appSans(12, selection == option ? .semibold : .regular))
                     .foregroundColor(selection == option ? .white : Palette.secondaryText)
                     .frame(maxWidth: .infinity)
@@ -287,6 +289,7 @@ struct SensitivityPicker: View {
                     .onTapGesture {
                         withAnimation(.easeInOut(duration: 0.15)) { selection = option }
                     }
+                    .accessibilityAddTraits(selection == option ? [.isButton, .isSelected] : .isButton)
             }
         }
         .padding(3)
@@ -294,5 +297,49 @@ struct SensitivityPicker: View {
             RoundedRectangle(cornerRadius: 11, style: .continuous)
                 .fill(Palette.segmentTrack)
         )
+    }
+}
+
+/// Patient / Balanced / Fast.
+struct SensitivityPicker: View {
+    @Binding var selection: FailoverSensitivity
+    var accent: Color
+
+    var body: some View {
+        SegmentedPicker(options: FailoverSensitivity.allCases,
+                        title: { $0.displayName },
+                        selection: $selection,
+                        accent: accent)
+    }
+}
+
+// MARK: - Accent swatches
+
+/// The row of accent color swatches; the selected one gets a ring.
+struct AccentSwatchPicker: View {
+    @Binding var selection: AppAccent
+
+    var body: some View {
+        HStack(spacing: 16) {
+            ForEach(AppAccent.allCases) { accent in
+                swatch(accent)
+            }
+            Spacer()
+        }
+    }
+
+    private func swatch(_ accent: AppAccent) -> some View {
+        let isSelected = accent == selection
+        return Circle()
+            .fill(accent.color)
+            .frame(width: 40, height: 40)
+            .padding(4)
+            .overlay(
+                Circle().strokeBorder(isSelected ? accent.color : Color.clear, lineWidth: 2)
+            )
+            .contentShape(Circle())
+            .onTapGesture { selection = accent }
+            .accessibilityLabel(accent.displayName)
+            .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 }

@@ -33,13 +33,13 @@ struct AddTunnelSheet: View {
 
                     VStack(spacing: 12) {
                         primaryOption
-                        OptionRow(icon: "doc.text", title: tr("addTunnelOptionImportTitle"),
+                        AddTunnelOptionRow(icon: "doc.text", title: tr("addTunnelOptionImportTitle"),
                                   subtitle: ".conf · .zip", mono: true) { router.importFile() }
-                        OptionRow(icon: "qrcode.viewfinder", title: tr("addTunnelOptionScanTitle"),
+                        AddTunnelOptionRow(icon: "qrcode.viewfinder", title: tr("addTunnelOptionScanTitle"),
                                   subtitle: tr("addTunnelOptionScanSubtitle")) { router.scanQRCode() }
-                        OptionRow(icon: "arrow.triangle.branch", title: tr("addTunnelOptionFailoverTitle"),
+                        AddTunnelOptionRow(icon: "arrow.triangle.branch", title: tr("addTunnelOptionFailoverTitle"),
                                   subtitle: tr("addTunnelOptionFailoverSubtitle"), badge: proBadge) { router.createFailoverGroup() }
-                        OptionRow(icon: "square.stack.3d.up", title: tr("addTunnelOptionTiTTitle"),
+                        AddTunnelOptionRow(icon: "square.stack.3d.up", title: tr("addTunnelOptionTiTTitle"),
                                   subtitle: tr("addTunnelOptionTiTSubtitle"), badge: proBadge) { router.createTiTGroup() }
                     }
 
@@ -99,7 +99,9 @@ struct AddTunnelSheet: View {
     }
 }
 
-private struct OptionRow: View {
+/// One import route: icon, title and subtitle on a card. Also used by the
+/// onboarding flow's "add your first tunnel" page.
+struct AddTunnelOptionRow: View {
     let icon: String
     let title: String
     var subtitle: String

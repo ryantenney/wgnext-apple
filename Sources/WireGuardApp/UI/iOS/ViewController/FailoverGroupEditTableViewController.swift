@@ -96,11 +96,14 @@ class FailoverGroupEditTableViewController: UITableViewController {
         } else {
             self.groupName = ""
             self.selectedTunnelNames = []
-            self.trafficTimeout = 30
-            self.healthCheckInterval = 10
-            self.failbackProbeInterval = 300
+            // New groups start from the app-wide failover defaults (Settings
+            // and onboarding); out of the box that is Balanced with probes on.
+            let defaults = FailoverDefaults.sensitivity.applied(to: FailoverSettings())
+            self.trafficTimeout = defaults.trafficTimeout
+            self.healthCheckInterval = defaults.healthCheckInterval
+            self.failbackProbeInterval = defaults.failbackProbeInterval
             self.autoFailback = true
-            self.useBackgroundProbes = true
+            self.useBackgroundProbes = FailoverDefaults.useBackgroundProbes
             self.hotSpare = false
             self.persistentKeepaliveOverride = nil
             self.onDemandViewModel = ActivateOnDemandViewModel(from: OnDemandActivation())
