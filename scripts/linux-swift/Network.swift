@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright © 2026 Ryan Tenney.
 //
 // Minimal stand-in for Apple's Network framework, just enough to type-check the

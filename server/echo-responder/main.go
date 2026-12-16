@@ -1,6 +1,6 @@
-/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: GPL-3.0-or-later
  *
- * Copyright (C) 2026 Ryan Tenney. All Rights Reserved.
+ * Copyright © 2026 Ryan Tenney.
  */
 
 // wgnext-echo-responder is the server-side component of warm spare cellular

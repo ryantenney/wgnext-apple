@@ -1,4 +1,7 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 Ryan Tenney.
+#
 # Installs a Linux Swift toolchain for Claude Code on the web so that
 # scripts/linux-swift/typecheck.sh can syntax-check every Swift file and
 # type-check the platform-independent core. Full builds still need Xcode; see

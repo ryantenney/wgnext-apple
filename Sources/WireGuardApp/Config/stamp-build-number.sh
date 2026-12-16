@@ -1,4 +1,7 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 Ryan Tenney.
+#
 # Sets CFBundleVersion in the processed Info.plist to the current git commit count.
 # Runs as a post-build script (after Info.plist processing, before code signing).
 
