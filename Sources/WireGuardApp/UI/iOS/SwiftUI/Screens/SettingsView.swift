@@ -232,6 +232,8 @@ struct SettingsView: View {
                 KeyValueRow(key: tr("settingsViewGoBackend"), value: WIREGUARD_GO_VERSION)
                 RowDivider()
                 DisclosureRow(title: tr("settingsViewSetupGuide")) { router.presentOnboarding() }
+                RowDivider()
+                DisclosureRow(title: tr("settingsAcknowledgementsButtonTitle")) { router.showAcknowledgements() }
             }
         }
     }

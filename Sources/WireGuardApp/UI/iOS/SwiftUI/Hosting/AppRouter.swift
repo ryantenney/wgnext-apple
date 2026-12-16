@@ -425,6 +425,11 @@ final class AppRouter: NSObject, ObservableObject {
         pushOnSettings(SessionHistoryViewController())
     }
 
+    /// Licence and copyright notices for WGnext and the components it ships.
+    func showAcknowledgements() {
+        pushOnSettings(AcknowledgementsViewController())
+    }
+
     // MARK: - Detail-screen routes
 
     /// The "nerd view", pushed from a tunnel, failover group or TiT detail screen.
