@@ -603,7 +603,7 @@
 "sessionActivationOnDemand" = "On-Demand";
 "sessionActivationUnknown" = "Unbekannt";
 "sessionDeactivationUserInitiated" = "Vom Benutzer getrennt";
-"sessionDeactivationProviderFailed" = "Fehler im VPN-Anbieter";
+"sessionDeactivationProviderFailed" = "Fehler in der VPN-Erweiterung";
 "sessionDeactivationNoNetwork" = "Kein Netzwerk verfügbar";
 "sessionDeactivationNetworkChange" = "Netzwerk gewechselt";
 "sessionDeactivationProviderDisabled" = "VPN deaktiviert";
