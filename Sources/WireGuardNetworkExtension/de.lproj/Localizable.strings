@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ryan Tenney.
+
+"notificationTitleDisconnected" = "VPN getrennt";
+"notificationBodyDisconnected (%@)" = "Die Verbindung „%@“ wurde getrennt.";
+
+"notificationTitleFailover" = "VPN-Failover";
+"notificationBodyFailover (%1$@ to %2$@)" = "Von „%1$@“ zu „%2$@“ gewechselt.";
+
+"notificationTitleFailback" = "VPN-Failback";
+"notificationBodyFailback (%@)" = "Zur primären Verbindung „%@“ zurückgekehrt.";
+
+"notificationTitleCaptivePortal" = "WLAN erfordert Anmeldung";
+"notificationBodyCaptivePortal" = "Ein Captive Portal blockiert das VPN. Tippen Sie, um sich beim Netzwerk anzumelden.";
