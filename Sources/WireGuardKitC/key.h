@@ -13,6 +13,9 @@
 #define WG_KEY_LEN_BASE64 (45)
 #define WG_KEY_LEN_HEX (65)
 
+/* Fills key with 32 random bytes, or aborts: it never returns a predictable key. */
+void key_generate_random(uint8_t key[static WG_KEY_LEN]);
+
 void key_to_base64(char base64[static WG_KEY_LEN_BASE64], const uint8_t key[static WG_KEY_LEN]);
 bool key_from_base64(uint8_t key[static WG_KEY_LEN], const char *base64);
 

@@ -1,12 +1,22 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND GPL-3.0-or-later
 /*
  * Copyright (C) 2015-2019 Jason A. Donenfeld <Jason@zx2c4.com>. All Rights Reserved.
+ * Portions Copyright (C) 2026 Ryan Tenney.
  *
  * This is a specialized constant-time base64/hex implementation that resists side-channel attacks.
  */
 
+#include <stdlib.h>
 #include <string.h>
+#include <CommonCrypto/CommonRandom.h>
 #include "key.h"
+
+void key_generate_random(uint8_t key[static WG_KEY_LEN])
+{
+	/* Not an assert(): with NDEBUG that would drop the call along with the check. */
+	if (CCRandomGenerateBytes(key, WG_KEY_LEN) != kCCSuccess)
+		abort();
+}
 
 static inline void encode_base64(char dest[static 4], const uint8_t src[static 3])
 {
