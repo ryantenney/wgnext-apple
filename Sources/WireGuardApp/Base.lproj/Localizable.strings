@@ -1215,6 +1215,7 @@
 "proFeatureWarmSpareDetail" = "Keep a cellular path ready so losing Wi-Fi does not interrupt the tunnel.";
 "proPurchaseButton (%@)" = "Unlock for %@";
 "proRestoreButton" = "Restore Purchase";
+"proRedeemCodeButton" = "Redeem Code";
 "proContinueButton" = "Continue";
 "proDoneButton" = "Done";
 "proRetryButton" = "Try Again";

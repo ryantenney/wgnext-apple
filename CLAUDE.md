@@ -274,8 +274,9 @@ See `DESIGN-pro-unlock.md`. The App Store build sells one non-consumable that un
 
 - `Sources/WireGuardApp/Store/` — `ProAccessPolicy` (pure decision, unit tested), `ProEntitlement.shared` (StoreKit 2, the only `Task`-based code in the app layer)
 - Store builds are unlocked in the App Store sandbox (TestFlight, ad hoc, App Review) and by the purchase in production
-- Gate only creating/changing, only in the app: `AppRouter.requirePro`, `FailoverGroupView.updateSettings`, `WarmSpareViewController.requirePro`, with `TunnelsManagerError.proFeatureLocked` as the model-level backstop. Never gate the network extension, activation, deletion, or the member-edit group refresh — existing configurations must keep working
-- A new Pro feature needs a `ProFeature` case (title/detail/symbol in `ProFeature+Display.swift`) and a `requirePro` call at its entry point
+- Gate only creating/changing, only in the app. Enforced at save time: `addGroup`, `modifyGroup`, `setFailoverSettings` and `setWarmSpareSettings` describe the save as a `ProChange` and call `TunnelsManager.proLockedError(for:)` (`TunnelsManager+Pro.swift`), which returns `.proFeatureLocked`; imports go through the same methods. Screens (`AppRouter.requirePro`, `FailoverGroupView.updateSettings`, `WarmSpareViewController.requirePro`) ask first only to show the upgrade sheet. Never gate the network extension, activation, deletion, or the member-edit group refresh — existing configurations must keep working
+- A new Pro feature needs a `ProFeature` case (title/detail/symbol in `ProFeature+Display.swift`), a `proLockedError(for:)` call in every method that saves it, and a `requirePro` call at its entry point
+- Comped unlocks are offer codes; the upgrade sheet's "Redeem Code" (iOS 16+) calls `ProEntitlement.redeemOfferCode(in:)`
 - `-ProForceLocked YES` launch argument makes a sandbox build of a gated build behave like production
 
 ## Debug Menu (iOS)

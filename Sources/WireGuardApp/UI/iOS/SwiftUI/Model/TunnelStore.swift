@@ -3,7 +3,6 @@
 
 import Foundation
 import Combine
-import NetworkExtension
 
 /// The SwiftUI source of truth. Wraps `TunnelsManager`, becomes its list and
 /// group delegates, exposes observable node arrays, drives runtime-stats
@@ -98,17 +97,14 @@ final class TunnelStore: ObservableObject {
 
     /// Persist updated failover settings for a group in place, preserving its
     /// member configs and on-demand rules. Takes effect on the group's next
-    /// activation.
+    /// activation. A save refused for want of Pro changes nothing, so the
+    /// control springs back when the view redraws.
     func updateFailoverSettings(_ settings: FailoverSettings, for node: TunnelNode) {
-        guard node.isFailoverGroup,
-              let proto = node.container.tunnelProvider.protocolConfiguration as? NETunnelProviderProtocol,
-              var providerConfiguration = proto.providerConfiguration,
-              let data = try? JSONEncoder().encode(settings) else { return }
-        providerConfiguration[ProviderConfigurationKeys.failoverSettings] = data
-        proto.providerConfiguration = providerConfiguration
-        node.container.tunnelProvider.saveToPreferences { error in
+        guard node.isFailoverGroup else { return }
+        manager.setFailoverSettings(settings, for: node.container) { [weak self] error in
             if let error = error {
                 wg_log(.error, message: "Failed to save failover settings: \(error)")
+                self?.objectWillChange.send()
             }
         }
         objectWillChange.send()

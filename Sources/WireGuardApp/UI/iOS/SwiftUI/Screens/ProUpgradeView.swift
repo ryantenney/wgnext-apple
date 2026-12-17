@@ -18,6 +18,11 @@ final class ProUpgradeActions {
         ProEntitlement.shared.purchase(from: host)
     }
 
+    func redeemCode() {
+        guard let scene = host?.view.window?.windowScene else { return }
+        ProEntitlement.shared.redeemOfferCode(in: scene)
+    }
+
     func close() {
         host?.dismiss(animated: true)
     }
@@ -201,10 +206,22 @@ struct ProUpgradeView: View {
             primaryButton(title: "", showsProgress: true) {}
         }
 
-        Button {
+        secondaryButton(title: tr("proRestoreButton")) {
             pro.restore()
-        } label: {
-            Text(tr("proRestoreButton"))
+        }
+        .padding(.top, 6)
+
+        // Comped unlocks are handed out as offer codes.
+        if ProEntitlement.canRedeemOfferCode {
+            secondaryButton(title: tr("proRedeemCodeButton")) {
+                actions.redeemCode()
+            }
+        }
+    }
+
+    private func secondaryButton(title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
                 .font(.appSans(14, .medium))
                 .foregroundColor(accent)
                 .frame(maxWidth: .infinity)
@@ -212,7 +229,6 @@ struct ProUpgradeView: View {
         }
         .buttonStyle(.plain)
         .disabled(pro.purchaseState == .inProgress)
-        .padding(.top, 6)
     }
 
     private func primaryButton(title: String, showsProgress: Bool, action: @escaping () -> Void) -> some View {

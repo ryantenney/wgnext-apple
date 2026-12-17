@@ -25,11 +25,13 @@ extension TunnelsManager {
     /// Takes effect on the next tunnel activation; the running extension is
     /// not reconfigured live.
     ///
-    /// Warm spare is a Pro feature in store builds: saving it enabled needs
-    /// Pro, while turning it off or removing it never does.
+    /// Warm spare is a Pro feature in store builds: turning it on or changing
+    /// it while on needs Pro, while turning it off, removing it or saving the
+    /// stored settings again never does.
     func setWarmSpareSettings(_ settings: WarmSpareSettings?, for tunnel: TunnelContainer, completionHandler: @escaping (TunnelsManagerError?) -> Void) {
-        if settings?.enabled == true && !ProEntitlement.isUnlocked {
-            completionHandler(.proFeatureLocked(feature: .warmSpare))
+        let change = ProChange.settings(.warmSpare, from: warmSpareSettings(for: tunnel), to: settings) { $0.enabled }
+        if let proError = proLockedError(for: change) {
+            completionHandler(proError)
             return
         }
         guard let proto = tunnel.tunnelProvider.protocolConfiguration as? NETunnelProviderProtocol else {

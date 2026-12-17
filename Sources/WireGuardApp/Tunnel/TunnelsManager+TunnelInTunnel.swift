@@ -16,10 +16,6 @@ extension TunnelsManager {
                      innerTunnelName: String,
                      onDemandActivation: OnDemandActivation,
                      completionHandler: @escaping (Result<TunnelContainer, TunnelsManagerError>) -> Void) {
-        guard ProEntitlement.isUnlocked else {
-            completionHandler(.failure(.proFeatureLocked(feature: .tunnelInTunnel)))
-            return
-        }
         let spec = TiTGroupSpec(name: name, outerTunnelName: outerTunnelName, innerTunnelName: innerTunnelName, onDemandActivation: onDemandActivation)
         addGroup(spec: spec, completionHandler: completionHandler)
     }
@@ -30,10 +26,6 @@ extension TunnelsManager {
                         innerTunnelName: String,
                         onDemandActivation: OnDemandActivation,
                         completionHandler: @escaping (TunnelsManagerError?) -> Void) {
-        guard ProEntitlement.isUnlocked else {
-            completionHandler(.proFeatureLocked(feature: .tunnelInTunnel))
-            return
-        }
         let spec = TiTGroupSpec(name: name, outerTunnelName: outerTunnelName, innerTunnelName: innerTunnelName, onDemandActivation: onDemandActivation)
         modifyGroup(tunnel: tunnel, spec: spec, completionHandler: completionHandler)
     }

@@ -38,21 +38,53 @@ enough; the second can only add "this is a test build".
 The whole decision is `ProAccessPolicy.access(gatingCompiled:isTestEnvironment:hasPurchase:forceLocked:)`,
 which has no StoreKit dependency and is covered by `ProAccessPolicyTests`.
 
+## Enforcement at Save Time
+
+Screens ask first so they can show the upgrade sheet, but the rule itself is enforced where configurations
+are written. Every save of a group or of warm spare describes itself as a `ProChange` and calls
+`TunnelsManager.proLockedError(for:)` before touching the keychain or preferences:
+
+| Save | `ProChange` | Needs Pro when locked |
+|---|---|---|
+| `addGroup` (failover, tunnel-in-tunnel) | `.createGroup` | Always |
+| `modifyGroup` (name, members, settings, on-demand) | `.changeGroup` | Always, even an edit that changes nothing: the stored form cannot be compared reliably |
+| `setFailoverSettings` (the group screen's inline controls) | `.settings(.failoverGroups, from:to:)` | Unless the settings are unchanged |
+| `setWarmSpareSettings` | `.settings(.warmSpare, from:to:isOn:)` | Unless unchanged, turned off or removed |
+
+The decision (`ProAccessPolicy.featureRequired(for:)` / `lockedFeature(for:access:)`) is pure and covered by
+`ProAccessPolicyTests`. A new way of creating or changing a Pro feature must save through one of these
+methods, or call `proLockedError(for:)` itself. Removal, activation, on-demand switching and the member
+refresh (`forEachGroupNeedingRefresh`) never call it.
+
+Imports go through the same check: `TunnelImporter` creates groups with `addFailoverGroup`/`addTiTGroup`,
+counts the ones refused with `.proFeatureLocked`, and adds "Groups were not created because they need
+WGnext Pro" to its summary. The tunnels themselves are always imported.
+
+## Offer Codes
+
+Comped unlocks (for example for TestFlight testers moving to the App Store build) are handed out as offer
+codes for the Pro non-consumable, created in App Store Connect. The upgrade sheet has a "Redeem Code" button
+under Restore Purchase on iOS 16 and later (`AppStore.presentOfferCodeRedeemSheet(in:)`); on iOS 15 a code
+can be redeemed in the App Store app. Either way the purchase arrives through `Transaction.updates`, which
+`ProEntitlement` already listens to, so the unlock needs no code path of its own.
+
 ## Code Map
 
 - `Sources/WireGuardApp/Store/ProAccess.swift` — `ProFeature`, `ProAccess`, `ProAccessPolicy` (pure)
 - `Sources/WireGuardApp/Store/ProEntitlement.swift` — `ProEntitlement.shared`: StoreKit 2 product load,
-  purchase, restore, `Transaction.updates` listener, cached purchase flag, `didChangeNotification`
+  purchase, restore, offer code redemption, `Transaction.updates` listener, cached purchase flag,
+  `didChangeNotification`
 - `Sources/WireGuardApp/UI/iOS/SwiftUI/Screens/ProUpgradeView.swift` — the upgrade sheet and
   `ProUpgradeViewController.present(from:highlighting:onContinue:)`
-- `AppRouter.requirePro` — gates creating/editing groups; after a purchase, "Continue" carries on into the
-  editor the user was heading for
-- `FailoverGroupView.updateSettings` — gates the inline behaviour controls on the group screen
-- `WarmSpareViewController.requirePro` — gates turning warm spare on and changing its settings; turning it
-  off is always allowed
-- `TunnelsManager.addFailoverGroup` / `modifyFailoverGroup` / `addTiTGroup` / `modifyTiTGroup` /
-  `setWarmSpareSettings` — backstop returning `TunnelsManagerError.proFeatureLocked`
-- `TunnelImporter` — a zip import still creates the tunnels; groups are skipped and the summary says why
+- `Sources/WireGuardApp/Tunnel/TunnelsManager+Pro.swift` — `proLockedError(for:)`, the save-time check
+  (see above)
+- `AppRouter.requirePro` — asks before opening a group editor; after a purchase, "Continue" carries on into
+  the editor the user was heading for
+- `FailoverGroupView.updateSettings` — asks before the inline behaviour controls on the group screen save
+- `WarmSpareViewController.requirePro` — asks before turning warm spare on or changing its settings; turning
+  it off is always allowed
+- `TunnelImporter` — a zip import still creates the tunnels; groups refused at save time are counted and the
+  summary says why
 - `SettingsView` — "WGnext Pro" section, present only when gating is compiled in
 
 The product identifier is the app's bundle identifier plus `.pro`.
@@ -86,5 +118,5 @@ plain methods and published state, and mutates that state on the main queue.
 
 - **macOS.** The Mac app is distributed with Developer ID, outside the Mac App Store, where StoreKit cannot
   sell anything. It is never gated (`isGatingCompiled` is false off iOS) and has no upgrade sheet.
-- **Free trial**, and **offer codes** for contributor licences.
+- **Free trial.**
 - The repository's own wording about licences and refunds (README, CONTRIBUTING, website).

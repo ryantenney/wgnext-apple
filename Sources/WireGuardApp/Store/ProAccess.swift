@@ -7,7 +7,8 @@ import Foundation
 ///
 /// Only creating and changing these is gated, and only in the app. The network
 /// extension runs whatever configuration it is handed, so a group or warm spare
-/// that already exists keeps working without Pro. See `DESIGN-pro-unlock.md`.
+/// that already exists keeps working without Pro. See `DESIGN-pro-unlock.md`,
+/// and `ProChange` for what counts as a change.
 enum ProFeature: String, CaseIterable {
     case failoverGroups
     case tunnelInTunnel
@@ -63,5 +64,50 @@ enum ProAccessPolicy {
     /// `.pro` appended, so a fork that sells its own unlock needs no code change.
     static func productIdentifier(bundleIdentifier: String?) -> String {
         return (bundleIdentifier ?? "") + ".pro"
+    }
+
+    // MARK: - Saving
+
+    /// The feature that must be unlocked before `change` may be saved, or nil
+    /// when saving it never needs Pro.
+    static func featureRequired(for change: ProChange) -> ProFeature? {
+        switch change {
+        case .createGroup(let feature), .changeGroup(let feature):
+            return feature
+        case .settings(let feature, let isUnchanged, let turnsOff):
+            return isUnchanged || turnsOff ? nil : feature
+        }
+    }
+
+    /// The feature `change` is waiting on under `access`, or nil when it may
+    /// be saved.
+    static func lockedFeature(for change: ProChange, access: ProAccess) -> ProFeature? {
+        return access.isUnlocked ? nil : featureRequired(for: change)
+    }
+}
+
+/// A save that may touch a Pro feature. `TunnelsManager` describes each save
+/// of a group or of warm spare as one of these and asks `ProAccessPolicy`
+/// before writing anything, whichever screen or import started it.
+///
+/// Removing a group, switching it on or off, and the refresh that follows a
+/// member edit are not changes in this sense and never ask.
+enum ProChange: Equatable {
+    /// A new failover or tunnel-in-tunnel group.
+    case createGroup(ProFeature)
+    /// Any edit to an existing group: name, members, settings or on-demand.
+    /// Treated as a change even when nothing differs, since the stored form
+    /// cannot be compared reliably.
+    case changeGroup(ProFeature)
+    /// New settings for a feature. Saving the same settings again, or
+    /// settings that turn the feature off, never needs Pro.
+    case settings(ProFeature, isUnchanged: Bool, turnsOff: Bool)
+
+    /// Settings going from `old` (nil when none were stored) to `new` (nil
+    /// to remove them). `isOn` says whether a value leaves the feature on.
+    static func settings<Value: Equatable>(_ feature: ProFeature, from old: Value?, to new: Value?,
+                                           isOn: (Value) -> Bool = { _ in true }) -> ProChange {
+        let turnsOff = new.map { !isOn($0) } ?? true
+        return .settings(feature, isUnchanged: old == new, turnsOff: turnsOff)
     }
 }

@@ -203,6 +203,37 @@ final class ProEntitlement: ObservableObject {
         }
     }
 
+    #if os(iOS)
+    /// Whether this system can show the App Store's offer code sheet. On
+    /// older systems a code can still be redeemed in the App Store app.
+    static var canRedeemOfferCode: Bool {
+        if #available(iOS 16.0, *) {
+            return isGatingCompiled
+        }
+        return false
+    }
+
+    /// Show the App Store's sheet for redeeming an offer code, which is how a
+    /// comped Pro unlock is handed out. The redeemed purchase arrives through
+    /// `Transaction.updates` like any other, possibly after the sheet closes,
+    /// so nothing here waits on it; the entitlement is re-read once the sheet
+    /// is gone in case it already arrived.
+    func redeemOfferCode(in scene: UIWindowScene) {
+        guard ProEntitlement.canRedeemOfferCode, purchaseState != .inProgress else { return }
+        guard #available(iOS 16.0, *) else { return }
+        Task { @MainActor [weak self] in
+            do {
+                try await AppStore.presentOfferCodeRedeemSheet(in: scene)
+            } catch {
+                wg_log(.error, message: "Pro: offer code sheet failed: \(error)")
+                self?.purchaseState = .notice(error.localizedDescription)
+                return
+            }
+            await self?.refreshEntitlement()
+        }
+    }
+    #endif
+
     /// Drop a stale error or "nothing to restore" message (the paywall calls
     /// this when it appears).
     func clearNotice() {

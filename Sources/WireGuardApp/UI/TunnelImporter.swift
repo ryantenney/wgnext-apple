@@ -5,6 +5,14 @@
 import Foundation
 
 class TunnelImporter {
+    /// How one kind of group fared in an import. Creating groups needs Pro in
+    /// store builds; `TunnelsManager` refuses them at save time, the tunnels
+    /// are imported either way, and the summary alert says why groups were not.
+    private struct GroupImportCount {
+        var imported = 0
+        var neededPro = 0
+    }
+
     static func importFromFile(urls: [URL], into tunnelsManager: TunnelsManager, sourceVC: AnyObject?, errorPresenterType: ErrorPresenterProtocol.Type, completionHandler: (() -> Void)? = nil) {
         guard !urls.isEmpty else {
             completionHandler?()
@@ -73,10 +81,13 @@ class TunnelImporter {
         dispatchGroup.notify(queue: .main) {
             tunnelsManager.addMultiple(tunnelConfigurations: configs.compactMap { $0 }) { numberSuccessful, lastAddError in
                 // After tunnels are imported, import failover groups, then tunnel-in-tunnel groups
-                importFailoverGroups(failoverGroups, into: tunnelsManager) { groupsImported in
-                    importTunnelInTunnelGroups(tunnelInTunnelGroups, into: tunnelsManager) { titGroupsImported in
-                        let allGroupsOK = (failoverGroups.isEmpty || groupsImported == failoverGroups.count)
-                            && (tunnelInTunnelGroups.isEmpty || titGroupsImported == tunnelInTunnelGroups.count)
+                importFailoverGroups(failoverGroups, into: tunnelsManager) { failoverCount in
+                    importTunnelInTunnelGroups(tunnelInTunnelGroups, into: tunnelsManager) { titCount in
+                        let groupsImported = failoverCount.imported
+                        let titGroupsImported = titCount.imported
+                        let allGroupsOK = groupsImported == failoverGroups.count && titGroupsImported == tunnelInTunnelGroups.count
+                        // Groups the save-time Pro check refused; the tunnels were imported regardless.
+                        let groupsNeedPro = failoverCount.neededPro + titCount.neededPro > 0
                         if !configs.isEmpty && numberSuccessful == configs.count && allGroupsOK {
                             completionHandler?()
                             return
@@ -91,7 +102,7 @@ class TunnelImporter {
                                 if !tunnelInTunnelGroups.isEmpty {
                                     message += "\n" + tr(format: "alertImportedTunnelInTunnelGroupsMessage (%1$d of %2$d)", titGroupsImported, tunnelInTunnelGroups.count)
                                 }
-                                if !ProEntitlement.isUnlocked && !(failoverGroups.isEmpty && tunnelInTunnelGroups.isEmpty) {
+                                if groupsNeedPro {
                                     message += "\n" + tr("alertImportedGroupsNeedProMessage")
                                 }
                                 alertText = (title: tr(format: "alertImportedFromZipTitle (%d)", numberSuccessful),
@@ -100,8 +111,12 @@ class TunnelImporter {
                                 alertText = lastFileImportErrorText ?? lastAddError?.alertText
                             }
                         } else {
+                            var message = tr(format: "alertImportedFromMultipleFilesMessage (%1$d of %2$d)", numberSuccessful, configs.count)
+                            if groupsNeedPro {
+                                message += "\n" + tr("alertImportedGroupsNeedProMessage")
+                            }
                             alertText = (title: tr(format: "alertImportedFromMultipleFilesTitle (%d)", numberSuccessful),
-                                         message: tr(format: "alertImportedFromMultipleFilesMessage (%1$d of %2$d)", numberSuccessful, configs.count))
+                                         message: message)
                         }
                         if let alertText = alertText {
                             errorPresenterType.showErrorAlert(title: alertText.title, message: alertText.message, from: sourceVC, onPresented: completionHandler)
@@ -114,14 +129,12 @@ class TunnelImporter {
         }
     }
 
-    private static func importTunnelInTunnelGroups(_ groups: [TunnelInTunnelGroupConfig], into tunnelsManager: TunnelsManager, completionHandler: @escaping (Int) -> Void) {
-        // Creating groups needs Pro in store builds; the tunnels themselves
-        // are imported either way and the summary alert says why groups were not.
-        guard !groups.isEmpty, ProEntitlement.isUnlocked else {
-            completionHandler(0)
+    private static func importTunnelInTunnelGroups(_ groups: [TunnelInTunnelGroupConfig], into tunnelsManager: TunnelsManager, completionHandler: @escaping (GroupImportCount) -> Void) {
+        guard !groups.isEmpty else {
+            completionHandler(GroupImportCount())
             return
         }
-        var successCount = 0
+        var count = GroupImportCount()
         var remaining = groups.count
         for group in groups {
             // A member's .conf may have failed to import (or be absent from the
@@ -131,7 +144,7 @@ class TunnelImporter {
                 wg_log(.error, message: "Cannot import tunnel-in-tunnel group '\(group.name)': missing member tunnel(s) \(missing.joined(separator: ", "))")
                 remaining -= 1
                 if remaining == 0 {
-                    completionHandler(successCount)
+                    completionHandler(count)
                 }
                 continue
             }
@@ -143,24 +156,26 @@ class TunnelImporter {
             ) { result in
                 switch result {
                 case .success:
-                    successCount += 1
+                    count.imported += 1
+                case .failure(.proFeatureLocked):
+                    count.neededPro += 1
                 case .failure(let error):
                     wg_log(.error, message: "Failed to import tunnel-in-tunnel group '\(group.name)': \(error)")
                 }
                 remaining -= 1
                 if remaining == 0 {
-                    completionHandler(successCount)
+                    completionHandler(count)
                 }
             }
         }
     }
 
-    private static func importFailoverGroups(_ groups: [FailoverGroupConfig], into tunnelsManager: TunnelsManager, completionHandler: @escaping (Int) -> Void) {
-        guard !groups.isEmpty, ProEntitlement.isUnlocked else {
-            completionHandler(0)
+    private static func importFailoverGroups(_ groups: [FailoverGroupConfig], into tunnelsManager: TunnelsManager, completionHandler: @escaping (GroupImportCount) -> Void) {
+        guard !groups.isEmpty else {
+            completionHandler(GroupImportCount())
             return
         }
-        var successCount = 0
+        var count = GroupImportCount()
         var remaining = groups.count
 
         for group in groups {
@@ -172,7 +187,7 @@ class TunnelImporter {
                 wg_log(.error, message: "Cannot import failover group '\(group.name)': missing member tunnel(s) \(missing.joined(separator: ", "))")
                 remaining -= 1
                 if remaining == 0 {
-                    completionHandler(successCount)
+                    completionHandler(count)
                 }
                 continue
             }
@@ -200,13 +215,15 @@ class TunnelImporter {
             ) { result in
                 switch result {
                 case .success:
-                    successCount += 1
+                    count.imported += 1
+                case .failure(.proFeatureLocked):
+                    count.neededPro += 1
                 case .failure(let error):
                     wg_log(.error, message: "Failed to import failover group '\(group.name)': \(error)")
                 }
                 remaining -= 1
                 if remaining == 0 {
-                    completionHandler(successCount)
+                    completionHandler(count)
                 }
             }
         }

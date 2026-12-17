@@ -277,6 +277,11 @@ extension TunnelsManager {
     }
 
     func addGroup(spec: TunnelGroupSpec, completionHandler: @escaping (Result<TunnelContainer, TunnelsManagerError>) -> Void) {
+        // Before anything else, so a refused group leaves no keychain items behind.
+        if let proError = proLockedError(for: .createGroup(spec.groupKind.proFeature)) {
+            completionHandler(.failure(proError))
+            return
+        }
         if let validationError = spec.validate() {
             wg_log(.error, message: "\(spec.groupKind.displayName): \(validationError)")
             let error: TunnelsManagerError = spec.name.isEmpty ? .tunnelNameEmpty : .groupConfigurationInvalid(groupName: spec.name)
@@ -369,6 +374,10 @@ extension TunnelsManager {
     }
 
     func modifyGroup(tunnel: TunnelContainer, spec: TunnelGroupSpec, completionHandler: @escaping (TunnelsManagerError?) -> Void) {
+        if let proError = proLockedError(for: .changeGroup(spec.groupKind.proFeature)) {
+            completionHandler(proError)
+            return
+        }
         if let validationError = spec.validate() {
             wg_log(.error, message: "\(spec.groupKind.displayName): \(validationError)")
             let error: TunnelsManagerError = spec.name.isEmpty ? .tunnelNameEmpty : .groupConfigurationInvalid(groupName: spec.name)
