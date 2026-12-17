@@ -1062,8 +1062,8 @@ extension PacketTunnelProvider {
         guard NotificationSettings.isDisconnectNotificationEnabled else { return }
 
         let content = UNMutableNotificationContent()
-        content.title = NSLocalizedString("notificationTitleDisconnected", comment: "")
-        content.body = String(format: NSLocalizedString("notificationBodyDisconnected (%@)", comment: ""), tunnelName)
+        content.title = NSLocalizedString("notificationTitleDisconnected", bundle: .text, comment: "")
+        content.body = String(format: NSLocalizedString("notificationBodyDisconnected (%@)", bundle: .text, comment: ""), tunnelName)
         content.sound = .default
 
         let request = UNNotificationRequest(identifier: "vpn-disconnect-\(UUID().uuidString)", content: content, trigger: nil)
@@ -1078,8 +1078,8 @@ extension PacketTunnelProvider {
         guard NotificationSettings.isFailoverNotificationEnabled else { return }
 
         let content = UNMutableNotificationContent()
-        content.title = NSLocalizedString("notificationTitleFailover", comment: "")
-        content.body = String(format: NSLocalizedString("notificationBodyFailover (%1$@ to %2$@)", comment: ""), fromName, toName)
+        content.title = NSLocalizedString("notificationTitleFailover", bundle: .text, comment: "")
+        content.body = String(format: NSLocalizedString("notificationBodyFailover (%1$@ to %2$@)", bundle: .text, comment: ""), fromName, toName)
         content.sound = .default
 
         let request = UNNotificationRequest(identifier: "vpn-failover-\(UUID().uuidString)", content: content, trigger: nil)
@@ -1094,8 +1094,8 @@ extension PacketTunnelProvider {
         guard NotificationSettings.isFailoverNotificationEnabled else { return }
 
         let content = UNMutableNotificationContent()
-        content.title = NSLocalizedString("notificationTitleFailback", comment: "")
-        content.body = String(format: NSLocalizedString("notificationBodyFailback (%@)", comment: ""), name)
+        content.title = NSLocalizedString("notificationTitleFailback", bundle: .text, comment: "")
+        content.body = String(format: NSLocalizedString("notificationBodyFailback (%@)", bundle: .text, comment: ""), name)
         content.sound = .default
 
         let request = UNNotificationRequest(identifier: "vpn-failback-\(UUID().uuidString)", content: content, trigger: nil)
@@ -1110,8 +1110,8 @@ extension PacketTunnelProvider {
         guard NotificationSettings.isCaptivePortalNotificationEnabled else { return }
 
         let content = UNMutableNotificationContent()
-        content.title = NSLocalizedString("notificationTitleCaptivePortal", comment: "")
-        content.body = NSLocalizedString("notificationBodyCaptivePortal", comment: "")
+        content.title = NSLocalizedString("notificationTitleCaptivePortal", bundle: .text, comment: "")
+        content.body = NSLocalizedString("notificationBodyCaptivePortal", bundle: .text, comment: "")
         content.sound = .default
         content.categoryIdentifier = NotificationSettings.captivePortalCategoryIdentifier
 

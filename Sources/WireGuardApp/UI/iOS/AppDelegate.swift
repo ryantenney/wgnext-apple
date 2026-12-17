@@ -20,6 +20,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
         // Store builds only; a no-op without the STORE_GATING condition.
         ProEntitlement.shared.start()
+        ProEntitlement.shared.resolveTestEnvironment { isTestEnvironment in
+            DebugLanguage.reconcile(isMenuAvailable: isTestEnvironment)
+        }
 
         let notificationCenter = UNUserNotificationCenter.current()
         notificationCenter.delegate = self

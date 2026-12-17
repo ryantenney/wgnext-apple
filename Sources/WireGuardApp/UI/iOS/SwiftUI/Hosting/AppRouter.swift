@@ -15,6 +15,9 @@ import NetworkExtension
 final class AppRouter: NSObject, ObservableObject {
     let theme: AppTheme
     @Published var store: TunnelStore?
+    @Published var isDebugMenuRevealed = DebugMenu.isRevealed {
+        didSet { DebugMenu.isRevealed = isDebugMenuRevealed }
+    }
 
     weak var hostController: UIViewController?
     weak var splitViewController: UISplitViewController?
@@ -428,6 +431,18 @@ final class AppRouter: NSObject, ObservableObject {
     /// Licence and copyright notices for WGnext and the components it ships.
     func showAcknowledgements() {
         pushOnSettings(AcknowledgementsViewController())
+    }
+
+    /// Hidden settings for testers; see `DebugMenu`.
+    func showDebugMenu() {
+        let controller = ThemedHostingController(rootView: AnyView(wrap(DebugMenuView())))
+        controller.navigationItem.title = "Debug"
+        pushOnSettings(controller)
+    }
+
+    func hideDebugMenu() {
+        isDebugMenuRevealed = false
+        settingsNavigationController?.popToRootViewController(animated: true)
     }
 
     // MARK: - Detail-screen routes

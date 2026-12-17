@@ -18,6 +18,7 @@ struct SettingsView: View {
     @State private var defaultSensitivity = FailoverDefaults.sensitivity
     @State private var recordSessionHistory = SessionHistoryStore.isRecordingEnabled
     @State private var mapHomeAtLaunch = MapHomeSettings.isShownAtLaunch
+    @State private var versionTaps = 0
 
     var body: some View {
         ZStack {
@@ -33,6 +34,9 @@ struct SettingsView: View {
                     mapHomeSection
                     dataAndLogsSection
                     aboutSection
+                    if router.isDebugMenuRevealed && DebugMenu.isAvailable {
+                        debugSection
+                    }
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 8)
@@ -227,7 +231,7 @@ struct SettingsView: View {
     private var aboutSection: some View {
         section(tr("settingsSectionTitleAbout")) {
             GroupedCard {
-                KeyValueRow(key: tr("settingsViewVersion"), value: appVersion)
+                KeyValueRow(key: tr("settingsViewVersion"), value: appVersion, onCopy: countVersionTap)
                 RowDivider()
                 KeyValueRow(key: tr("settingsViewGoBackend"), value: WIREGUARD_GO_VERSION)
                 RowDivider()
@@ -235,6 +239,26 @@ struct SettingsView: View {
                 RowDivider()
                 DisclosureRow(title: tr("settingsAcknowledgementsButtonTitle")) { router.showAcknowledgements() }
             }
+        }
+    }
+
+    // MARK: - Debug (test installs only)
+
+    private var debugSection: some View {
+        section("Debug") {
+            GroupedCard {
+                DisclosureRow(title: "Debug menu") { router.showDebugMenu() }
+            }
+        }
+    }
+
+    private func countVersionTap() {
+        guard DebugMenu.isAvailable, !router.isDebugMenuRevealed else { return }
+        versionTaps += 1
+        if versionTaps >= DebugMenu.tapsToReveal {
+            versionTaps = 0
+            router.isDebugMenuRevealed = true
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
         }
     }
 

@@ -29,7 +29,7 @@ struct VPNStatusEntry: TimelineEntry {
 struct VPNStatusProvider: TimelineProvider {
     func placeholder(in context: Context) -> VPNStatusEntry {
         VPNStatusEntry(
-            date: Date(), state: .disconnected, tunnelName: NSLocalizedString("widgetPreviewTunnelName", comment: ""), connectedAt: nil,
+            date: Date(), state: .disconnected, tunnelName: NSLocalizedString("widgetPreviewTunnelName", bundle: .text, comment: ""), connectedAt: nil,
             isOnDemandEnabled: false, hasOnDemandRules: false,
             txBytes: nil, rxBytes: nil, txRate: nil, rxRate: nil,
             activeConfigName: nil, lastHandshakeTime: nil, trafficSamples: [],
@@ -48,7 +48,7 @@ struct VPNStatusProvider: TimelineProvider {
                 )
             }
             completion(VPNStatusEntry(
-                date: Date(), state: .connected, tunnelName: NSLocalizedString("widgetPreviewTunnelName", comment: ""),
+                date: Date(), state: .connected, tunnelName: NSLocalizedString("widgetPreviewTunnelName", bundle: .text, comment: ""),
                 connectedAt: Date().addingTimeInterval(-3600),
                 isOnDemandEnabled: true, hasOnDemandRules: true,
                 txBytes: 154_200_000, rxBytes: 892_100_000,
@@ -361,7 +361,7 @@ struct VPNStatusWidgetView: View {
         HStack(spacing: 3) {
             Image(systemName: "bolt.fill")
                 .font(.system(size: 8))
-            Text(NSLocalizedString(entry.isOnDemandEnabled ? "widgetOnDemandActive" : "widgetOnDemandConfigured", comment: ""))
+            Text(NSLocalizedString(entry.isOnDemandEnabled ? "widgetOnDemandActive" : "widgetOnDemandConfigured", bundle: .text, comment: ""))
                 .font(.system(.caption2, design: .monospaced))
         }
         .foregroundColor(WidgetPalette.armed)
@@ -369,10 +369,10 @@ struct VPNStatusWidgetView: View {
 
     var statusText: String {
         switch entry.state {
-        case .connected: return NSLocalizedString("widgetStatusConnected", comment: "")
-        case .connecting: return NSLocalizedString("widgetStatusConnecting", comment: "")
-        case .disconnected: return NSLocalizedString(entry.hasOnDemandRules ? "widgetStatusArmed" : "widgetStatusDisconnected", comment: "")
-        case .disconnecting: return NSLocalizedString("widgetStatusDisconnecting", comment: "")
+        case .connected: return NSLocalizedString("widgetStatusConnected", bundle: .text, comment: "")
+        case .connecting: return NSLocalizedString("widgetStatusConnecting", bundle: .text, comment: "")
+        case .disconnected: return NSLocalizedString(entry.hasOnDemandRules ? "widgetStatusArmed" : "widgetStatusDisconnected", bundle: .text, comment: "")
+        case .disconnecting: return NSLocalizedString("widgetStatusDisconnecting", bundle: .text, comment: "")
         }
     }
 
@@ -395,8 +395,8 @@ struct WireGuardStatusWidget: Widget {
         StaticConfiguration(kind: kind, provider: VPNStatusProvider()) { entry in
             VPNStatusWidgetView(entry: entry)
         }
-        .configurationDisplayName(NSLocalizedString("widgetGalleryTitle", comment: ""))
-        .description(NSLocalizedString("widgetGalleryDescription", comment: ""))
+        .configurationDisplayName(NSLocalizedString("widgetGalleryTitle", bundle: .text, comment: ""))
+        .description(NSLocalizedString("widgetGalleryDescription", bundle: .text, comment: ""))
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

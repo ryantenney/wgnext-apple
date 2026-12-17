@@ -338,6 +338,7 @@ targets:
       - path: Sources/Shared/VPNTrafficData.swift
       - path: Sources/Shared/IPDiscoverySettings.swift
       - path: Sources/Shared/AppearanceStore.swift
+      - path: Sources/Shared/DebugLanguage.swift
     dependencies:
       - sdk: SwiftUI.framework
       - sdk: WidgetKit.framework
@@ -487,6 +488,7 @@ targets:
       - path: Sources/WireGuardKit/WarmSpareSettings.swift
       - path: Sources/WireGuardKit/OnDemandRule.swift
       - path: Sources/WireGuardApp/Store/ProAccess.swift
+      - path: Sources/Shared/DebugLanguage.swift
       - path: Sources/WireGuardApp/UI/iOS/SwiftUI/Model/OnboardingFlow.swift
     settings:
       base:

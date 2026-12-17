@@ -278,6 +278,13 @@ See `DESIGN-pro-unlock.md`. The App Store build sells one non-consumable that un
 - A new Pro feature needs a `ProFeature` case (title/detail/symbol in `ProFeature+Display.swift`) and a `requirePro` call at its entry point
 - `-ProForceLocked YES` launch argument makes a sandbox build of a gated build behave like production
 
+## Debug Menu (iOS)
+
+Hidden settings for testers, currently an app language picker. Tap the version row in Settings > About seven times. Reachable only in test installs (`DebugMenu.isAvailable`, the same sandbox check as Pro): TestFlight's internal and external groups and the App Store share one binary, so it cannot be limited to one tester group.
+
+- `Sources/WireGuardApp/UI/iOS/SwiftUI/Screens/DebugMenuView.swift` — `DebugMenu` (availability) and the screen. Its text is English only and stays out of the string tables on purpose
+- `Sources/Shared/DebugLanguage.swift` — stores the choice in `AppleLanguages` (app, applied at launch) and in the app group for the widget and the network extension, which must look text up with `NSLocalizedString(_, bundle: .text, comment:)`. `reconcile` at launch drops the choice outside test installs
+
 ## Testing
 
 - Simulator uses `MockTunnels` (see `Sources/WireGuardApp/Tunnel/MockTunnels.swift`)

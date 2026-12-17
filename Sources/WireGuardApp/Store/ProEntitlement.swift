@@ -72,7 +72,9 @@ final class ProEntitlement: ObservableObject {
     let productIdentifier = ProAccessPolicy.productIdentifier(bundleIdentifier: Bundle.main.bundleIdentifier)
 
     private var hasPurchase: Bool
-    private var isTestEnvironment: Bool
+    /// The app was not installed from the App Store: TestFlight, development,
+    /// simulator, or App Review.
+    private(set) var isTestEnvironment: Bool
     private let forceLocked: Bool
     private var product: StoreKit.Product?
     private var updatesTask: Task<Void, Never>?
@@ -254,6 +256,20 @@ final class ProEntitlement: ObservableObject {
         await MainActor.run {
             self.isTestEnvironment = true
             self.recomputeAccess()
+        }
+    }
+
+    /// Calls back on the main queue once both environment signals are in, for
+    /// decisions that must not mistake a test install for an App Store one.
+    /// Ungated builds never ask StoreKit and answer from the receipt name.
+    func resolveTestEnvironment(_ completion: @escaping (Bool) -> Void) {
+        guard ProEntitlement.isGatingCompiled else {
+            completion(isTestEnvironment)
+            return
+        }
+        Task { @MainActor in
+            await self.refreshEnvironment()
+            completion(self.isTestEnvironment)
         }
     }
 
