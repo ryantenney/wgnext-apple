@@ -141,11 +141,11 @@ class FailoverGroupEditTableViewController: UITableViewController {
     @objc private func saveTapped() {
         let trimmedName = groupName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else {
-            showError("Please enter a name for the failover group.")
+            showError(tr("failoverGroupErrorNameRequired"))
             return
         }
         guard selectedTunnelNames.count >= 2 else {
-            showError("A failover group needs at least 2 tunnels.")
+            showError(tr("macFailoverGroupErrorNeedsTwo"))
             return
         }
 
@@ -534,7 +534,7 @@ class FailoverGroupEditTableViewController: UITableViewController {
     private func presentTunnelPicker() {
         let unusedTunnels = availableTunnelNames.filter { !selectedTunnelNames.contains($0) }
         guard !unusedTunnels.isEmpty else {
-            showError("All available tunnels are already in this group.")
+            showError(tr("macFailoverGroupErrorAllTunnelsUsed"))
             return
         }
 
@@ -683,7 +683,7 @@ class TunnelPickerTableViewController: UITableViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = tr("failoverGroupAddTunnelsTitle")
-        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Add", style: .done, target: self, action: #selector(addTapped))
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: tr("failoverGroupAddButtonTitle"), style: .done, target: self, action: #selector(addTapped))
         updateAddButton()
     }
 

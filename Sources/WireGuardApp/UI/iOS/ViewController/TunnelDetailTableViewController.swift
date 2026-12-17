@@ -544,20 +544,20 @@ extension TunnelDetailTableViewController {
 
     private func warmSpareCell(for tableView: UITableView, at indexPath: IndexPath) -> UITableViewCell {
         let cell: ChevronCell = tableView.dequeueReusableCell(for: indexPath)
-        cell.message = "Warm Spare"
+        cell.message = tr("warmSpareTitle")
         if !tunnel.onDemandOption.supportsWarmSpare {
-            cell.detailMessage = "Requires Always On"
+            cell.detailMessage = tr("warmSpareSummaryRequiresAlwaysOn")
         } else if tunnelsManager.warmSpareSettings(for: tunnel)?.enabled == true {
-            cell.detailMessage = "On"
+            cell.detailMessage = tr("warmSpareSummaryOn")
         } else {
-            cell.detailMessage = "Off"
+            cell.detailMessage = tr("warmSpareSummaryOff")
         }
         return cell
     }
 
     private func diagnosticsCell(for tableView: UITableView, at indexPath: IndexPath) -> UITableViewCell {
         let cell: ChevronCell = tableView.dequeueReusableCell(for: indexPath)
-        cell.message = "Connection Details"
+        cell.message = tr("groupDetailConnectionDetailsTitle")
         cell.detailMessage = ""
         return cell
     }

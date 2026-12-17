@@ -195,7 +195,7 @@ final class Iperf3Client {
         case .posix(let code):
             return String(cString: strerror(code.rawValue))
         case .dns:
-            return "The server's hostname could not be resolved"
+            return tr("speedTestErrorDetailHostNotFound")
         default:
             return error.localizedDescription
         }
@@ -321,7 +321,7 @@ final class Iperf3Client {
             }
             guard let byte = data?.first else {
                 if isComplete {
-                    self.controlConnectionLost("The server closed the connection")
+                    self.controlConnectionLost(tr("speedTestErrorDetailServerClosed"))
                 }
                 return
             }
@@ -358,7 +358,7 @@ final class Iperf3Client {
                 finish(with: .failure(.serverBusy))
             }
         case Iperf3Client.stateServerError, Iperf3Client.stateServerTerminate:
-            finish(with: .failure(.protocolError("Server reported an error")))
+            finish(with: .failure(.protocolError(tr("speedTestErrorDetailServerError"))))
         default:
             // States we don't act on (e.g. TEST_END echoes); keep listening.
             readControlState()
@@ -405,7 +405,7 @@ final class Iperf3Client {
             break
         }
         guard let json = try? JSONSerialization.data(withJSONObject: params) else {
-            finish(with: .failure(.protocolError("Could not encode parameters")))
+            finish(with: .failure(.protocolError(tr("speedTestErrorDetailEncodeParameters"))))
             return
         }
         sendLengthPrefixed(json) {
@@ -670,7 +670,7 @@ final class Iperf3Client {
             "streams": streamResults
         ]
         guard let json = try? JSONSerialization.data(withJSONObject: results) else {
-            finish(with: .failure(.protocolError("Could not encode results")))
+            finish(with: .failure(.protocolError(tr("speedTestErrorDetailEncodeResults"))))
             return
         }
         sendLengthPrefixed(json) {
@@ -690,7 +690,7 @@ final class Iperf3Client {
             guard let self = self, !self.isFinished else { return }
             guard error == nil, let data = data, data.count == 4 else {
                 if self.finishSuccessfullyIfMeasured() { return }
-                self.finish(with: .failure(.protocolError("Failed to read results length")))
+                self.finish(with: .failure(.protocolError(tr("speedTestErrorDetailReadResults"))))
                 return
             }
             let length = data.reduce(UInt32(0)) { ($0 << 8) | UInt32($1) }

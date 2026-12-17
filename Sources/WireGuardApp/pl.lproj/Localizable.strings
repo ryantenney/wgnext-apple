@@ -408,7 +408,7 @@
 "macConfirmAndQuitAlertMessage" = "Czy chcesz zamknąć menedżera tuneli czy wyłączyć całkowicie WGnext?";
 "macConfirmAndQuitAlertInfo" = "Jeśli zamkniesz menedżera tuneli, WGnext będzie nadal dostępny z ikony w pasku menu.";
 "macConfirmAndQuitInfoWithActiveTunnel (%@)" = "Jeśli zamkniesz menedżera tuneli, WGnext będzie nadal dostępny z ikony w pasku menu.\n\nZauważ, że jeśli opuścisz WGnext całkowicie aktywny tunel („%@”) pozostanie aktywny, dopóki nie wyłączysz go z tej aplikacji lub przez panel sieci w ustawieniach systemowych.";
-"macConfirmAndQuitAlertQuitWGnext" = "Wyjdź z programu WGnext";
+"macConfirmAndQuitAlertQuitWireGuard" = "Wyjdź z programu WGnext";
 "macConfirmAndQuitAlertCloseWindow" = "Zamknij menedżera tuneli";
 
 "macAppExitingWithActiveTunnelMessage" = "WGnext jest wyłączany wraz z aktywnym tunelem";

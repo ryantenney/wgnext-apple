@@ -663,13 +663,13 @@ private func prettyBytes(_ bytes: UInt64) -> String {
     case 0..<1024:
         return "\(bytes) B"
     case 1024 ..< (1024 * 1024):
-        return String(format: "%.2f", Double(bytes) / 1024) + " KiB"
+        return String.localizedStringWithFormat("%.2f", Double(bytes) / 1024) + " KiB"
     case 1024 ..< (1024 * 1024 * 1024):
-        return String(format: "%.2f", Double(bytes) / (1024 * 1024)) + " MiB"
+        return String.localizedStringWithFormat("%.2f", Double(bytes) / (1024 * 1024)) + " MiB"
     case 1024 ..< (1024 * 1024 * 1024 * 1024):
-        return String(format: "%.2f", Double(bytes) / (1024 * 1024 * 1024)) + " GiB"
+        return String.localizedStringWithFormat("%.2f", Double(bytes) / (1024 * 1024 * 1024)) + " GiB"
     default:
-        return String(format: "%.2f", Double(bytes) / (1024 * 1024 * 1024 * 1024)) + " TiB"
+        return String.localizedStringWithFormat("%.2f", Double(bytes) / (1024 * 1024 * 1024 * 1024)) + " TiB"
     }
 }
 

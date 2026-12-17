@@ -1,5 +1,6 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND GPL-3.0-or-later
 // Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
+// Portions Copyright © 2026 Ryan Tenney.
 // Generic alert action names
 
 
@@ -139,9 +140,9 @@
 "tunnelHandshakeTimestampSystemClockBackward" = "(Systemuhr zurückgestellt)";
 "tunnelHandshakeTimestampAgo (%@)" = "vor %@";
 "tunnelHandshakeTimestampYear (%d)" = "%d Jahr";
-"tunnelHandshakeTimestampYears (%d)" = "%d Jahre";
+"tunnelHandshakeTimestampYears (%d)" = "%d Jahren";
 "tunnelHandshakeTimestampDay (%d)" = "%d Tag";
-"tunnelHandshakeTimestampDays (%d)" = "%d Tage";
+"tunnelHandshakeTimestampDays (%d)" = "%d Tagen";
 "tunnelHandshakeTimestampHour (%d)" = "%d Stunde";
 "tunnelHandshakeTimestampHours (%d)" = "%d Stunden";
 "tunnelHandshakeTimestampMinute (%d)" = "%d Minute";
@@ -173,7 +174,7 @@
 
 /* Any one of the following alert messages can go with the above title */
 "alertInvalidPeerMessagePublicKeyRequired" = "Der öffentliche Schlüssel des Peers wird benötigt";
-"alertInvalidPeerMessagePublicKeyInvalid" = "Der private Schlüssel des Peers muss ein 32-Byte-Schlüssel in base64-Kodierung sein";
+"alertInvalidPeerMessagePublicKeyInvalid" = "Der öffentliche Schlüssel des Peers muss ein 32-Byte-Schlüssel in base64-Kodierung sein";
 "alertInvalidPeerMessagePreSharedKeyInvalid" = "Der mit dem Peer geteilte Schlüssel muss ein 32-Byte-Schlüssel in base64-Kodierung sein";
 "alertInvalidPeerMessageAllowedIPsInvalid" = "Erlaubte IPs des Teilnehmers müssen eine Liste kommaseparierter IP-Adressen sein, optional in CIDR-Notation";
 "alertInvalidPeerMessageEndpointInvalid" = "Der Endpunkt des Peers muss dem Format 'host:port' oder '[host]:port' entsprechen";
@@ -249,7 +250,7 @@
 // Tunnel management error alerts
 
 "alertTunnelActivationFailureTitle" = "Aktivierungsfehler";
-"alertTunnelActivationFailureMessage" = "Der Tunnel konnte nicht aktiviert werden. Bitte stelle sicher, dass du mit dem Internet verbunden bist.";
+"alertTunnelActivationFailureMessage" = "Der Tunnel konnte nicht aktiviert werden. Bitte stellen Sie sicher, dass Sie mit dem Internet verbunden sind.";
 "alertTunnelActivationSavedConfigFailureMessage" = "Tunnelinformationen konnten nicht von der gespeicherten Konfiguration abgerufen werden.";
 "alertTunnelActivationBackendFailureMessage" = "Die Go-Backend-Bibliothek kann nicht aktiviert werden.";
 "alertTunnelActivationFileDescriptorFailureMessage" = "TUN Dateideskriptor kann nicht ermittelt werden.";
@@ -408,11 +409,11 @@
 "macConfirmAndQuitAlertMessage" = "Möchten Sie den Tunnelmanager schließen oder WGnext ganz beenden?";
 "macConfirmAndQuitAlertInfo" = "Wenn Sie den Tunnelmanager schließen, wird WGnext weiterhin über das Symbol in der Menüleiste zur Verfügung stehen.";
 "macConfirmAndQuitInfoWithActiveTunnel (%@)" = "Wenn Sie den Tunnelmanager schließen, wird WGnext weiterhin über das Symbol in der Menüleiste zur Verfügung stehen.\n\nBeachten Sie, dass der derzeit aktive Tunnel ('%@') weiterhin aktiv bleibt (auch wenn Sie WGnext ganz beenden), bis Sie ihn von dieser Anwendung oder über das Netzwerk-Panel in den Systemeinstellungen deaktivieren.";
-"macConfirmAndQuitAlertQuitWGnext" = "WGnext beenden";
+"macConfirmAndQuitAlertQuitWireGuard" = "WGnext beenden";
 "macConfirmAndQuitAlertCloseWindow" = "Tunnelverwaltung schließen";
 
 "macAppExitingWithActiveTunnelMessage" = "WGnext wird beendet, mit einem aktiven Tunnel";
-"macAppExitingWithActiveTunnelInfo" = "Der Tunnel bleibt nach dem Beenden aktiv. Sie können ihn deaktivieren, indem Sie diese Anwendung erneut öffnen oder in den Systemeinstellungen unter \"Netzwerk\" aktivieren.";
+"macAppExitingWithActiveTunnelInfo" = "Der Tunnel bleibt nach dem Beenden aktiv. Sie können ihn deaktivieren, indem Sie diese Anwendung erneut öffnen, oder in den Systemeinstellungen unter \"Netzwerk\".";
 
 // Mac tooltip
 
@@ -442,3 +443,1175 @@
 
 "donateLink" = "♥ Spende an das WireGuard Projekt";
 "macTunnelsMenuTitle" = "Tunnels";
+
+// Tunnels list UI
+
+"tunnelListCaptionOnDemand" = "On-Demand";
+
+// Tunnels list alerts
+
+"alertImportedFailoverGroupsMessage (%1$d of %2$d)" = "%1$d von %2$d Failover-Gruppen erstellt";
+"alertImportedTunnelInTunnelGroupsMessage (%1$d of %2$d)" = "%1$d von %2$d Tunnel-in-Tunnel-Gruppen erstellt";
+
+// Tunnel detail and edit UI
+
+"tunnelStatusAddendumOnDemand" = " (On-Demand)";
+"tunnelStatusOnDemandDisabled" = "On-Demand deaktiviert";
+"tunnelStatusAddendumOnDemandEnabled" = ", On-Demand aktiviert";
+"tunnelStatusAddendumOnDemandDisabled" = ", On-Demand deaktiviert";
+"macToggleStatusButtonEnableOnDemand" = "On-Demand aktivieren";
+"macToggleStatusButtonDisableOnDemand" = "On-Demand deaktivieren";
+"macToggleStatusButtonDisableOnDemandDeactivate" = "On-Demand und Tunnel deaktivieren";
+"tunnelInterfaceExcludedIPs" = "Ausgeschlossene IPs";
+"tunnelInterfaceExcludeLocalNetwork" = "Lokales Netzwerk ausschließen";
+"tunnelInterfaceExcludeLocalNetworkEnabled" = "Ein";
+"tunnelSectionTitleBypass" = "Tunnel umgehen";
+"tunnelSectionFooterBypass" = "Datenverkehr zu ausgeschlossenen IPs umgeht den Tunnel. „Lokales Netzwerk ausschließen“ nimmt auch das direkt verbundene Netzwerk und dessen Router aus und passt sich bei jedem Netzwerkwechsel an.";
+"tunnelDiscoveredIP" = "Öffentliche IP";
+"tunnelOnDemandSSIDTextFieldPlaceholder" = "SSID";
+"tunnelOnDemandOptionCustomRules" = "Eigene Regeln";
+"tunnelOnDemandRuleKey (%d)" = "Regel %d";
+"tunnelOnDemandRuleSummary (%1$@ %2$@)" = "%1$@ → %2$@";
+"tunnelOnDemandRuleAnyNetwork" = "Beliebiges Netzwerk";
+"tunnelOnDemandRuleSSIDs (%@)" = "SSID %@";
+"tunnelOnDemandRuleSearchDomains (%@)" = "Suchdomain %@";
+"tunnelOnDemandRuleDNSServers (%@)" = "DNS-Server %@";
+"tunnelOnDemandRuleProbe (%@)" = "%@ erreichbar";
+"tunnelOnDemandRuleActionConnect" = "Verbinden";
+"tunnelOnDemandRuleActionDisconnect" = "Trennen";
+"tunnelOnDemandRuleActionIgnore" = "Nicht ändern";
+"tunnelOnDemandRuleActionEvaluate (%@)" = "Je nach Domain: %@";
+"tunnelOnDemandRuleConnectDomains (%@)" = "verbinden für %@";
+"tunnelOnDemandRuleNeverConnectDomains (%@)" = "nie für %@";
+"tunnelOnDemandCustomRulesFooter" = "Eigene Regeln werden in der Konfigurationsdatei als [OnDemand]-Abschnitte gespeichert.";
+"tunnelOnDemandUseSimpleSettings" = "Durch einfache Einstellungen ersetzen";
+
+// Group on-demand rules
+
+"groupOnDemandCustomRulesFooter" = "Diese Gruppe verwendet eigene On-Demand-Regeln. Sie können sie unter „Erweiterte Regeln“ bearbeiten.";
+"groupOnDemandMemberRulesIgnored (%@)" = "[OnDemand]-Abschnitte in den Konfigurationen der Mitglieder (%@) gelten innerhalb der Gruppe nicht; stattdessen werden die On-Demand-Einstellungen der Gruppe verwendet.";
+"macGroupOnDemandRulesLabel" = "Erweiterte On-Demand-Regeln:";
+"macGroupOnDemandRulesHint" = "Optional. [OnDemand]-Abschnitte in derselben Schreibweise wie in einer Tunnelkonfiguration. Falls vorhanden, ersetzen sie die On-Demand-Einstellungen oben; leer lassen, um diese zu verwenden.";
+"macGroupOnDemandRulesOnlySections" = "Hier sind nur [OnDemand]-Abschnitte zulässig, die jeweils mit einer Zeile [OnDemand] beginnen.";
+"macAlertGroupOnDemandUnexpectedSection (%@)" = "Unerwarteter Abschnitt „%@“";
+
+// On-demand rule editor (iOS)
+
+"tunnelOnDemandAdvancedRules" = "Erweiterte Regeln…";
+"tunnelOnDemandRuleCount (%d)" = "%d Regel";
+"tunnelOnDemandRuleCounts (%d)" = "%d Regeln";
+"tunnelOnDemandRuleListViewTitle" = "On-Demand-Regeln";
+"tunnelOnDemandRuleListSectionTitle" = "Regeln";
+"tunnelOnDemandRuleListAddRule" = "Regel hinzufügen";
+"tunnelOnDemandRuleListFooter" = "Bei jedem Netzwerkwechsel entscheidet die erste zutreffende Regel. Tippen Sie auf „Bearbeiten“, um Regeln umzusortieren oder zu löschen.";
+"tunnelOnDemandRuleListEmptyFooter" = "Ohne Regeln ist On-Demand ausgeschaltet.";
+"tunnelOnDemandRuleListNoCatchAllFooter" = "Auf manche Netzwerke trifft keine dieser Regeln zu. Damit auch dort eindeutig ist, was passiert, sollte die Liste mit einer Regel für beliebige Netzwerke enden.";
+"tunnelOnDemandRuleWarningUnreachable" = "Wird nie verwendet: Frühere Regeln decken bereits alle Netzwerke ab, auf die diese Regel zutreffen könnte.";
+"tunnelOnDemandRuleWarningUnsupportedInterface (%@)" = "Wird auf diesem Gerät nicht verwendet, da es keine %@-Schnittstelle hat.";
+"tunnelOnDemandRuleReadOnlyNote" = "Regel nach Domain: kann verschoben oder gelöscht, hier aber noch nicht bearbeitet werden.";
+"tunnelOnDemandRuleNewViewTitle" = "Neue Regel";
+"tunnelOnDemandRuleEditViewTitle" = "Regel bearbeiten";
+"tunnelOnDemandRuleViewTitle" = "Regel";
+"tunnelOnDemandRuleSectionAction" = "Aktion";
+"tunnelOnDemandRuleSectionInterface" = "Schnittstelle";
+"tunnelOnDemandRuleSectionSearchDomains" = "DNS-Suchdomains";
+"tunnelOnDemandRuleSectionDNSServers" = "DNS-Server";
+"tunnelOnDemandRuleSectionProbe" = "Prüf-URL";
+"tunnelOnDemandRuleActionPerDomain" = "Je nach Domain (EvaluateConnection)";
+"tunnelOnDemandRuleActionConnectFooter" = "Startet den Tunnel in passenden Netzwerken.";
+"tunnelOnDemandRuleActionDisconnectFooter" = "Beendet den Tunnel in passenden Netzwerken und lässt ihn ausgeschaltet.";
+"tunnelOnDemandRuleActionIgnoreFooter" = "Lässt den Tunnel in passenden Netzwerken unverändert, ob verbunden oder nicht.";
+"tunnelOnDemandRuleInterfaceAny" = "Beliebig";
+"tunnelOnDemandRuleInterfaceNonWiFiFooter" = "Wird als NonWiFi gespeichert, was in der macOS-App LAN bedeutet.";
+"tunnelOnDemandRuleInterfaceCellularFooter" = "Wird als Cellular gespeichert. Die macOS-App ignoriert diese Regel.";
+"tunnelOnDemandRuleInterfaceEthernetFooter" = "iOS kennt keine LAN-Regeln, daher wird diese Regel hier nicht verwendet. In der macOS-App gilt sie weiterhin.";
+"tunnelOnDemandRuleSSIDsFooter" = "Trifft zu, wenn eine Verbindung mit einem dieser WLANs besteht. Für beliebige Netzwerke leer lassen.";
+"tunnelOnDemandRuleSSIDsNotWiFiFooter" = "SSIDs gibt es nur im WLAN, daher trifft die Regel mit dieser Schnittstelle nie zu. Entfernen Sie die SSIDs oder wählen Sie „WLAN“ oder „Beliebig“.";
+"tunnelOnDemandRuleSearchDomainsFooter" = "Trifft zu, wenn die DNS-Suchdomains des Netzwerks eine dieser Domains enthalten. Ein vorangestelltes *. steht für beliebige Subdomains.";
+"tunnelOnDemandRuleDNSServersFooter" = "Trifft zu, wenn das Netzwerk einen dieser DNS-Server verwendet.";
+"tunnelOnDemandRuleAddSearchDomain" = "Suchdomain hinzufügen";
+"tunnelOnDemandRuleAddDNSServer" = "DNS-Server hinzufügen";
+"tunnelOnDemandRuleSearchDomainPlaceholder" = "example.com";
+"tunnelOnDemandRuleDNSServerPlaceholder" = "IP-Adresse";
+"tunnelOnDemandRuleProbeAutomatic" = "Automatisch";
+"tunnelOnDemandRuleProbeNone" = "Keine";
+"tunnelOnDemandRuleProbeCustom" = "Eigene URL";
+"tunnelOnDemandRuleProbeURLPlaceholder" = "https://example.com/";
+"tunnelOnDemandRuleProbeAutomaticConnectFooter" = "Prüft vor dem Verbinden, ob captive.apple.com erreichbar ist, damit zuerst eine WLAN-Anmeldeseite geladen werden kann.";
+"tunnelOnDemandRuleProbeAutomaticFooter" = "Nur Regeln mit der Aktion „Verbinden“ prüfen auf eine Anmeldeseite; diese Regel verwendet keine Prüfung.";
+"tunnelOnDemandRuleProbeNoneConnectFooter" = "Verbindet auch dann, wenn noch eine WLAN-Anmeldeseite aussteht. Das kann die Anmeldung verhindern.";
+"tunnelOnDemandRuleProbeNoneFooter" = "Diese Regel verwendet keine Prüfung.";
+"tunnelOnDemandRuleProbeCustomFooter" = "Die Regel trifft nur zu, wenn diese URL den HTTP-Status 200 liefert.";
+"tunnelOnDemandRuleFieldConnectDomains" = "Verbinden für Domains";
+"tunnelOnDemandRuleFieldNeverConnectDomains" = "Nie verbinden für Domains";
+"tunnelOnDemandRuleFieldDomainDNSServers" = "DNS-Server für diese Domains";
+"tunnelOnDemandRuleFieldDomainProbeURL" = "Prüf-URL für diese Domains";
+"tunnelOnDemandRuleReadOnlyFooter" = "Regeln nach Domain (EvaluateConnection) können in der App noch nicht bearbeitet werden. Sie können diese Regel aber in der Liste verschieben oder löschen.";
+"tunnelOnDemandRuleAlertInvalidTitle" = "Ungültige Regel";
+"tunnelOnDemandRuleAlertInvalidSearchDomain (%@)" = "„%@“ ist kein Domainname.";
+"tunnelOnDemandRuleAlertProbeURLEmpty" = "Geben Sie eine Prüf-URL ein oder wählen Sie „Automatisch“ oder „Keine“.";
+"allowedIPsPresetRouteAll" = "Gesamten Datenverkehr leiten (IPv4 + IPv6)";
+"allowedIPsPresetRouteIPv4Only" = "Nur gesamten IPv4-Verkehr leiten";
+"allowedIPsPresetCustom" = "Eigene";
+"allowedIPsAddRange" = "Bereich hinzufügen…";
+"allowedIPsAddRangeTitle" = "Zulässigen IP-Bereich hinzufügen";
+"allowedIPsAddRangePlaceholder" = "z. B. 10.0.0.0/24";
+"allowedIPsAddRangeInvalid" = "Ungültiger CIDR-Bereich";
+
+// Error alerts while creating / editing a tunnel configuration
+
+"alertInvalidInterfaceMessageExcludedIPsInvalid" = "Die ausgeschlossenen IPs der Schnittstelle müssen eine Liste von kommaseparierten IP-Adressen sein, optional in CIDR-Notation";
+"alertInvalidInterfaceMessageExcludeLocalNetworkInvalid" = "ExcludeLocalNetwork der Schnittstelle muss true oder false sein";
+
+// Settings UI
+
+"settingsSectionTitleNotifications" = "Mitteilungen";
+"settingsNotifyOnDisconnect" = "Mitteilung bei Verbindungsabbruch";
+"settingsNotifyOnFailover" = "Mitteilung bei Failover";
+"settingsNotifyOnCaptivePortal" = "Mitteilung bei WLAN-Anmeldung";
+"settingsNotificationPermissionDeniedTitle" = "Mitteilungen deaktiviert";
+"settingsNotificationPermissionDeniedMessage" = "Bitte erlauben Sie WGnext in den Einstellungen, Mitteilungen zu senden.";
+"settingsSectionTitleIPDiscovery" = "IP-Ermittlung";
+"settingsIPDiscovery" = "Öffentliche IP anzeigen (fragt icanhazip.com ab)";
+"settingsAcknowledgementsButtonTitle" = "Danksagungen";
+"acknowledgementsViewTitle" = "Danksagungen";
+"settingsSectionTitleSessionHistory" = "Sitzungsverlauf";
+"settingsSessionHistoryButtonTitle" = "Sitzungsverlauf anzeigen";
+"settingsSessionHistoryRecording" = "Sitzungsverlauf aufzeichnen";
+
+// Session history
+
+"sessionHistoryViewTitle" = "Sitzungsverlauf";
+"sessionHistoryEmptyMessage" = "Noch keine abgeschlossenen Sitzungen.";
+"sessionHistoryClearButtonTitle" = "Löschen";
+"sessionHistoryClearConfirmTitle" = "Gesamten Sitzungsverlauf löschen?";
+"sessionHistoryClearConfirmMessage" = "Diese Aktion kann nicht rückgängig gemacht werden.";
+"sessionDetailLabelTunnel" = "Tunnel";
+"sessionDetailLabelStarted" = "Beginn";
+"sessionDetailLabelEnded" = "Ende";
+"sessionDetailLabelDuration" = "Dauer";
+"sessionDetailLabelActivation" = "Aktivierung";
+"sessionDetailLabelDeactivation" = "Deaktivierung";
+"sessionDetailLabelInitialConfig" = "Anfangskonfiguration";
+"sessionDetailLabelRxBytes" = "Empfangen";
+"sessionDetailLabelTxBytes" = "Gesendet";
+"sessionDetailSectionSummary" = "Übersicht";
+"sessionDetailSectionTraffic" = "Datenverkehr";
+"sessionDetailSectionFailoverEvents" = "Failover-Ereignisse";
+"sessionStatusInProgress" = "Läuft";
+"sessionActivationManual" = "Manuell";
+"sessionActivationOnDemand" = "On-Demand";
+"sessionActivationUnknown" = "Unbekannt";
+"sessionDeactivationUserInitiated" = "Vom Benutzer getrennt";
+"sessionDeactivationProviderFailed" = "Fehler in der VPN-Erweiterung";
+"sessionDeactivationNoNetwork" = "Kein Netzwerk verfügbar";
+"sessionDeactivationNetworkChange" = "Netzwerk gewechselt";
+"sessionDeactivationProviderDisabled" = "VPN deaktiviert";
+"sessionDeactivationAuthCanceled" = "Authentifizierung abgebrochen";
+"sessionDeactivationConfigFailed" = "Konfiguration fehlgeschlagen";
+"sessionDeactivationIdleTimeout" = "Zeitüberschreitung bei Inaktivität";
+"sessionDeactivationConfigDisabled" = "Konfiguration deaktiviert";
+"sessionDeactivationConfigRemoved" = "Konfiguration entfernt";
+"sessionDeactivationSuperceded" = "Durch andere Verbindung ersetzt";
+"sessionDeactivationLogout" = "Benutzer abgemeldet";
+"sessionDeactivationUserSwitch" = "Benutzer gewechselt";
+"sessionDeactivationConnectionFailed" = "Verbindung fehlgeschlagen";
+"sessionDeactivationSleep" = "Ruhezustand";
+"sessionDeactivationAppUpdate" = "App-Aktualisierung";
+"sessionDeactivationInternalError" = "Interner Fehler";
+"sessionDeactivationEndedUnexpectedly" = "Unerwartet beendet";
+"sessionFailoverSwitched (%@: %@)" = "Gewechselt: %@ → %@";
+"sessionFailoverUnhealthy (%@: %@)" = "Gestört: %@ (%@ tx ohne rx)";
+"sessionFailoverFailedBack (%@)" = "Zurückgekehrt zu %@";
+"sessionFailoverSuppressed (%@: %@)" = "Auf %@ geblieben: kein Server erreichbar (%@ tx ohne rx)";
+"sessionFailoverConfigReloaded" = "Konfiguration neu geladen";
+"tunnelListCaptionInGroup (%@)" = "In %@";
+"macMenuSessionHistory" = "Sitzungsverlauf…";
+
+// Tunnel management error alerts on system error
+
+"alertCannotRemoveTunnelInFailoverGroupTitle" = "Tunnel wird verwendet";
+"alertCannotRemoveTunnelInFailoverGroupMessage (%@)" = "Dieser Tunnel wird in folgenden Failover-Gruppen verwendet: %@. Entfernen Sie ihn zuerst dort.";
+
+// Mac status bar menu / pulldown menu / main menu
+
+"macMenuAcknowledgements" = "Danksagungen…";
+"macWindowTitleAcknowledgements" = "Danksagungen";
+"macAboutLegalNotice" = "WGnext ist freie Software unter der GNU General Public License, Version 3 oder später, und wird OHNE JEGLICHE GEWÄHRLEISTUNG bereitgestellt. Die vollständige Lizenz und Hinweise zu Drittanbietern finden Sie im Menü unter „Danksagungen…“. Quellcode:";
+
+// Mac detail/edit view fields
+
+"macButtonConnectionDetails" = "Details…";
+"macToolTipConnectionDetails" = "Aktuelle Details zu Verbindung, Netzwerk und Routing anzeigen";
+"macMenuConnectionDetails" = "Verbindungsdetails…";
+"macOnDemandSetByConfigSections" = "Durch die [OnDemand]-Abschnitte unten festgelegt";
+
+// Mac editing config
+
+"macAlertExcludedIPInvalid (%@)" = "Ausgeschlossene IP „%@“ ist ungültig";
+"macAlertExcludeLocalNetworkInvalid (%@)" = "Ungültiger Wert für ExcludeLocalNetwork: „%@“";
+"macAlertOnDemandRuleInvalid (%d)" = "Ungültiger [OnDemand]-Abschnitt (Regel %d)";
+"onDemandParseErrorNoAction" = "Der Abschnitt enthält keine Action. Verwenden Sie Connect, Disconnect, Ignore oder EvaluateConnection.";
+"onDemandParseErrorInvalidAction (%@)" = "„%@“ ist keine gültige Action. Verwenden Sie Connect, Disconnect, Ignore oder EvaluateConnection.";
+"onDemandParseErrorInvalidInterface (%@)" = "„%@“ ist kein gültiges Interface. Verwenden Sie Any, WiFi, Cellular, Ethernet oder NonWiFi.";
+"onDemandParseErrorInvalidDNSServer (%@)" = "„%@“ ist keine IP-Adresse. DNS-Server in On-Demand-Regeln müssen als Adresse angegeben werden.";
+"onDemandParseErrorInvalidProbeURL (%@)" = "„%@“ ist keine http- oder https-URL.";
+"onDemandParseErrorInvalidValue (%1$@ %2$@)" = "Ungültiger Wert für %1$@: %2$@";
+"onDemandParseErrorUnterminatedQuote (%@)" = "Bei einem Wert in Anführungszeichen fehlt das schließende Anführungszeichen: %@";
+"onDemandParseErrorDomainKeyWithoutEvaluate (%@)" = "%@ ist nur mit Action = EvaluateConnection zulässig.";
+"onDemandParseErrorEvaluateWithoutDomains" = "EvaluateConnection benötigt ConnectDomains oder NeverConnectDomains.";
+"onDemandParseErrorDomainOptionWithoutConnectDomains (%@)" = "%@ bezieht sich auf ConnectDomains, das in diesem Abschnitt fehlt.";
+"onDemandParseErrorUnrecognizedKey (%@)" = "„%@“ ist in einem [OnDemand]-Abschnitt kein gültiger Schlüssel.";
+
+// Tab bar
+
+"tabTitleTunnels" = "Tunnel";
+"tabTitleSpeedTest" = "Speedtest";
+"tabTitleSettings" = "Einstellungen";
+
+// Speed test
+
+"speedTestViewTitle" = "Speedtest";
+"speedTestSectionTitleConfiguration" = "Konfiguration";
+"speedTestSectionTitleResults" = "Ergebnisse";
+"speedTestFieldServer" = "Server";
+"speedTestFieldDirection" = "Richtung";
+"speedTestFieldDuration" = "Dauer";
+"speedTestFieldStreams" = "Parallele Streams";
+"speedTestNoServerSelected" = "Keiner";
+"speedTestDirectionDownload" = "Download";
+"speedTestDirectionUpload" = "Upload";
+"speedTestDirectionBidirectional" = "Download + Upload";
+"speedTestDurationValue (%d)" = "%d Sekunden";
+"speedTestStartButtonTitle" = "Test starten";
+"speedTestStopButtonTitle" = "Test beenden";
+"speedTestDownloadLabel" = "Download";
+"speedTestUploadLabel" = "Upload";
+"speedTestStatusIdle" = "Bereit";
+"speedTestStatusConnecting" = "Verbinden…";
+"speedTestStatusWarmingUpDownload" = "Download wird vorbereitet…";
+"speedTestStatusWarmingUpUpload" = "Upload wird vorbereitet…";
+"speedTestStatusDownloading (%d) (%d)" = "Download wird gemessen… %d von %d s";
+"speedTestStatusUploading (%d) (%d)" = "Upload wird gemessen… %d von %d s";
+"speedTestStatusDone" = "Test abgeschlossen";
+"speedTestSummaryLatency (%@)" = "Latenz %@";
+"speedTestSummaryStreams (%d)" = "Streams %d";
+"speedTestSummaryRetransmits (%@)" = "Neuübertragungen %@";
+"speedTestTunnelFooterActive (%@)" = "Der Tunnel „%@“ ist aktiv. Der Test läuft durch ihn, wenn seine Routen den Server einschließen.";
+"speedTestTunnelFooterInactive" = "Kein Tunnel ist aktiv. Der Test misst die direkte Verbindung.";
+"speedTestConfigurationFooter (%d)" = "Jede Richtung läuft sich %d Sekunden lang ein, bevor gemessen wird. Mehr parallele Streams lasten schnelle, weit entfernte oder verlustbehaftete Verbindungen besser aus.";
+"speedTestHistoryButtonTitle" = "Testverlauf";
+
+// Speed test server kinds
+
+"speedTestServerKindIperf3" = "iperf3";
+"speedTestServerKindOpenSpeedTest" = "OpenSpeedTest (HTTP)";
+
+// Speed test server list
+
+"speedTestServersViewTitle" = "Server";
+"speedTestServersSelectFooter" = "Tippen Sie auf einen Server, um ihn auszuwählen. Über „Bearbeiten“ können Sie Server ändern oder löschen.";
+"speedTestServersEmptyFooter" = "Keine Server eingerichtet. Fügen Sie mit der Taste „+“ einen hinzu oder stellen Sie unten die integrierten öffentlichen Server wieder her.";
+"speedTestServersPublicFooter" = "Die integrierten Server sind öffentliche iperf3-Server von Drittanbietern. Sie können ausgelastet sein (iperf3 führt immer nur einen Test gleichzeitig aus) oder mit der Zeit wegfallen.";
+"speedTestRestoreBuiltInServers" = "Integrierte öffentliche Server wiederherstellen";
+
+// Speed test server editor
+
+"speedTestAddServerViewTitle" = "Server hinzufügen";
+"speedTestEditServerViewTitle" = "Server bearbeiten";
+"speedTestEditSectionName" = "Name";
+"speedTestEditSectionKind" = "Typ";
+"speedTestEditSectionEndpoint" = "Endpunkt";
+"speedTestEditSectionHTTPOptions" = "HTTP-Optionen";
+"speedTestEditPlaceholderName" = "Mein Speedtest-Server";
+"speedTestEditPlaceholderHost" = "Hostname oder IP-Adresse";
+"speedTestEditPlaceholderPort" = "Port";
+"speedTestEditFieldUseTLS" = "HTTPS verwenden";
+"speedTestEditPlaceholderDownloadPath" = "Download-Pfad (z. B. /downloading)";
+"speedTestEditPlaceholderUploadPath" = "Upload-Pfad (z. B. /upload)";
+"speedTestAlertInvalidServerTitle" = "Ungültiger Server";
+"speedTestAlertNameEmpty" = "Ein Name ist erforderlich.";
+"speedTestAlertHostInvalid" = "Ein gültiger Hostname oder eine gültige IP-Adresse ist erforderlich.";
+"speedTestAlertPortInvalid" = "Der Port muss eine Zahl zwischen 1 und 65535 sein.";
+
+// Speed test alerts and errors
+
+"speedTestAlertNoServerTitle" = "Kein Server ausgewählt";
+"speedTestAlertNoServerMessage" = "Wählen Sie zuerst einen Speedtest-Server aus oder fügen Sie einen hinzu.";
+"speedTestAlertTestFailedTitle" = "Speedtest fehlgeschlagen";
+"speedTestErrorInvalidEndpoint" = "Die Serveradresse ist ungültig.";
+"speedTestErrorConnectionFailed (%@)" = "Verbindung zum Server nicht möglich: %@";
+"speedTestErrorConnectionLost (%@)" = "Die Verbindung zum Server wurde während des Tests unterbrochen: %@";
+"speedTestErrorServerBusy" = "Auf dem Server läuft gerade ein anderer Test. Versuchen Sie es gleich noch einmal.";
+"speedTestErrorProtocol (%@)" = "Der Test ist fehlgeschlagen: %@";
+"speedTestErrorTimedOut" = "Zeitüberschreitung beim Test.";
+"speedTestErrorCancelled" = "Der Test wurde abgebrochen.";
+
+// Speed test history
+
+"speedTestHistoryViewTitle" = "Testverlauf";
+"speedTestHistoryClearButtonTitle" = "Löschen";
+"speedTestHistoryClearConfirmTitle" = "Testverlauf löschen?";
+"speedTestHistoryClearConfirmMessage" = "Alle gespeicherten Speedtest-Ergebnisse werden gelöscht.";
+"speedTestHistoryEmptyMessage" = "Noch keine Speedtest-Ergebnisse";
+
+// Speed test result detail
+
+"speedTestResultDetailViewTitle" = "Testergebnis";
+"speedTestResultFieldDate" = "Datum";
+"speedTestResultFieldServer" = "Server";
+"speedTestResultFieldEndpoint" = "Endpunkt";
+"speedTestResultFieldKind" = "Typ";
+"speedTestResultFieldDirection" = "Richtung";
+"speedTestResultFieldDuration" = "Dauer";
+"speedTestResultFieldDownload" = "Download";
+"speedTestResultFieldUpload" = "Upload";
+"speedTestResultFieldDownloadedData" = "Daten empfangen";
+"speedTestResultFieldUploadedData" = "Daten gesendet";
+"speedTestResultFieldNetworkType" = "Netzwerk";
+"speedTestResultFieldWifiSSID" = "WLAN";
+"speedTestResultFieldCarrier" = "Mobilfunkanbieter";
+"speedTestResultFieldRadio" = "Mobilfunktechnik";
+"speedTestResultFieldLocation" = "Standort";
+"speedTestResultFieldVPNTunnel" = "VPN-Tunnel";
+"speedTestResultFieldStreams" = "Parallele Streams";
+"speedTestResultFieldLatency" = "Latenz";
+"speedTestResultFieldRetransmits" = "Neuübertragungen beim Download";
+"speedTestResultFieldCongestionControl" = "Staukontrolle des Servers";
+"speedTestResultValueNone" = "Keine";
+"speedTestResultValueUnknown" = "Unbekannt";
+"speedTestResultDeleteButtonTitle" = "Ergebnis löschen";
+
+// MARK: - Warm spare (iOS)
+
+"warmSpareTitle" = "Warm-Spare";
+"warmSpareSummaryOn" = "Ein";
+"warmSpareSummaryOff" = "Aus";
+"warmSpareSummaryRequiresAlwaysOn" = "Erfordert „WLAN oder Mobil“";
+"warmSpareSectionPolicy" = "Warmhalten";
+"warmSpareSectionThresholds" = "Prüfen & Umschalten";
+"warmSpareSectionStatus" = "Status";
+"warmSpareSectionNatTest" = "NAT des Mobilfunkanbieters";
+"warmSpareSectionDebug" = "Debug";
+"warmSpareFooterUnsupported" = "Warm-Spare erfordert die On-Demand-Einstellung „WLAN oder Mobil“ für alle SSIDs. In anderen On-Demand-Modi läuft das VPN im WLAN nicht, sodass es nichts warmzuhalten gibt.";
+"warmSpareFooterEnable" = "Hält im WLAN eine sofort nutzbare Mobilfunkverbindung bereit, sodass beim Verlust des WLANs in weniger als einer Sekunde ohne Neuverbindung umgeschaltet wird. In diesem Modus läuft der WLAN-Datenverkehr immer durch den Tunnel. Änderungen gelten ab dem nächsten Start des Tunnels.";
+"warmSpareFooterAdaptiveOn" = "Die Mobilfunkverbindung wird nur warmgehalten, wenn die WLAN-Qualität nachlässt. Verbraucht weniger Akku.";
+"warmSpareFooterAdaptiveOff" = "Die Mobilfunkverbindung wird immer warmgehalten, solange der Tunnel über WLAN läuft. Schnellstes Failover, aber jedes Keepalive kann das Mobilfunkmodul aufwecken.";
+"warmSpareFooterThresholds" = "Der Prüf-Port muss mit dem Echo-Responder auf dem WireGuard-Server übereinstimmen und sich vom WireGuard-Port unterscheiden.";
+"warmSpareToggleEnable" = "Warm-Spare";
+"warmSpareToggleAdaptive" = "Adaptives Warmhalten";
+"warmSpareFieldKeepaliveInterval" = "Keepalive-Intervall";
+"warmSpareFieldProbePort" = "Prüf-Port";
+"warmSpareFieldSwitchRtt" = "RTT-Schwelle zum Umschalten";
+"warmSpareFieldSwitchLoss" = "Verlustschwelle zum Umschalten";
+"warmSpareFieldRecoveryDwell" = "Wartezeit vor Rückkehr";
+"warmSpareEditorKeepaliveInterval" = "Keepalive-Intervall (Sekunden)";
+"warmSpareEditorProbePort" = "Prüf-Port";
+"warmSpareEditorSwitchRtt" = "RTT-Schwelle zum Umschalten (ms)";
+"warmSpareEditorSwitchLoss" = "Verlustschwelle zum Umschalten (%)";
+"warmSpareEditorRecoveryDwell" = "Wartezeit vor Rückkehr (Sekunden)";
+"warmSpareKeyState" = "Zustand";
+"warmSpareKeyActivePath" = "Aktiver Pfad";
+"warmSpareKeyDefaultPath" = "Standardpfad";
+"warmSpareKeyCellular" = "Mobil";
+"warmSpareKeyMapping" = "Zuordnung";
+"warmSpareStateWifiCellCold" = "Im WLAN, Mobilfunk inaktiv";
+"warmSpareStateWifiCellWarm" = "Im WLAN, Mobilfunk warm";
+"warmSpareStateCellActive" = "Über Mobilfunk";
+"warmSpareStateRecovering (%d)" = "Rückkehr zum WLAN (%d s)";
+"warmSpareStateRecoveringNoDwell" = "Rückkehr zum WLAN";
+"warmSpareStateUnknown" = "Unbekannt";
+"warmSparePathCellular" = "Mobil";
+"warmSparePathPrimary" = "Standard (WLAN)";
+"warmSpareQualityNoSamples" = "Keine Messwerte";
+"warmSpareQualityNoReplies" = "Keine Antworten";
+"warmSpareQualityRtt (%d)" = "%d ms";
+"warmSpareQualityLoss (%d)" = "%d%% Verlust";
+"warmSpareNatVerdictEim" = "Kompatibel (endpunktunabhängig)";
+"warmSpareNatVerdictEdm" = "Endpunktabhängig";
+"warmSpareNatVerdictPending" = "Wird getestet…";
+"warmSpareNatVerdictUnreachable" = "Keine Antwort";
+"warmSpareNatVerdictUntested" = "Nicht getestet";
+"warmSpareNatFooterUntested" = "Testet, ob die warme Verbindung bei einem Failover trotz des NAT Ihres Mobilfunkanbieters sofort weiterverwendet werden kann.";
+"warmSpareNatFooterEim" = "Das NAT Ihres Mobilfunkanbieters verwendet die warme Zuordnung weiter – ein Failover nutzt die bestehende Sitzung ohne zusätzliche Verzögerung.";
+"warmSpareNatFooterEdm" = "Das NAT Ihres Mobilfunkanbieters vergibt für jedes Ziel eine neue Zuordnung. Warm-Spare hilft trotzdem (Mobilfunkmodul und Verbindung bleiben bereit), aber der erste Austausch nach einem Failover kann etwas länger dauern.";
+"warmSpareNatFooterUnreachable" = "Keine Antwort über Mobilfunk. Prüfen Sie, ob der Echo-Responder auf dem Server läuft und mobile Daten verfügbar sind.";
+"warmSpareRunNatTestButtonTitle" = "NAT-Test starten";
+"warmSpareForceCellularButtonTitle" = "Mobilfunkpfad erzwingen";
+"warmSpareForcePrimaryButtonTitle" = "Primären Pfad erzwingen";
+"warmSpareResumeAutomaticButtonTitle" = "Automatische Steuerung fortsetzen";
+"warmSpareTestNotStartedTitle" = "Test nicht gestartet";
+"warmSpareTestNotStartedMessage" = "Der Tunnel muss aktiv, Warm-Spare in Betrieb und Mobilfunk verfügbar sein.";
+"warmSpareValueSeconds (%d)" = "%d s";
+"warmSpareValueMilliseconds (%d)" = "%d ms";
+"warmSpareValuePercent (%d)" = "%d%%";
+
+// MARK: - Failover group edit (iOS)
+
+"failoverGroupNewTitle" = "Neue Failover-Gruppe";
+"failoverGroupEditTitle" = "Failover-Gruppe bearbeiten";
+"failoverGroupErrorTitle" = "Fehler";
+"failoverGroupSectionName" = "Name";
+"failoverGroupSectionConnections" = "Verbindungen (nach Priorität)";
+"failoverGroupSectionSettings" = "Failover-Einstellungen";
+"failoverGroupSectionOnDemand" = "Aktivierung auf Wunsch";
+"failoverGroupFooterConnections" = "Der erste Tunnel ist der primäre. Ziehen, um die Reihenfolge zu ändern.";
+"failoverGroupFooterSettings" = "Ein Failover wird ausgelöst, wenn der Tunnel für die eingestellte Zeit Daten sendet, aber keine empfängt. Mit Bestätigung muss der nächste Server zuerst einen Handshake beantworten. Antwortet kein Server, gilt Ihre eigene Verbindung als ausgefallen und das Failover wird zurückgehalten (höchstens für die Haltezeit bei Ausfall). Die adaptive Empfindlichkeit verlängert das Timeout nach solchen Fehlalarmen.";
+"failoverGroupNamePlaceholder" = "Gruppenname";
+"failoverGroupRolePrimary" = "Primär";
+"failoverGroupRoleFallback (%d)" = "Ersatz #%d";
+"failoverGroupAddTunnelButtonTitle" = "Tunnel hinzufügen";
+"failoverGroupDeleteButtonTitle" = "Failover-Gruppe löschen";
+"failoverGroupRemoveActionTitle" = "Entfernen";
+"failoverGroupFieldTrafficTimeout" = "Datenverkehr-Timeout";
+"failoverGroupFieldHealthCheckInterval" = "Prüfintervall";
+"failoverGroupFieldFailbackProbeInterval" = "Failback-Prüfintervall";
+"failoverGroupFieldConfirmationTimeout" = "Bestätigungs-Timeout";
+"failoverGroupFieldLinkDownHold" = "Haltezeit bei Ausfall";
+"failoverGroupFieldPathChangeGrace" = "Karenz nach Netzwechsel";
+"failoverGroupFieldKeepaliveInterval" = "Keepalive-Intervall";
+"failoverGroupToggleAutoFailback" = "Automatisches Failback";
+"failoverGroupToggleBackgroundProbes" = "Hintergrundprüfungen";
+"failoverGroupToggleHotSpare" = "Hot-Spare";
+"failoverGroupToggleConfirmBeforeFailover" = "Vor Failover bestätigen";
+"failoverGroupToggleAdaptiveSensitivity" = "Adaptive Empfindlichkeit";
+"failoverGroupToggleKeepaliveOverride" = "Dauerhaften Keepalive überschreiben";
+"failoverGroupEditorTrafficTimeout" = "Datenverkehr-Timeout (Sekunden)";
+"failoverGroupEditorHealthCheckInterval" = "Prüfintervall (Sekunden)";
+"failoverGroupEditorFailbackProbeInterval" = "Failback-Prüfintervall (Sekunden)";
+"failoverGroupEditorConfirmationTimeout" = "Bestätigungs-Timeout (Sekunden)";
+"failoverGroupEditorLinkDownHold" = "Haltezeit bei Ausfall (Sekunden, 0 = unbegrenzt)";
+"failoverGroupEditorPathChangeGrace" = "Karenz nach Netzwechsel (Sekunden)";
+"failoverGroupEditorKeepaliveInterval" = "Keepalive-Intervall (Sekunden)";
+"failoverGroupValueSeconds (%d)" = "%d s";
+"failoverGroupValueForever" = "Unbegrenzt";
+"failoverGroupAddTunnelsTitle" = "Tunnel hinzufügen";
+"failoverGroupAddCountButtonTitle (%d)" = "Hinzufügen (%d)";
+"failoverGroupAddButtonTitle" = "Hinzufügen";
+"failoverGroupAddTunnelsFooter" = "Tippen Sie auf die gewünschten Tunnel und dann auf „Hinzufügen“.";
+
+// MARK: - Shared actions
+
+"actionDelete" = "Löschen";
+"actionYes" = "Ja";
+"actionNo" = "Nein";
+
+// MARK: - Failover group detail (shared iOS/macOS)
+
+"failoverGroupSectionTunnels" = "Verbindungen";
+"failoverGroupSectionActiveConnection" = "Aktive Verbindung";
+"failoverGroupSectionDebug" = "Debug";
+"failoverGroupFieldNetwork" = "Netzwerk";
+"failoverGroupFieldFailoverCount" = "Anzahl Failover";
+"failoverGroupFieldLastFailover" = "Letztes Failover";
+"failoverGroupFieldHealthStatus" = "Zustand";
+"failoverGroupFieldFailbackProbe" = "Failback-Prüfung";
+"failoverGroupFieldHotSpare" = "Hot-Spare";
+"failoverGroupMemberStatusActive" = "Aktiv";
+"failoverGroupMemberStatusUnhealthy" = "Gestört";
+"failoverGroupMemberStatusSignInRequired" = "WLAN-Anmeldung erforderlich";
+"failoverGroupMemberStatusWaitingForNetwork" = "Warten auf Netzwerk";
+"failoverGroupMemberStatusHotSpareReady" = "Standby";
+"failoverGroupMemberStatusHotSpareWaiting" = "Verbinden";
+"failoverGroupMemberStatusProbing" = "Wird geprüft";
+"failoverGroupMemberStatusIdle" = "Inaktiv";
+"failoverGroupRoleFailover (%d)" = "Failover #%d";
+"failoverGroupRoleAndStatus (%1$@ and %2$@)" = "%1$@ · %2$@";
+"failoverGroupDeleteConfirmation (%@)" = "Möchten Sie „%@“ wirklich löschen? Die einzelnen Tunnel bleiben erhalten.";
+"failoverGroupHealthCaptive" = "Captive Portal – WLAN erfordert Anmeldung";
+"failoverGroupHealthOffline" = "Offline – warten auf Verbindung";
+"failoverGroupHealthBlockedDuration (%1$@ and %2$d)" = "%1$@ (%2$d s)";
+"failoverGroupHealthHolding (%d)" = "Gestört, seit %d s zurückgehalten: kein Server erreichbar";
+"failoverGroupHealthConfirming (%d)" = "Gestört (%d s), nächster Server wird bestätigt…";
+"failoverGroupHealthUnhealthy (%d)" = "Gestört (seit %d s tx ohne rx)";
+"failoverGroupHealthHealthy" = "In Ordnung";
+"failoverGroupProbeBackgroundRunning" = "Hintergrundprüfung läuft…";
+"failoverGroupProbePrimary" = "Primäre Verbindung wird geprüft…";
+"failoverGroupHotSpareConnected (%1$@ and %2$d)" = "%1$@: Verbunden (vor %2$d s)";
+"failoverGroupHotSpareStale (%1$@ and %2$d)" = "%1$@: Handshake veraltet (vor %2$d s)";
+"failoverGroupHotSpareWaiting (%@)" = "%@: Warten auf Handshake…";
+"failoverGroupHotSpareStarting (%@)" = "%@: Wird gestartet…";
+"failoverGroupConfigFallbackName (%d)" = "Konfiguration #%d";
+"failoverGroupForceFailoverButtonTitle" = "Failover erzwingen";
+"failoverGroupForceFailbackButtonTitle" = "Failback zur primären Verbindung erzwingen";
+"groupDetailConnectionDetailsTitle" = "Verbindungsdetails";
+
+// MARK: - Tunnel-in-tunnel edit (iOS)
+
+"titGroupNewTitle" = "Neuer Tunnel-in-Tunnel";
+"titGroupEditTitle" = "Tunnel-in-Tunnel bearbeiten";
+"titGroupSectionName" = "Name";
+"titGroupSectionOuter" = "Äußerer Tunnel (Server A)";
+"titGroupSectionInner" = "Innerer Tunnel (Server B)";
+"titGroupSectionOnDemand" = "Aktivierung auf Wunsch";
+"titGroupFooter" = "Der Datenverkehr wird zuerst vom inneren und dann vom äußeren Tunnel verschlüsselt, bevor er ins Netzwerk gelangt.";
+"titGroupNamePlaceholder" = "Gruppenname";
+"titGroupSelectTunnelPlaceholder" = "Tunnel auswählen…";
+"titGroupSelectTunnelTitle" = "Tunnel auswählen";
+"titGroupDeleteButtonTitle" = "Tunnel-in-Tunnel-Gruppe löschen";
+
+// MARK: - Captive portal sign-in (iOS)
+
+"captivePortalSignInTitle" = "WLAN-Anmeldung";
+"captivePortalPausingTitle" = "VPN wird pausiert…";
+"captivePortalSignedInTitle" = "Angemeldet";
+
+// MARK: - Tunnels list group sections (iOS)
+
+"tunnelsListCreateFailoverGroup" = "Failover-Gruppe erstellen";
+"tunnelsListCreateTiTGroup" = "Tunnel-in-Tunnel erstellen";
+"tunnelsListSectionFailoverGroups" = "Failover-Gruppen";
+"tunnelsListSectionTiTGroups" = "Tunnel-in-Tunnel";
+"tunnelsListSectionTunnels" = "Tunnel";
+"failoverGroupCellActive (%@)" = "Aktiv: %@";
+
+// MARK: - Tunnel-in-tunnel detail
+
+"titDetailSectionChain" = "Tunnelkette";
+"titDetailSectionOuter (%@)" = "Äußerer Tunnel (%@)";
+"titDetailSectionInner (%@)" = "Innerer Tunnel (%@)";
+"titDetailRoleOuter" = "Außen (Server A)";
+"titDetailRoleInner" = "Innen (Server B)";
+
+// MARK: - Settings (iOS)
+
+"settingsSectionMapHome" = "Karte";
+"settingsMapHomeAtLaunch" = "Beim Start Karte öffnen";
+
+// MARK: - Group validation
+
+"groupValidationNameEmpty" = "Der Name ist leer";
+"groupValidationFailoverNeedsTwo" = "Eine Failover-Gruppe muss mindestens 2 Tunnel enthalten";
+"groupValidationTiTSameTunnel" = "Äußerer und innerer Tunnel müssen verschieden sein";
+
+// MARK: - Failover group edit (macOS)
+
+"macFailoverGroupConnectionsLabel" = "Verbindungen (nach Priorität):";
+"macFailoverGroupSettingsLabel" = "Failover-Einstellungen:";
+"macFailoverGroupConfirmTooltip" = "Vor dem Umschalten muss der nächste Server einen Handshake beantworten. Antwortet kein Server (wahrscheinlich ein Ausfall der eigenen Verbindung), wird gewartet.";
+"macFailoverGroupLinkDownHoldTooltip" = "Wie lange das Failover zurückgehalten wird, solange kein Server erreichbar ist. 0 = unbegrenzt.";
+"macFailoverGroupAdaptiveTooltip" = "Verlängert das Datenverkehr-Timeout nach Störungen, die an der eigenen Verbindung lagen, und verkürzt es nach einer ruhigen halben Stunde wieder.";
+"macFailoverGroupErrorNeedsTwo" = "Eine Failover-Gruppe benötigt mindestens 2 Tunnel.";
+"macFailoverGroupErrorTrafficTimeout" = "Ungültiger Wert für das Datenverkehr-Timeout.";
+"macFailoverGroupErrorHealthCheckInterval" = "Ungültiger Wert für das Prüfintervall.";
+"macFailoverGroupErrorFailbackProbeInterval" = "Ungültiger Wert für das Failback-Prüfintervall.";
+"macFailoverGroupErrorConfirmationTimeout" = "Ungültiger Wert für das Bestätigungs-Timeout.";
+"macFailoverGroupErrorLinkDownHold" = "Ungültiger Wert für die Haltezeit bei Ausfall.";
+"macFailoverGroupErrorPathChangeGrace" = "Ungültiger Wert für die Karenz nach Netzwechsel.";
+"macFailoverGroupErrorKeepaliveInterval" = "Ungültiger Wert für das Keepalive-Intervall.";
+"macFailoverGroupErrorAllTunnelsUsed" = "Alle verfügbaren Tunnel sind bereits in dieser Gruppe.";
+"macFailoverGroupMemberTooltip (%@)" = "Doppelklicken, um „%@“ zu öffnen";
+
+// MARK: - Tunnel-in-tunnel edit (macOS)
+
+"macTiTGroupOuterLabel" = "Äußerer Tunnel (Server A):";
+"macTiTGroupInnerLabel" = "Innerer Tunnel (Server B):";
+"macTiTGroupFooter" = "Der Datenverkehr wird zuerst vom inneren und dann vom äußeren Tunnel verschlüsselt.";
+"macTiTGroupErrorNoOuter" = "Bitte wählen Sie einen äußeren Tunnel aus.";
+"macTiTGroupErrorNoInner" = "Bitte wählen Sie einen inneren Tunnel aus.";
+"macTiTGroupErrorSameTunnel" = "Äußerer und innerer Tunnel müssen verschieden sein.";
+
+// MARK: - Connection details (macOS)
+
+"macConnectionDetailsCopyButtonTitle" = "Kopieren";
+"macConnectionDetailsCopyTooltip" = "Alle Verbindungsdetails als Text kopieren";
+"macConnectionDetailsTitle (%@)" = "%@ – Verbindungsdetails";
+"macConnectionDetailsStatus (%1$@ and %2$@)" = "%1$@ · aktualisiert %2$@";
+
+// MARK: - SwiftUI home (iOS)
+
+"homeTitleTunnels" = "Tunnel";
+"homeButtonMapHome" = "Karte";
+"homeButtonAddTunnel" = "Tunnel hinzufügen";
+"homeSectionOtherTunnels" = "Weitere Tunnel";
+"homeEmptyTitle" = "Noch keine Tunnel";
+"homeEmptySubtitle" = "Fügen Sie einen Tunnel hinzu, um loszulegen.";
+"homeAddTunnelButtonTitle" = "Tunnel hinzufügen";
+"homeSubtitleStackedTunnel" = "verschachtelter Tunnel";
+"homeBadgeArmed" = "BEREIT";
+"homeBadgeManual" = "MANUELL";
+"homeBadgeHotSpare" = "HOT-SPARE";
+"homeBadgePaused" = "PAUSIERT";
+"homeStatLabelDownload" = "DOWNLOAD";
+"homeStatLabelUpload" = "UPLOAD";
+"homeGroupSubtitleActive (%@)" = "Failover-Gruppe · über %@";
+"homeGroupSubtitleMembers (%d)" = "Failover-Gruppe · %d Tunnel";
+"homeManualOverrideTitle" = "Manuell übersteuert";
+"homeManualOverrideSubtitle (%@)" = "%@ pausiert · On-Demand-Regeln bleiben aktiv";
+"homeResumeButtonTitle" = "Fortsetzen";
+"homePausedGroupSubtitle (%d)" = "%d Tunnel · kann fortgesetzt werden";
+"statusConnected" = "VERBUNDEN";
+"statusConnectedFor (%@)" = "VERBUNDEN · %@";
+"statusConnecting" = "VERBINDEN";
+"statusDisconnecting" = "TRENNEN";
+"statusDisconnected" = "GETRENNT";
+"statusInactive" = "INAKTIV";
+"memberSubtitleCarryingTraffic" = "überträgt Daten";
+"memberSubtitleCarryingBytes (%1$@ and %2$@)" = "aktiv · ↓%1$@ ↑%2$@";
+"memberSubtitleCarryingTrafficBytes (%1$@ and %2$@)" = "überträgt Daten · ↓%1$@ ↑%2$@";
+"memberSubtitleUnhealthy" = "gestört";
+"memberSubtitleUnhealthyTxNoRx" = "gestört · tx ohne rx";
+"memberSubtitleHotSpareWarm" = "Hot-Spare · warm";
+"memberSubtitleHotSpareConnecting" = "Hot-Spare · verbindet";
+"memberSubtitleProbingPrimary" = "primäre Verbindung wird geprüft";
+"memberSubtitleStandby" = "Standby";
+"memberSubtitleProbeHealthy" = "Prüfung in Ordnung";
+"memberSubtitleProbeHealthyWarm" = "Prüfung in Ordnung · Sitzung warm";
+"memberSubtitleIdle" = "inaktiv";
+
+// MARK: - SwiftUI add tunnel sheet
+
+"addTunnelSheetTitle" = "Tunnel hinzufügen";
+"addTunnelSheetSubtitle" = "Vorhandene Konfiguration importieren oder neues Schlüsselpaar erzeugen.";
+"addTunnelOptionImportTitle" = "Datei oder Archiv importieren";
+"addTunnelOptionScanTitle" = "QR-Code scannen";
+"addTunnelOptionScanSubtitle" = "Kamera auf den QR-Code Ihres Servers richten";
+"addTunnelOptionFailoverTitle" = "Failover-Gruppe erstellen";
+"addTunnelOptionFailoverSubtitle" = "Tunnel nach Priorität mit automatischem Failover";
+"addTunnelOptionTiTTitle" = "Tunnel-in-Tunnel erstellen";
+"addTunnelOptionTiTSubtitle" = "Einen Tunnel durch einen anderen leiten";
+"addTunnelSeparatorOr" = "ODER";
+"addTunnelPasteButtonTitle" = "Aus Zwischenablage einfügen";
+"addTunnelScratchTitle" = "Selbst erstellen";
+"addTunnelScratchSubtitle" = "Schlüsselpaar erzeugen, Peers manuell hinzufügen";
+"addTunnelClipboardInvalidMessage" = "Die Zwischenablage enthält keine gültige WireGuard-Konfiguration.";
+
+// MARK: - SwiftUI failover group view
+
+"failoverViewHealthy" = "In Ordnung";
+"failoverViewUnhealthy" = "Gestört";
+"failoverViewArmedPathSuffix" = " · bereit · Pfad ";
+"failoverViewPathSuffix" = " · Pfad ";
+"failoverViewArmedWaiting" = "Bereit · wartet";
+"failoverViewDisconnected" = "Getrennt";
+"failoverViewSectionPriorityOrder" = "Reihenfolge";
+"failoverViewSectionBehavior" = "Failover-Verhalten";
+"failoverViewToggleBackgroundProbes" = "Hintergrundprüfungen";
+"failoverViewToggleBackgroundProbesSubtitle" = "Failback testen, ohne den Datenverkehr zu stören";
+"failoverViewToggleHotSpare" = "Hot-Spare";
+"failoverViewToggleHotSpareSubtitle" = "Nächstes Ziel warmhalten · Wechsel ohne Handshake";
+"failoverViewSensitivity" = "Empfindlichkeit";
+"failoverViewSectionRecent" = "Zuletzt";
+"failoverViewLastFailover (%@)" = "%@  letztes Failover";
+
+// MARK: - SwiftUI tunnel detail
+
+"tunnelDetailSectionInterface" = "Schnittstelle";
+"tunnelDetailSectionPeer" = "Peer";
+"tunnelDetailSectionPeerNumbered (%d)" = "Peer %d";
+"tunnelDetailDeleteMessage" = "Die Tunnelkonfiguration wird dauerhaft entfernt.";
+"tunnelDetailKeyPublicKey" = "Öffentlicher Schlüssel";
+"tunnelDetailKeyAddresses" = "Adressen";
+"tunnelDetailKeyDNS" = "DNS";
+"tunnelDetailKeyMTU" = "MTU";
+"tunnelDetailKeyListenPort" = "Listen-Port";
+"tunnelDetailKeyEndpoint" = "Endpunkt";
+"tunnelDetailKeyAllowedIPs" = "Zulässige IPs";
+"tunnelDetailKeyDataTransfer" = "Datenübertragung";
+"tunnelDetailHandshakeAgo (%@)" = "● Handshake %@";
+"designComponentCopy" = "kopieren";
+
+// MARK: - SwiftUI tunnel-in-tunnel detail
+
+"titViewBadgeStacked" = "VERSCHACHTELT · 2 EBENEN";
+"titViewSectionTrafficPath" = "Weg des Datenverkehrs";
+"titViewYourDevice" = "Ihr Gerät";
+"titViewInternet" = "Internet";
+"titViewBadgeCarrier" = "TRÄGER · E1";
+"titViewBadgeExit" = "AUSGANG · E2";
+"titViewApparentIP (%@)" = "sichtbare IP · %@";
+"titViewReachedInside (%@)" = "erreichbar in %@";
+"titViewEndpointReachedInside (%1$@ and %2$@)" = "%1$@ · erreichbar in %2$@";
+"titViewLayerCarrier" = "Träger";
+"titViewLayerExit" = "Ausgang";
+"titViewHandshake (%@)" = "Handshake %@";
+
+// MARK: - SwiftUI settings
+
+"settingsViewTheme" = "Design";
+"settingsViewAccentColor" = "Akzentfarbe";
+"settingsViewLivePreview" = "Live-Vorschau";
+"settingsViewAccentFooter" = "Färbt in der gesamten App die Verbindungsanzeige, Schalter und den aktiven Failover-Pfad.";
+"settingsViewDefaultSensitivity" = "Standardempfindlichkeit";
+"settingsViewNotifyOnDisconnect" = "Mitteilung bei Verbindungsabbruch";
+"settingsViewNotifyOnFailover" = "Mitteilung bei Failover";
+"settingsViewDiscoverPublicIP" = "Öffentliche IP ermitteln";
+"settingsViewExportTunnels" = "Tunnel exportieren";
+"settingsViewViewLog" = "Log anzeigen";
+"settingsViewSessionHistory" = "Sitzungsverlauf";
+"settingsViewVersion" = "Version";
+"settingsViewGoBackend" = "Go-Backend";
+
+// MARK: - Map Home
+
+"mapHomeMenuFailoverGroups" = "Failover-Gruppen";
+"mapHomeMenuTiTGroups" = "Tunnel-in-Tunnel";
+"mapHomeMenuTunnels" = "Tunnel";
+"mapHomeMenuNoTunnels" = "Keine Tunnel eingerichtet";
+"mapHomeMenuSetMyLocation" = "Meinen Standort festlegen…";
+"mapHomeMenuEndpointLocations" = "Standorte der Endpunkte…";
+"mapHomeMenuOpenAtLaunch" = "Beim Start öffnen";
+"mapHomeStatusProtected" = "Sie sind geschützt";
+"mapHomeStatusWaiting" = "Warten…";
+"mapHomeStatusConnecting" = "Verbinden…";
+"mapHomeStatusUnprotected" = "Sie sind nicht geschützt";
+"mapHomeStatusStandby" = "On-Demand ist bereit";
+"mapHomeActionTurnOffOnDemand" = "On-Demand ausschalten";
+"mapHomeDetailOnDemand" = "On-Demand";
+"mapHomeDetailOnDemandPaused" = "On-Demand pausiert";
+"mapHomeLocationApproximate (%@)" = "%@ · ungefähr";
+"mapHomeNoTunnelsTitle" = "Keine Tunnel";
+"mapHomeNoTunnelsDetail" = "Fügen Sie zuerst in der Tunnelliste einen Tunnel hinzu";
+"mapHomeSetLocationTitle (%@)" = "Standort für „%@“ festlegen";
+"mapHomeSetLocationTitleMore (%1$@ and %2$d)" = "%1$@ (+%2$d weitere)";
+"mapHomeMyLocationTitle" = "Mein Standort";
+"mapHomeAutomaticTimeZone" = "Automatisch (Zeitzone)";
+"mapHomeNoLocation" = "Kein Standort";
+"mapHomeLocationsTitle" = "Standorte";
+"mapHomeLocationNotSet" = "Nicht festgelegt";
+"mapHomeMyLocationFooter" = "Dient als Ausgangspunkt der Verbindungsbögen auf der Karte. Die automatische Einstellung leitet eine ungefähre Position aus der Zeitzone des Geräts ab; eine Standortfreigabe ist dafür nicht nötig.";
+"mapHomeSearchPlaceholder" = "Städte oder Länder suchen";
+"mapHomeChooseOnMap" = "Auf Karte auswählen…";
+"mapHomeUseCurrentLocation" = "Aktuellen Standort verwenden";
+"mapHomeUseCurrentLocationSubtitle" = "Wird bei jedem Öffnen der Karte aktualisiert";
+"mapHomeCurrentLocationValue (%@)" = "Aktueller Standort · %@";
+"mapHomePinPickerHint" = "Auf die Karte tippen, um eine Markierung zu setzen";
+"mapHomePinPickerLocateMe" = "Auf meinen Standort zentrieren";
+"mapHomeLocationUnavailableTitle" = "Standort nicht verfügbar";
+"mapHomeLocationDeniedMessage" = "Erlauben Sie WGnext in den Einstellungen den Zugriff auf den Standort, um auf der Karte angezeigt zu werden. Ihr Standort bleibt auf diesem Gerät.";
+"mapHomeLocationUnavailableMessage" = "Der Standort konnte nicht ermittelt werden. Versuchen Sie es gleich noch einmal oder wählen Sie stattdessen eine Stadt oder Markierung.";
+"mapHomeOpenSettings" = "Einstellungen öffnen";
+"tunnelDetailExportConfigButtonTitle" = "Konfiguration exportieren";
+
+// WGnext Pro (App Store builds only; see DESIGN-pro-unlock.md)
+
+"proTitle" = "WGnext Pro";
+"proBadge" = "PRO";
+"proUpgradeSubtitle" = "Ein einmaliger Kauf, kein Abo. Schaltet frei:";
+"proFeatureFailoverGroupsTitle" = "Failover-Gruppen";
+"proFeatureFailoverGroupsDetail" = "Tunnel nach Priorität ordnen und automatisch wechseln, wenn einer keine Daten mehr überträgt. Einschließlich Hintergrundprüfungen und Hot-Spare.";
+"proFeatureTunnelInTunnelTitle" = "Tunnel-in-Tunnel";
+"proFeatureTunnelInTunnelDetail" = "Einen Tunnel durch einen anderen leiten, für eine zweite Station.";
+"proFeatureWarmSpareTitle" = "Warm-Spare";
+"proFeatureWarmSpareDetail" = "Eine Mobilfunkverbindung bereithalten, damit der Verlust des WLANs den Tunnel nicht unterbricht.";
+"proPurchaseButton (%@)" = "Für %@ freischalten";
+"proRestoreButton" = "Kauf wiederherstellen";
+"proContinueButton" = "Weiter";
+"proDoneButton" = "Fertig";
+"proRetryButton" = "Erneut versuchen";
+"proStatusPurchased" = "Pro ist freigeschaltet. Vielen Dank, dass Sie WGnext unterstützen.";
+"proStatusTestBuild" = "Dies ist eine Testversion, daher sind die Pro-Funktionen ohne Kauf freigeschaltet.";
+"proStatusUngated" = "In dieser Version sind alle Funktionen freigeschaltet.";
+"proStatusPending" = "Warten auf Genehmigung. Pro wird freigeschaltet, sobald der Kauf genehmigt ist.";
+"proProductUnavailable" = "Der App Store ist derzeit nicht erreichbar.";
+"proFootnoteExisting" = "Vorhandene Gruppen und Warm-Spare-Einstellungen funktionieren auch ohne Pro weiter. Pro wird benötigt, um sie zu erstellen oder zu ändern.";
+"proNoticeUnverified" = "Der App Store konnte diesen Kauf nicht überprüfen.";
+"proNoticeNothingToRestore" = "Für diesen Apple Account wurde kein früherer Kauf gefunden.";
+"proSettingsRowTitle" = "Pro-Funktionen";
+"proSettingsStatusUnlocked" = "Freigeschaltet";
+"proSettingsStatusTestBuild" = "Freigeschaltet (Testversion)";
+"proSettingsStatusLocked" = "Nicht gekauft";
+"alertProRequiredTitle" = "WGnext Pro erforderlich";
+"alertProRequiredMessage (%@)" = "%@ ist Teil von WGnext Pro. Sie können es in den Einstellungen freischalten.";
+"alertImportedGroupsNeedProMessage" = "Es wurden keine Gruppen erstellt, da dafür WGnext Pro erforderlich ist.";
+
+// Onboarding (iOS first-run setup)
+
+"onboardingBack" = "Zurück";
+"onboardingSkip" = "Überspringen";
+"onboardingContinue" = "Weiter";
+"onboardingGetStarted" = "Los geht’s";
+"onboardingDone" = "Fertig";
+"onboardingProgress (%1$d of %2$d)" = "Schritt %1$d von %2$d";
+"onboardingWelcomeTitle" = "Willkommen bei WGnext";
+"onboardingWelcomeSubtitle" = "Ein WireGuard-Client mit ein paar Extras. Das steckt drin:";
+"onboardingFeatureFailoverTitle" = "Automatisches Failover";
+"onboardingFeatureFailoverDetail" = "Tunnel gruppieren, damit ein Ersatz übernimmt, wenn einer nicht mehr antwortet.";
+"onboardingFeatureOnDemandTitle" = "On-Demand-Regeln";
+"onboardingFeatureOnDemandDetail" = "Je nach Netzwerk verbinden und trennen: WLAN-Namen, Mobilfunk und mehr.";
+"onboardingFeatureMapTitle" = "Verbindungskarte";
+"onboardingFeatureMapDetail" = "Auf einer Weltkarte sehen, wohin Ihr Datenverkehr geht.";
+"onboardingFeatureSpeedTestTitle" = "Speedtest";
+"onboardingFeatureSpeedTestDetail" = "Die Verbindung mit und ohne Tunnel messen.";
+"onboardingWelcomeFooter" = "Die Einrichtung dauert etwa eine Minute und lässt sich jederzeit überspringen.";
+"onboardingTopicsTitle" = "Ganz nach Ihren Wünschen";
+"onboardingTopicsSubtitle" = "Wählen Sie, was Sie jetzt einrichten möchten. Jedes Thema fügt einen Schritt hinzu.";
+"onboardingTopicsFooter" = "Für alles, was Sie auslassen, gelten die Standardwerte. Sie können es später in den Einstellungen ändern.";
+"onboardingTopicsFooterNone" = "Nichts ausgewählt: Die Standardwerte bleiben unverändert und können in den Einstellungen angepasst werden.";
+"onboardingTopicAppearanceTitle" = "Darstellung";
+"onboardingTopicAppearanceSummary" = "Helles oder dunkles Design und eine Akzentfarbe";
+"onboardingTopicNotificationsTitle" = "Mitteilungen";
+"onboardingTopicNotificationsSummary" = "Verbindungsabbrüche, Failover und WLAN-Anmeldung";
+"onboardingTopicFailoverTitle" = "Failover";
+"onboardingTopicFailoverSummary" = "Wie schnell ein Ersatztunnel übernimmt";
+"onboardingTopicMapHomeTitle" = "Karte";
+"onboardingTopicMapHomeSummary" = "Mit der Karte starten und den eigenen Standort anzeigen";
+"onboardingTopicPrivacyTitle" = "Datenschutz";
+"onboardingTopicPrivacySummary" = "Sitzungsverlauf und Abfrage der öffentlichen IP";
+"onboardingAppearanceTitle" = "Darstellung";
+"onboardingAppearanceSubtitle" = "Wählen Sie ein Design und eine Akzentfarbe. Änderungen gelten sofort.";
+"onboardingAppearancePreview" = "Vorschau";
+"onboardingAppearancePreviewName" = "Beispieltunnel";
+"onboardingAppearancePreviewStatus" = "Verbunden";
+"onboardingNotificationsTitle" = "Mitteilungen";
+"onboardingNotificationsSubtitle" = "Wählen Sie, worüber WGnext Sie informiert, während es im Hintergrund läuft.";
+"onboardingNotifyDisconnectDetail" = "Wenn ein Tunnel stoppt, ohne dass Sie ihn ausgeschaltet haben";
+"onboardingNotifyFailoverDetail" = "Wenn eine Failover-Gruppe den Tunnel wechselt oder zurückkehrt";
+"onboardingNotifyCaptivePortalDetail" = "Wenn ein WLAN zuerst eine Anmeldung verlangt";
+"onboardingNotificationsFooter" = "iOS fragt nach Ihrer Erlaubnis, sobald Sie die erste Option einschalten.";
+"onboardingFailoverTitle" = "Failover";
+"onboardingFailoverSubtitle" = "Eine Failover-Gruppe ist eine geordnete Liste von Tunneln. Antwortet der verwendete Tunnel nicht mehr, übernimmt der nächste.";
+"onboardingFailoverSensitivityDetail (%d)" = "Wechselt, wenn etwa %d Sekunden lang gesendet wird, ohne dass etwas zurückkommt.";
+"onboardingFailoverFooter" = "Dies sind die Startwerte für neue Gruppen. Sobald Sie zwei oder mehr Tunnel haben, können Sie über die Taste „+“ eine Gruppe erstellen.";
+"onboardingMapHomeTitle" = "Karte";
+"onboardingMapHomeSubtitle" = "Die Karte zeigt Ihre Verbindung von Ihrem Standort bis zum Ende des Tunnels.";
+"onboardingMapHomeAtLaunchDetail" = "Mit der Karte statt der Tunnelliste starten";
+"onboardingMapHomeLocationDetail" = "Andernfalls wird Ihre Position anhand der Zeitzone geschätzt";
+"onboardingMapHomeFooter" = "Ihr Standort bleibt auf diesem Gerät. Die Standorte der Tunnel legen Sie selbst fest; anhand von IP-Adressen wird nichts abgefragt.";
+"onboardingPrivacyTitle" = "Datenschutz";
+"onboardingPrivacySubtitle" = "Zwei Funktionen speichern oder senden Informationen. Entscheiden Sie, ob Sie sie nutzen möchten.";
+"onboardingPrivacyHistoryDetail" = "Ein Protokoll der Verbindungszeiten jedes Tunnels, nur auf diesem Gerät gespeichert";
+"onboardingPrivacyPublicIPDetail" = "Fragt nach dem Verbinden Ihre Adresse bei icanhazip.com ab";
+"onboardingPrivacyFooter" = "WGnext kommt ohne Konten und ohne Analysedaten aus.";
+"onboardingAddTunnelTitle" = "Ersten Tunnel hinzufügen";
+"onboardingAddTunnelSubtitle" = "Verwenden Sie eine Konfiguration von Ihrem VPN-Anbieter oder Server oder erstellen Sie hier eine.";
+"onboardingAddTunnelPasteDetail" = "Eine kopierte Konfiguration verwenden";
+"onboardingAddTunnelLater" = "Später erledigen";
+"settingsViewSetupGuide" = "Einrichtungsassistent";
+
+// Errors
+
+"alertCannotRemoveTunnelInTiTGroupTitle" = "Tunnel kann nicht gelöscht werden";
+"alertCannotRemoveTunnelInTiTGroupMessage (%@)" = "Dieser Tunnel wird in folgenden Tunnel-in-Tunnel-Gruppen verwendet: %@. Entfernen Sie ihn zuerst dort.";
+"alertGroupConfigurationInvalidTitle" = "Gruppe kann nicht gespeichert werden";
+"alertGroupConfigurationInvalidMessage (%@)" = "Die Gruppe „%@“ verweist auf Tunnel, die nicht mehr vorhanden sind oder nicht geladen werden konnten.";
+
+// Group configuration text: parse errors. Words in [brackets], OuterTunnel and InnerTunnel are literal syntax
+
+"groupConfigErrorInvalidLineTitle" = "Ungültige Zeile";
+"groupConfigErrorInvalidLineMessage (%@)" = "Zeile konnte nicht gelesen werden: %@";
+"groupConfigErrorMissingSectionTitle" = "Fehlender Abschnitt";
+"groupConfigErrorNoConnectionsTitle" = "Keine Verbindungen";
+"groupConfigErrorNoConnectionsMessage" = "Eine Failover-Gruppe muss mindestens zwei [Connection]-Abschnitte enthalten.";
+"groupConfigErrorMissingFailoverSectionMessage" = "Die Konfiguration einer Failover-Gruppe muss einen [FailoverGroup]-Abschnitt enthalten.";
+"groupConfigErrorInvalidValueTitle" = "Ungültiger Wert";
+"groupConfigErrorInvalidValueMessage (%1$@ for %2$@)" = "Ungültiger Wert „%1$@“ für den Schlüssel „%2$@“.";
+"groupConfigErrorMissingTiTSectionMessage" = "Die Tunnel-in-Tunnel-Konfiguration muss einen [TunnelInTunnel]-Abschnitt enthalten.";
+"groupConfigErrorMissingOuterTitle" = "Äußerer Tunnel fehlt";
+"groupConfigErrorMissingOuterMessage" = "Die Tunnel-in-Tunnel-Konfiguration muss einen OuterTunnel angeben.";
+"groupConfigErrorMissingInnerTitle" = "Innerer Tunnel fehlt";
+"groupConfigErrorMissingInnerMessage" = "Die Tunnel-in-Tunnel-Konfiguration muss einen InnerTunnel angeben.";
+
+// Group editors (iOS)
+
+"failoverGroupErrorNameRequired" = "Bitte geben Sie einen Namen für die Failover-Gruppe ein.";
+"titGroupErrorNameRequired" = "Bitte geben Sie einen Namen für die Tunnel-in-Tunnel-Gruppe ein.";
+"titGroupErrorOuterRequired" = "Bitte wählen Sie einen äußeren Tunnel aus.";
+"titGroupErrorInnerRequired" = "Bitte wählen Sie einen inneren Tunnel aus.";
+"titGroupErrorNoTunnels" = "Keine Tunnel verfügbar.";
+
+// Speed test: error details, inserted into the speedTestError… messages above
+
+"speedTestErrorDetailNoData" = "Der Test endete, bevor Daten gemessen wurden";
+"speedTestErrorDetailHTTPStatus (%d)" = "Der Server antwortete mit HTTP %d";
+"speedTestErrorDetailHostNotFound" = "Der Hostname des Servers konnte nicht aufgelöst werden";
+"speedTestErrorDetailServerClosed" = "Der Server hat die Verbindung geschlossen";
+"speedTestErrorDetailServerError" = "Der Server hat einen Fehler gemeldet";
+"speedTestErrorDetailEncodeParameters" = "Parameter konnten nicht kodiert werden";
+"speedTestErrorDetailEncodeResults" = "Ergebnisse konnten nicht kodiert werden";
+"speedTestErrorDetailReadResults" = "Länge der Ergebnisse konnte nicht gelesen werden";
+
+// Speed test: network type of a saved result
+
+"speedTestNetworkTypeWired" = "Kabelgebunden";
+
+// Map Home: card
+
+"mapHomeActionConnect" = "Verbinden";
+"mapHomeActionDisconnect" = "Trennen";
+"mapHomeActionDisconnecting" = "Wird getrennt…";
+"mapHomeDetailVia (%@)" = "über %@";
+"mapHomeDetailSpareReady" = "Spare bereit";
+"mapHomeDetailFailoverConnections (%d)" = "Failover · %d Verbindungen";
+"mapHomeDetailViaChain (%1$@ to %2$@)" = "über %1$@ → %2$@";
+"mapHomeDetailNoLocation" = "Kein Standort festgelegt";
+"mapHomeEndpointsTitle" = "Tunnel-Endpunkte";
+"mapHomeEndpointsFooter" = "Ordnen Sie jedem Tunnel die Stadt seines WireGuard-Endpunkts zu, um ihn auf der Karte zu platzieren.";
+
+// Settings and tunnels home
+
+"settingsViewSectionAppearance" = "Darstellung";
+"settingsViewSectionFailoverDefaults" = "Failover-Standardwerte";
+"settingsViewSectionDataAndLogs" = "Daten & Logs";
+"tunnelsHomeSectionFailoverGroup" = "Failover-Gruppe";
+"tunnelDetailDeleteTitle (%@)" = "„%@“ löschen?";
+
+// Accent colors, themes and failover sensitivity
+
+"accentColorPurple" = "Lila";
+"accentColorBlue" = "Blau";
+"accentColorGreen" = "Grün";
+"accentColorOrange" = "Orange";
+"appearanceSystem" = "System";
+"appearanceLight" = "Hell";
+"appearanceDark" = "Dunkel";
+"failoverSensitivityPatient" = "Geduldig";
+"failoverSensitivityBalanced" = "Ausgewogen";
+"failoverSensitivityFast" = "Schnell";
+
+// macOS
+
+"macFailoverGroupFieldTrafficTimeoutSeconds" = "Datenverkehr-Timeout (s)";
+"macFailoverGroupFieldHealthCheckSeconds" = "Prüfintervall (s)";
+"macFailoverGroupFieldFailbackProbeSeconds" = "Failback-Prüfung (s)";
+"macFailoverGroupFieldConfirmationTimeoutSeconds" = "Bestätigungs-Timeout (s)";
+"macFailoverGroupFieldLinkDownHoldSeconds" = "Haltezeit bei Ausfall (s)";
+"macFailoverGroupFieldPathChangeGraceSeconds" = "Karenz nach Netzwechsel (s)";
+"macFailoverGroupFieldKeepaliveSeconds" = "Keepalive (s)";
+"macDeleteFailoverGroupAlertMessage (%@)" = "Möchten Sie die Failover-Gruppe „%@“ wirklich löschen?";
+"macDeleteTiTGroupAlertMessage (%@)" = "Möchten Sie die Tunnel-in-Tunnel-Gruppe „%@“ wirklich löschen?";
+"macDeleteGroupAlertInfo" = "Die einzelnen Tunnel bleiben erhalten.";
+"macMenuTunnelOnDemand (%@)" = "%@ (On-Demand)";
+
+// Compact "time ago"; the letters abbreviate seconds, minutes, hours and days
+
+"timeAgoJustNow" = "gerade eben";
+"timeAgoSeconds (%d)" = "vor %d s";
+"timeAgoMinutes (%d)" = "vor %d Min.";
+"timeAgoHours (%d)" = "vor %d Std.";
+"timeAgoDays (%d)" = "vor %d T.";
+
+// Connection Details: section titles
+
+"diagnosticsSectionNumbered (%1$@ and %2$d)" = "%1$@ %2$d";
+"diagnosticsSectionPeerNumberedConfigured (%d)" = "Peer %d (konfiguriert)";
+"diagnosticsSectionOuterTunnelTraffic" = "Datenverkehr im äußeren Tunnel";
+"diagnosticsSectionInnerTunnelTraffic" = "Datenverkehr im inneren Tunnel";
+"diagnosticsSectionTraffic" = "Datenverkehr";
+"diagnosticsSectionOuterPeer" = "Äußerer Peer";
+"diagnosticsSectionInnerPeer" = "Innerer Peer";
+"diagnosticsSectionPeer" = "Peer";
+"diagnosticsSectionOverview" = "Übersicht";
+"diagnosticsSectionTunnelChain" = "Tunnelkette";
+"diagnosticsSectionTunnelInterface" = "Tunnelschnittstelle";
+"diagnosticsSectionDNS" = "DNS";
+"diagnosticsSectionTunnelRoutes" = "Tunnelrouten";
+"diagnosticsSectionFailover" = "Failover";
+"diagnosticsSectionFailoverConfigs" = "Failover-Konfigurationen";
+"diagnosticsSectionFailoverSettings" = "Failover-Einstellungen";
+"diagnosticsSectionNetworkPath" = "Netzwerkpfad";
+"diagnosticsSectionLocalInterfaces" = "Lokale Schnittstellen";
+"diagnosticsSectionSession" = "Sitzung";
+"diagnosticsSectionExtensionProcess" = "Prozess der Erweiterung";
+"diagnosticsSectionSystemRoutingTable" = "Routingtabelle des Systems";
+"diagnosticsSectionSystemRoutingTableTunnel" = "Routingtabelle des Systems (★ = Tunnel)";
+"diagnosticsSectionFailoverConfiguration" = "Failover-Konfiguration";
+"diagnosticsSectionPrimaryInterfaceConfigured" = "Primäre Schnittstelle (konfiguriert)";
+"diagnosticsSectionInterfaceConfigured" = "Schnittstelle (konfiguriert)";
+"diagnosticsSectionPeerConfigured" = "Peer (konfiguriert)";
+
+// Connection Details: row labels
+
+"diagnosticsKeyName" = "Name";
+"diagnosticsKeyType" = "Typ";
+"diagnosticsKeyStatus" = "Status";
+"diagnosticsKeyOnDemand" = "On-Demand";
+"diagnosticsKeyExtensionMode" = "Modus der Erweiterung";
+"diagnosticsKeyAdapterState" = "Adapterzustand";
+"diagnosticsKeyConnectedSince" = "Verbunden seit";
+"diagnosticsKeyUptime" = "Verbindungsdauer";
+"diagnosticsKeyActivatedBy" = "Aktiviert durch";
+"diagnosticsKeyActiveConfig" = "Aktive Konfiguration";
+"diagnosticsKeyBackend" = "Backend";
+"diagnosticsKeySnapshot" = "Momentaufnahme";
+"diagnosticsKeyLiveData" = "Live-Daten";
+"diagnosticsKeyOuterServerA" = "Außen (Server A)";
+"diagnosticsKeyOuterEndpoint" = "Äußerer Endpunkt";
+"diagnosticsKeyInnerServerB" = "Innen (Server B)";
+"diagnosticsKeyInnerEndpoint" = "Innerer Endpunkt";
+"diagnosticsKeyOuterInterfaceIP" = "IP der äußeren Schnittstelle";
+"diagnosticsKeyPacketPath" = "Paketweg";
+"diagnosticsKeyRuntimeStats" = "Laufzeitstatistik";
+"diagnosticsKeyReceived" = "Empfangen";
+"diagnosticsKeySent" = "Gesendet";
+"diagnosticsKeyReceiveRate" = "Empfangsrate";
+"diagnosticsKeySendRate" = "Senderate";
+"diagnosticsKeyThroughput" = "Durchsatz";
+"diagnosticsKeyLatestHandshake" = "Letzter Handshake";
+"diagnosticsKeyHandshakeTime" = "Zeitpunkt des Handshakes";
+"diagnosticsKeyPeers" = "Peers";
+"diagnosticsKeyInterface" = "Schnittstelle";
+"diagnosticsKeyBackendHandle" = "Backend-Handle";
+"diagnosticsKeyInterfaceMTU" = "MTU der Schnittstelle";
+"diagnosticsKeyRequestedMTU" = "Angeforderte MTU";
+"diagnosticsKeyConfiguredMTU" = "Konfigurierte MTU";
+"diagnosticsKeyPublicKey" = "Öffentlicher Schlüssel";
+"diagnosticsKeyListenPort" = "Listen-Port";
+"diagnosticsKeyFwmark" = "Fwmark";
+"diagnosticsKeyIPv4Addresses" = "IPv4-Adressen";
+"diagnosticsKeyIPv6Addresses" = "IPv6-Adressen";
+"diagnosticsKeyKernelAddresses" = "Kernel-Adressen";
+"diagnosticsKeyTunnelRemoteAddress" = "Gegenstelle des Tunnels";
+"diagnosticsKeyServers" = "Server";
+"diagnosticsKeySearchDomains" = "Suchdomains";
+"diagnosticsKeyMatchDomains" = "Match-Domains";
+"diagnosticsKeyMatchWithoutSearch" = "Match ohne Suche";
+"diagnosticsKeyPathSupportsDNS" = "Pfad unterstützt DNS";
+"diagnosticsKeyIncludedRoutes" = "Eingeschlossene Routen";
+"diagnosticsKeyExcludedRoutes" = "Ausgeschlossene Routen";
+"diagnosticsKeyInclude" = "Eingeschlossen";
+"diagnosticsKeyExclude" = "Ausgeschlossen";
+"diagnosticsKeyExcludedIPs" = "Ausgeschlossene IPs";
+"diagnosticsKeyLocalNetworkBypass" = "Umgehung für lokales Netzwerk";
+"diagnosticsKeySiblingBypass" = "Umgehung für Gruppenmitglieder";
+"diagnosticsKeySiblingBypassConfigured" = "Umgehung für Gruppenmitglieder (konfiguriert)";
+"diagnosticsKeyConfiguredEndpoint" = "Konfigurierter Endpunkt";
+"diagnosticsKeyResolvedEndpoint" = "Aufgelöster Endpunkt";
+"diagnosticsKeyCurrentEndpoint" = "Aktueller Endpunkt";
+"diagnosticsKeyAllowedIPs" = "Zulässige IPs";
+"diagnosticsKeyPersistentKeepalive" = "Dauerhafter Keepalive";
+"diagnosticsKeyPresharedKey" = "Symmetrischer Schlüssel";
+"diagnosticsKeyProtocolVersion" = "Protokollversion";
+"diagnosticsKeyHealthMonitor" = "Zustandsüberwachung";
+"diagnosticsKeyLastPollCounters" = "Zähler der letzten Abfrage";
+"diagnosticsKeyEffectiveTimeout" = "Wirksames Timeout";
+"diagnosticsKeyFalseAlarms" = "Fehlalarme";
+"diagnosticsKeyConfirmation" = "Bestätigung";
+"diagnosticsKeyPathUsable" = "Pfad nutzbar";
+"diagnosticsKeyFailoverCycles" = "Failover-Durchläufe";
+"diagnosticsKeyCooldown" = "Abkühlzeit";
+"diagnosticsKeyLastSwitch" = "Letzter Wechsel";
+"diagnosticsKeyMinimumHold" = "Mindesthaltezeit";
+"diagnosticsKeyFailbackTimer" = "Failback-Timer";
+"diagnosticsKeyBackgroundProbes" = "Hintergrundprüfungen";
+"diagnosticsKeyAutoFailback" = "Automatisches Failback";
+"diagnosticsKeyKeepaliveOverride" = "Keepalive-Überschreibung";
+"diagnosticsKeyConfirmBeforeFailover" = "Vor Failover bestätigen";
+"diagnosticsKeyAdaptiveSensitivity" = "Adaptive Empfindlichkeit";
+"diagnosticsKeyPrimaryInterface" = "Primäre Schnittstelle";
+"diagnosticsKeyFallbackInterface" = "Ersatzschnittstelle";
+"diagnosticsKeyGateways" = "Gateways";
+"diagnosticsKeyExpensive" = "Kostenpflichtig";
+"diagnosticsKeyConstrained" = "Eingeschränkt";
+"diagnosticsKeyAddressFamilies" = "Adressfamilien";
+"diagnosticsKeyStarted" = "Beginn";
+"diagnosticsKeyInitialConfig" = "Anfangskonfiguration";
+"diagnosticsKeyRecordedTraffic" = "Aufgezeichneter Datenverkehr";
+"diagnosticsKeyFailoverEvents" = "Failover-Ereignisse";
+"diagnosticsKeyVersion" = "Version";
+"diagnosticsKeyBundle" = "Bundle";
+"diagnosticsKeyPID" = "PID";
+"diagnosticsKeyProcessUptime" = "Laufzeit des Prozesses";
+"diagnosticsKeyMemoryFootprint" = "Speicherbedarf";
+"diagnosticsKeyOS" = "Betriebssystem";
+"diagnosticsKeyThermalState" = "Thermischer Zustand";
+"diagnosticsKeyLowPowerMode" = "Stromsparmodus";
+"diagnosticsKeyActiveCPUs" = "Aktive CPUs";
+"diagnosticsKeyRoutingTable" = "Routingtabelle";
+"diagnosticsKeyAddresses" = "Adressen";
+"diagnosticsKeyMTU" = "MTU";
+"diagnosticsKeyDNSServers" = "DNS-Server";
+"diagnosticsKeyDNSSearch" = "DNS-Suche";
+"diagnosticsKeyEndpoint" = "Endpunkt";
+
+// Connection Details: values. "tx", "rx" and "utun" are technical names
+
+"diagnosticsViaOuter (%@)" = "%@ (über äußeren Tunnel)";
+"diagnosticsPlaceholder (%@)" = "%@ (Platzhalter)";
+"diagnosticsLocalNetworkNotFound" = "Ein (kein lokales Netzwerk gefunden)";
+"diagnosticsRoutesVia (%1$@ via %2$@)" = "%1$@ über %2$@";
+"diagnosticsTimeoutRaised (%1$d from %2$d)" = "%1$d s (Grundwert %2$d s, nach Fehlalarmen erhöht)";
+"diagnosticsNameWithHandle (%1$@ and %2$d)" = "%1$@ (Handle %2$d)";
+"diagnosticsSpareHandshake (%1$@ and %2$d)" = "%1$@, Handshake vor %2$d s";
+"diagnosticsSpareStaleHandshake (%1$@ and %2$d)" = "%1$@, veralteter Handshake vor %2$d s";
+"diagnosticsSpareWaiting (%@)" = "%@, wartet auf Handshake";
+"diagnosticsSpareStarting (%@)" = "%@, wird gestartet";
+"diagnosticsRoleFailover (%d)" = "Failover #%d";
+"diagnosticsThermalNominal" = "Normal";
+"diagnosticsThermalFair" = "Leicht erhöht";
+"diagnosticsThermalSerious" = "Hoch";
+"diagnosticsThermalCritical" = "Kritisch";
+"diagnosticsKeepaliveDisabled" = "Bei allen Peers deaktiviert";
+"diagnosticsKeepaliveAllPeers (%d)" = "%d s bei allen Peers";
+"diagnosticsNoEvaluationPaused" = "Nein (Auswertung pausiert)";
+"diagnosticsNoLegacyProbe" = "Nein (herkömmliche Prüfung)";
+"diagnosticsYesExpensive" = "Ja (Mobilfunk oder Hotspot)";
+"diagnosticsYesLowDataMode" = "Ja (Datensparmodus)";
+"diagnosticsActivatedByOnDemand" = "On-Demand-Regel";
+"diagnosticsActivatedByApp" = "App";
+"diagnosticsConnectForDetails" = "Verbinden, um Laufzeitdetails anzuzeigen";
+"diagnosticsKindTunnel" = "Tunnel";
+"diagnosticsOnDemandNotConfigured" = "Nicht konfiguriert";
+"diagnosticsOnDemandSuspended" = "Ausgesetzt";
+"diagnosticsOnDemandEnabled" = "Aktiviert";
+"diagnosticsOnDemandDisabled" = "Deaktiviert";
+"diagnosticsModeFailover" = "Failover-Gruppe";
+"diagnosticsModeTiT" = "Tunnel-in-Tunnel";
+"diagnosticsModeSingle" = "Einzelner Tunnel";
+"diagnosticsStateRunningTiT" = "Läuft (Tunnel-in-Tunnel)";
+"diagnosticsStatePaused" = "Pausiert (offline)";
+"diagnosticsStatePausedTiT" = "Pausiert (offline, Tunnel-in-Tunnel)";
+"diagnosticsPacketPath" = "utun → innen → außen → Netzwerk";
+"diagnosticsSampling" = "Wird gemessen…";
+"diagnosticsEphemeral" = "Dynamisch";
+"diagnosticsDNSSystemDefault" = "Systemstandard (Tunnel gibt keine vor)";
+"diagnosticsAllQueries" = "Alle Anfragen";
+"diagnosticsWaitingForPeer" = "Keiner (warten auf Peer)";
+"diagnosticsHealthy" = "In Ordnung";
+"diagnosticsNotStarted" = "Nicht gestartet";
+"diagnosticsNextConfig" = "nächste Konfiguration";
+"diagnosticsNeverThisSession" = "In dieser Sitzung noch nie";
+"diagnosticsArmed" = "Bereit";
+"diagnosticsBackgroundProbeRunning" = "Hintergrundprüfung läuft";
+"diagnosticsLegacyProbeRunning" = "Herkömmliche Prüfung läuft";
+"diagnosticsForever" = "Unbegrenzt";
+"diagnosticsConfigActiveUnhealthy" = "Aktiv, gestört";
+"diagnosticsConfigActive" = "Aktiv";
+"diagnosticsConfigSpareStandby" = "Hot-Spare, Standby";
+"diagnosticsConfigSpareConnecting" = "Hot-Spare, verbindet";
+"diagnosticsConfigSpareStarting" = "Hot-Spare, wird gestartet";
+"diagnosticsProbing" = "Wird geprüft";
+"diagnosticsPathSatisfied" = "Verfügbar";
+"diagnosticsPathUnsatisfied" = "Nicht verfügbar";
+"diagnosticsPathRequiresConnection" = "Erfordert Verbindung";
+"diagnosticsNoneReported" = "Keine gemeldet";
+"diagnosticsInterfaceEthernet" = "Ethernet";
+"diagnosticsInterfaceLoopback" = "Loopback";
+"diagnosticsInterfaceOther" = "Sonstige";
+"diagnosticsInterfaceNotRunning" = "nicht aktiv";
+"diagnosticsEventConfigReloaded" = "Konfiguration im laufenden Betrieb neu geladen";
+"diagnosticsRouteDirect" = "direkt";
+"diagnosticsEmpty" = "Leer";
+"diagnosticsUnknown" = "Unbekannt";
+"diagnosticsStateRunning" = "Läuft";
+"diagnosticsStateStopped" = "Gestoppt";
+"diagnosticsUnavailable" = "Nicht verfügbar";
+"diagnosticsNoneYet" = "Noch keiner";
+"diagnosticsAutomatic" = "Automatisch";
+"diagnosticsNone" = "Keine";
+"diagnosticsIdle" = "Inaktiv";
+"diagnosticsOn" = "Ein";
+"diagnosticsOff" = "Aus";
+"diagnosticsConfigWithIndex (%1$@ and %2$d)" = "%1$@ (#%2$d)";
+"diagnosticsMTUAutomaticOverhead (%d)" = "Automatisch (Overhead %d Byte)";
+"diagnosticsKeepaliveEvery (%d)" = "Alle %d s";
+"diagnosticsUnhealthy (%d)" = "Gestört (seit %d s tx ohne rx)";
+"diagnosticsConfirmationHeld (%@)" = "Failover zurückgehalten, kein Server erreichbar (Beginn: %@)";
+"diagnosticsConfirmationProbing (%@)" = "%@ wird geprüft";
+"diagnosticsCooldownAfter (%1$d cycles, %2$d seconds)" = "Nach %1$d Durchläufen, %2$d s";
+"diagnosticsBackgroundProbeHandle (%d)" = "Hintergrundprüfung läuft (Handle %d)";
+"diagnosticsUnnamedConfig (%d)" = "Konfiguration #%d";
+"diagnosticsConfigKeepalive (%d)" = "Keepalive %d s";
+"diagnosticsRecordedTraffic (%1$@ and %2$@)" = "rx %1$@, tx %2$@ (Auflösung 30 s)";
+"diagnosticsInterfaceIsTunnel (%@)" = "%@ (Tunnel)";
+"diagnosticsEventSwitched (%1$@ to %2$@)" = "Gewechselt: %1$@ → %2$@";
+"diagnosticsEventUnhealthy (%1$@ for %2$@)" = "%1$@ gestört (%2$@ tx ohne rx)";
+"diagnosticsEventFailedBack (%@)" = "Zurückgekehrt zu %@";
+"diagnosticsEventHeld (%1$@ for %2$@)" = "Auf %1$@ geblieben: kein Server erreichbar (%2$@ tx ohne rx)";
+"diagnosticsEventOther" = "Ereignis";
+"diagnosticsRouteVia (%@)" = "über %@";
+"diagnosticsRoutesHidden (%d)" = "%d weitere Routen nicht angezeigt";
+
+// App version, when the bundle does not say
+
+"appVersionUnknown" = "Unbekannt";

@@ -55,14 +55,14 @@ class TunnelInTunnelDetailTableViewController: GroupDetailBaseViewController {
         rows.append(.toggleStatusRow)
         rows.append(.spacerRow)
 
-        rows.append(.tunnelRow(name: outerTunnelName, role: "Outer (Server A)"))
-        rows.append(.tunnelRow(name: innerTunnelName, role: "Inner (Server B)"))
+        rows.append(.tunnelRow(name: outerTunnelName, role: tr("titDetailRoleOuter")))
+        rows.append(.tunnelRow(name: innerTunnelName, role: tr("titDetailRoleInner")))
         rows.append(.spacerRow)
 
         // Stats (when active)
         if tunnel.status == .active, let state = titState {
-            appendStatRows(for: "outer", label: "Outer Tunnel (\(outerTunnelName))", state: state, rows: &rows)
-            appendStatRows(for: "inner", label: "Inner Tunnel (\(innerTunnelName))", state: state, rows: &rows)
+            appendStatRows(for: "outer", label: tr(format: "titDetailSectionOuter (%@)", outerTunnelName), state: state, rows: &rows)
+            appendStatRows(for: "inner", label: tr(format: "titDetailSectionInner (%@)", innerTunnelName), state: state, rows: &rows)
         }
 
         rows.append(.onDemandRow)
@@ -201,7 +201,7 @@ extension TunnelInTunnelDetailTableViewController: NSTableViewDelegate {
             cell.key = tr(format: "macFieldKey (%@)", name)
             cell.value = role
             cell.isKeyInBold = false
-            cell.toolTip = "Double-click to open '\(name)'"
+            cell.toolTip = tr(format: "macFailoverGroupMemberTooltip (%@)", name)
             return cell
 
         case .statRow(let label, let value, let isHeader):

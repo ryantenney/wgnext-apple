@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ryan Tenney.
+
+"widgetStatusConnected" = "Verbunden";
+"widgetStatusConnecting" = "Verbinden…";
+"widgetStatusDisconnected" = "Getrennt";
+"widgetStatusDisconnecting" = "Trennen…";
+"widgetStatusArmed" = "Bereit";
+
+"widgetOnDemandActive" = "On-Demand aktiv";
+"widgetOnDemandConfigured" = "On-Demand eingerichtet";
+
+// Widget gallery
+
+"widgetGalleryTitle" = "VPN-Status";
+"widgetGalleryDescription" = "Zeigt, ob Ihr VPN verbunden ist, und seinen Datenverkehr.";
+"widgetPreviewTunnelName" = "Mein Tunnel";

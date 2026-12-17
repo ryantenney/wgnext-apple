@@ -408,7 +408,7 @@
 "macConfirmAndQuitAlertMessage" = "Dorești să închizi managerul de tuneluri sau să ieși complet din WGnext?";
 "macConfirmAndQuitAlertInfo" = "Dacă închizi managerul de tuneluri, WGnext va fi în continuare disponibil din pictograma barei de meniu.";
 "macConfirmAndQuitInfoWithActiveTunnel (%@)" = "Dacă închizi managerul de tuneluri, WGnext va fi în continuare disponibil din pictograma barei de meniu.\n\nReține că dacă ieși complet din WGnext, tunelul activ în prezent („%@”) va rămâne activ până îl dezactivezi din această aplicație sau prin intermediul panoului Rețea din preferințele de sistem.";
-"macConfirmAndQuitAlertQuitWGnext" = "Ieși din WGnext";
+"macConfirmAndQuitAlertQuitWireGuard" = "Ieși din WGnext";
 "macConfirmAndQuitAlertCloseWindow" = "Închide managerul de tuneluri";
 
 "macAppExitingWithActiveTunnelMessage" = "WGnext iese cu un tunel activ";

@@ -126,7 +126,7 @@
 
 "deleteTunnelButtonTitle" = "Eliminar túnel";
 "deleteTunnelConfirmationAlertButtonTitle" = "Eliminar";
-"deleteTunnelConfirmationAlertMessage" = "¿Eliminar túnel %d?";
+"deleteTunnelConfirmationAlertMessage" = "¿Eliminar este túnel?";
 
 "tunnelEditPlaceholderTextRequired" = "Requerido";
 "tunnelEditPlaceholderTextOptional" = "Opcional";
@@ -329,7 +329,7 @@
 "macAlertEndpointInvalid (%@)" = "Endpoint ‘%@’ no es válido";
 "macAlertPersistentKeepliveInvalid (%@)" = "El valor keepalive persistente '%@' no es válido";
 "macAlertInfoUnrecognizedPeerKey" = "Las claves válidas son: ‘PublicKey’, ‘PresharedKey’, ‘AllowedIPs’, ‘Endpoint’ y ‘PersistentKeepalive’";
-"macConfirmAndQuitAlertQuitWGnext" = "Salir de WGnext";
+"macConfirmAndQuitAlertQuitWireGuard" = "Salir de WGnext";
 "macConfirmAndQuitAlertCloseWindow" = "Cerrar Gestor de túneles";
 
 // Mac tooltip

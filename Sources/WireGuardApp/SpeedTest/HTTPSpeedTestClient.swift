@@ -238,7 +238,7 @@ final class HTTPSpeedTestClient: NSObject {
         guard !isStopped, !isFinished else { return }
         isStopped = true
         guard let measureStartTime = measureStartTime else {
-            finish(with: .failure(.requestFailed("The test ended before any data was measured")))
+            finish(with: .failure(.requestFailed(tr("speedTestErrorDetailNoData"))))
             return
         }
         finish(with: .success(Summary(
@@ -278,7 +278,7 @@ extension HTTPSpeedTestClient: URLSessionDataDelegate {
         if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode >= 400 {
             completionHandler(.cancel)
             if downloadBytes == 0 && uploadBytes == 0 {
-                finish(with: .failure(.requestFailed("Server returned HTTP \(httpResponse.statusCode)")))
+                finish(with: .failure(.requestFailed(tr(format: "speedTestErrorDetailHTTPStatus (%d)", httpResponse.statusCode))))
             }
             return
         }

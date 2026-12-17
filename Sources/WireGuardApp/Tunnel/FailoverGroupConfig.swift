@@ -35,13 +35,13 @@ struct FailoverGroupConfig {
         var alertText: AlertText {
             switch self {
             case .invalidLine(let line):
-                return ("Invalid line", "Could not parse line: \(line)")
+                return (tr("groupConfigErrorInvalidLineTitle"), tr(format: "groupConfigErrorInvalidLineMessage (%@)", line))
             case .noConnections:
-                return ("No connections", "Failover group must contain at least two [Connection] sections.")
+                return (tr("groupConfigErrorNoConnectionsTitle"), tr("groupConfigErrorNoConnectionsMessage"))
             case .noGroupSection:
-                return ("Missing section", "Failover group config must contain a [FailoverGroup] section.")
+                return (tr("groupConfigErrorMissingSectionTitle"), tr("groupConfigErrorMissingFailoverSectionMessage"))
             case .invalidValue(let key, let value):
-                return ("Invalid value", "Invalid value '\(value)' for key '\(key)'.")
+                return (tr("groupConfigErrorInvalidValueTitle"), tr(format: "groupConfigErrorInvalidValueMessage (%1$@ for %2$@)", value, key))
             }
         }
     }

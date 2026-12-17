@@ -97,7 +97,7 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>Localized</string>
+	<string>Camera is used for scanning QR codes for importing WireGuard configurations</string>
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>$(PRODUCT_BUNDLE_IDENTIFIER).restoration</string>
@@ -163,7 +163,7 @@
 		</dict>
 	</array>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Localized</string>
+	<string>Face ID is used for authenticating viewing and exporting of private keys</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Location access is used to place you on the map screen, to record where speed tests were run, and to read the current Wi-Fi network name. Your location stays on this device.</string>
 	<key>NSLocalNetworkUsageDescription</key>

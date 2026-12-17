@@ -408,7 +408,7 @@
 "macConfirmAndQuitAlertMessage" = "Tünel yöneticisini kapatmak mı yoksa WGnext’dan tamamen çıkmak mı istiyorsunuz?";
 "macConfirmAndQuitAlertInfo" = "Tünel yöneticisini kapatırsanız, WGnext menü çubuğu simgesinden kullanılmaya devam edecektir.";
 "macConfirmAndQuitInfoWithActiveTunnel (%@)" = "Tünel yöneticisini kapatırsanız, WGnext menü çubuğu simgesinden kullanılmaya devam edecektir.\n\nWGnext’dan tamamen çıkarsanız, o anda aktif olan tünelin ('%@') siz bu uygulamadan veya Sistem Tercihlerindeki Ağ paneli aracılığıyla devre dışı bırakana kadar hâlâ etkin kalacağını unutmayın.";
-"macConfirmAndQuitAlertQuitWGnext" = "WGnext’dan Çık";
+"macConfirmAndQuitAlertQuitWireGuard" = "WGnext’dan Çık";
 "macConfirmAndQuitAlertCloseWindow" = "Tünel Yöneticisini Kapat";
 
 "macAppExitingWithActiveTunnelMessage" = "WGnext aktif bir tünelle çıkıyor";

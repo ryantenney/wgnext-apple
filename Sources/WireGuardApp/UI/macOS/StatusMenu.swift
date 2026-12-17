@@ -394,7 +394,7 @@ class TunnelMenuItem: NSMenuItem {
 
     func updateTitle() {
         if tunnel.isActivateOnDemandEnabled {
-            title = tunnel.name + " (On-Demand)"
+            title = tr(format: "macMenuTunnelOnDemand (%@)", tunnel.name)
         } else {
             title = tunnel.name
         }

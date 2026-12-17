@@ -1147,7 +1147,6 @@
 
 // MARK: - SwiftUI settings
 
-"settingsViewTitle" = "Settings";
 "settingsViewTheme" = "Theme";
 "settingsViewAccentColor" = "Accent color";
 "settingsViewLivePreview" = "live preview";
@@ -1308,3 +1307,340 @@
 "onboardingAddTunnelLater" = "I’ll Do This Later";
 
 "settingsViewSetupGuide" = "Setup guide";
+
+// Errors
+
+"alertCannotRemoveTunnelInTiTGroupTitle" = "Cannot delete tunnel";
+"alertCannotRemoveTunnelInTiTGroupMessage (%@)" = "This tunnel is used by the tunnel-in-tunnel group(s): %@. Remove it from the group(s) first.";
+"alertGroupConfigurationInvalidTitle" = "Cannot save group";
+"alertGroupConfigurationInvalidMessage (%@)" = "The group '%@' references tunnels that no longer exist or could not be loaded.";
+
+// Group configuration text: parse errors. Words in [brackets], OuterTunnel and InnerTunnel are literal syntax
+
+"groupConfigErrorInvalidLineTitle" = "Invalid line";
+"groupConfigErrorInvalidLineMessage (%@)" = "Could not parse line: %@";
+"groupConfigErrorMissingSectionTitle" = "Missing section";
+"groupConfigErrorNoConnectionsTitle" = "No connections";
+"groupConfigErrorNoConnectionsMessage" = "Failover group must contain at least two [Connection] sections.";
+"groupConfigErrorMissingFailoverSectionMessage" = "Failover group config must contain a [FailoverGroup] section.";
+"groupConfigErrorInvalidValueTitle" = "Invalid value";
+"groupConfigErrorInvalidValueMessage (%1$@ for %2$@)" = "Invalid value '%1$@' for key '%2$@'.";
+"groupConfigErrorMissingTiTSectionMessage" = "Tunnel-in-tunnel config must contain a [TunnelInTunnel] section.";
+"groupConfigErrorMissingOuterTitle" = "Missing outer tunnel";
+"groupConfigErrorMissingOuterMessage" = "Tunnel-in-tunnel config must specify an OuterTunnel.";
+"groupConfigErrorMissingInnerTitle" = "Missing inner tunnel";
+"groupConfigErrorMissingInnerMessage" = "Tunnel-in-tunnel config must specify an InnerTunnel.";
+
+// Group editors (iOS)
+
+"failoverGroupErrorNameRequired" = "Please enter a name for the failover group.";
+"titGroupErrorNameRequired" = "Please enter a name for the tunnel-in-tunnel group.";
+"titGroupErrorOuterRequired" = "Please select an outer tunnel.";
+"titGroupErrorInnerRequired" = "Please select an inner tunnel.";
+"titGroupErrorNoTunnels" = "No available tunnels.";
+
+// Speed test: error details, inserted into the speedTestError… messages above
+
+"speedTestErrorDetailNoData" = "The test ended before any data was measured";
+"speedTestErrorDetailHTTPStatus (%d)" = "Server returned HTTP %d";
+"speedTestErrorDetailHostNotFound" = "The server's hostname could not be resolved";
+"speedTestErrorDetailServerClosed" = "The server closed the connection";
+"speedTestErrorDetailServerError" = "Server reported an error";
+"speedTestErrorDetailEncodeParameters" = "Could not encode parameters";
+"speedTestErrorDetailEncodeResults" = "Could not encode results";
+"speedTestErrorDetailReadResults" = "Failed to read results length";
+
+// Speed test: network type of a saved result
+
+"speedTestNetworkTypeWired" = "Wired";
+
+// Map Home: card
+
+"mapHomeActionConnect" = "Connect";
+"mapHomeActionDisconnect" = "Disconnect";
+"mapHomeActionDisconnecting" = "Disconnecting…";
+"mapHomeDetailVia (%@)" = "via %@";
+"mapHomeDetailSpareReady" = "spare ready";
+"mapHomeDetailFailoverConnections (%d)" = "Failover · %d connections";
+"mapHomeDetailViaChain (%1$@ to %2$@)" = "via %1$@ → %2$@";
+"mapHomeDetailNoLocation" = "No location set";
+"mapHomeEndpointsTitle" = "Tunnel Endpoints";
+"mapHomeEndpointsFooter" = "Assign each tunnel the city of its WireGuard endpoint to place it on the map.";
+
+// Settings and tunnels home
+
+"settingsViewSectionAppearance" = "Appearance";
+"settingsViewSectionFailoverDefaults" = "Failover Defaults";
+"settingsViewSectionDataAndLogs" = "Data & Logs";
+"tunnelsHomeSectionFailoverGroup" = "Failover Group";
+"tunnelDetailDeleteTitle (%@)" = "Delete %@?";
+
+// Accent colors, themes and failover sensitivity
+
+"accentColorPurple" = "Purple";
+"accentColorBlue" = "Blue";
+"accentColorGreen" = "Green";
+"accentColorOrange" = "Orange";
+"appearanceSystem" = "System";
+"appearanceLight" = "Light";
+"appearanceDark" = "Dark";
+"failoverSensitivityPatient" = "Patient";
+"failoverSensitivityBalanced" = "Balanced";
+"failoverSensitivityFast" = "Fast";
+
+// macOS
+
+"macFailoverGroupFieldTrafficTimeoutSeconds" = "Traffic Timeout (s)";
+"macFailoverGroupFieldHealthCheckSeconds" = "Health Check (s)";
+"macFailoverGroupFieldFailbackProbeSeconds" = "Failback Probe (s)";
+"macFailoverGroupFieldConfirmationTimeoutSeconds" = "Confirm Timeout (s)";
+"macFailoverGroupFieldLinkDownHoldSeconds" = "Link-Down Hold (s)";
+"macFailoverGroupFieldPathChangeGraceSeconds" = "Path Change Grace (s)";
+"macFailoverGroupFieldKeepaliveSeconds" = "Keepalive (s)";
+"macDeleteFailoverGroupAlertMessage (%@)" = "Are you sure you want to delete the failover group '%@'?";
+"macDeleteTiTGroupAlertMessage (%@)" = "Are you sure you want to delete the tunnel-in-tunnel group '%@'?";
+"macDeleteGroupAlertInfo" = "This won't delete the individual tunnels.";
+"macMenuTunnelOnDemand (%@)" = "%@ (On-Demand)";
+
+// Compact "time ago"; the letters abbreviate seconds, minutes, hours and days
+
+"timeAgoJustNow" = "just now";
+"timeAgoSeconds (%d)" = "%ds ago";
+"timeAgoMinutes (%d)" = "%dm ago";
+"timeAgoHours (%d)" = "%dh ago";
+"timeAgoDays (%d)" = "%dd ago";
+
+// Connection Details: section titles
+
+"diagnosticsSectionNumbered (%1$@ and %2$d)" = "%1$@ %2$d";
+"diagnosticsSectionPeerNumberedConfigured (%d)" = "Peer %d (configured)";
+"diagnosticsSectionOuterTunnelTraffic" = "Outer Tunnel Traffic";
+"diagnosticsSectionInnerTunnelTraffic" = "Inner Tunnel Traffic";
+"diagnosticsSectionTraffic" = "Traffic";
+"diagnosticsSectionOuterPeer" = "Outer Peer";
+"diagnosticsSectionInnerPeer" = "Inner Peer";
+"diagnosticsSectionPeer" = "Peer";
+"diagnosticsSectionOverview" = "Overview";
+"diagnosticsSectionTunnelChain" = "Tunnel Chain";
+"diagnosticsSectionTunnelInterface" = "Tunnel Interface";
+"diagnosticsSectionDNS" = "DNS";
+"diagnosticsSectionTunnelRoutes" = "Tunnel Routes";
+"diagnosticsSectionFailover" = "Failover";
+"diagnosticsSectionFailoverConfigs" = "Failover Configs";
+"diagnosticsSectionFailoverSettings" = "Failover Settings";
+"diagnosticsSectionNetworkPath" = "Network Path";
+"diagnosticsSectionLocalInterfaces" = "Local Interfaces";
+"diagnosticsSectionSession" = "Session";
+"diagnosticsSectionExtensionProcess" = "Extension Process";
+"diagnosticsSectionSystemRoutingTable" = "System Routing Table";
+"diagnosticsSectionSystemRoutingTableTunnel" = "System Routing Table (★ = tunnel)";
+"diagnosticsSectionFailoverConfiguration" = "Failover Configuration";
+"diagnosticsSectionPrimaryInterfaceConfigured" = "Primary Interface (configured)";
+"diagnosticsSectionInterfaceConfigured" = "Interface (configured)";
+"diagnosticsSectionPeerConfigured" = "Peer (configured)";
+
+// Connection Details: row labels
+
+"diagnosticsKeyName" = "Name";
+"diagnosticsKeyType" = "Type";
+"diagnosticsKeyStatus" = "Status";
+"diagnosticsKeyOnDemand" = "On-Demand";
+"diagnosticsKeyExtensionMode" = "Extension Mode";
+"diagnosticsKeyAdapterState" = "Adapter State";
+"diagnosticsKeyConnectedSince" = "Connected Since";
+"diagnosticsKeyUptime" = "Uptime";
+"diagnosticsKeyActivatedBy" = "Activated By";
+"diagnosticsKeyActiveConfig" = "Active Config";
+"diagnosticsKeyBackend" = "Backend";
+"diagnosticsKeySnapshot" = "Snapshot";
+"diagnosticsKeyLiveData" = "Live Data";
+"diagnosticsKeyOuterServerA" = "Outer (Server A)";
+"diagnosticsKeyOuterEndpoint" = "Outer Endpoint";
+"diagnosticsKeyInnerServerB" = "Inner (Server B)";
+"diagnosticsKeyInnerEndpoint" = "Inner Endpoint";
+"diagnosticsKeyOuterInterfaceIP" = "Outer Interface IP";
+"diagnosticsKeyPacketPath" = "Packet Path";
+"diagnosticsKeyRuntimeStats" = "Runtime Stats";
+"diagnosticsKeyReceived" = "Received";
+"diagnosticsKeySent" = "Sent";
+"diagnosticsKeyReceiveRate" = "Receive Rate";
+"diagnosticsKeySendRate" = "Send Rate";
+"diagnosticsKeyThroughput" = "Throughput";
+"diagnosticsKeyLatestHandshake" = "Latest Handshake";
+"diagnosticsKeyHandshakeTime" = "Handshake Time";
+"diagnosticsKeyPeers" = "Peers";
+"diagnosticsKeyInterface" = "Interface";
+"diagnosticsKeyBackendHandle" = "Backend Handle";
+"diagnosticsKeyInterfaceMTU" = "Interface MTU";
+"diagnosticsKeyRequestedMTU" = "Requested MTU";
+"diagnosticsKeyConfiguredMTU" = "Configured MTU";
+"diagnosticsKeyPublicKey" = "Public Key";
+"diagnosticsKeyListenPort" = "Listen Port";
+"diagnosticsKeyFwmark" = "Fwmark";
+"diagnosticsKeyIPv4Addresses" = "IPv4 Addresses";
+"diagnosticsKeyIPv6Addresses" = "IPv6 Addresses";
+"diagnosticsKeyKernelAddresses" = "Kernel Addresses";
+"diagnosticsKeyTunnelRemoteAddress" = "Tunnel Remote Address";
+"diagnosticsKeyServers" = "Servers";
+"diagnosticsKeySearchDomains" = "Search Domains";
+"diagnosticsKeyMatchDomains" = "Match Domains";
+"diagnosticsKeyMatchWithoutSearch" = "Match Without Search";
+"diagnosticsKeyPathSupportsDNS" = "Path Supports DNS";
+"diagnosticsKeyIncludedRoutes" = "Included Routes";
+"diagnosticsKeyExcludedRoutes" = "Excluded Routes";
+"diagnosticsKeyInclude" = "Include";
+"diagnosticsKeyExclude" = "Exclude";
+"diagnosticsKeyExcludedIPs" = "Excluded IPs";
+"diagnosticsKeyLocalNetworkBypass" = "Local Network Bypass";
+"diagnosticsKeySiblingBypass" = "Sibling Bypass";
+"diagnosticsKeySiblingBypassConfigured" = "Sibling Bypass (configured)";
+"diagnosticsKeyConfiguredEndpoint" = "Configured Endpoint";
+"diagnosticsKeyResolvedEndpoint" = "Resolved Endpoint";
+"diagnosticsKeyCurrentEndpoint" = "Current Endpoint";
+"diagnosticsKeyAllowedIPs" = "Allowed IPs";
+"diagnosticsKeyPersistentKeepalive" = "Persistent Keepalive";
+"diagnosticsKeyPresharedKey" = "Preshared Key";
+"diagnosticsKeyProtocolVersion" = "Protocol Version";
+"diagnosticsKeyHealthMonitor" = "Health Monitor";
+"diagnosticsKeyLastPollCounters" = "Last Poll Counters";
+"diagnosticsKeyEffectiveTimeout" = "Effective Timeout";
+"diagnosticsKeyFalseAlarms" = "False Alarms";
+"diagnosticsKeyConfirmation" = "Confirmation";
+"diagnosticsKeyPathUsable" = "Path Usable";
+"diagnosticsKeyFailoverCycles" = "Failover Cycles";
+"diagnosticsKeyCooldown" = "Cooldown";
+"diagnosticsKeyLastSwitch" = "Last Switch";
+"diagnosticsKeyMinimumHold" = "Minimum Hold";
+"diagnosticsKeyFailbackTimer" = "Failback Timer";
+"diagnosticsKeyBackgroundProbes" = "Background Probes";
+"diagnosticsKeyAutoFailback" = "Auto Failback";
+"diagnosticsKeyKeepaliveOverride" = "Keepalive Override";
+"diagnosticsKeyConfirmBeforeFailover" = "Confirm Before Failover";
+"diagnosticsKeyAdaptiveSensitivity" = "Adaptive Sensitivity";
+"diagnosticsKeyPrimaryInterface" = "Primary Interface";
+"diagnosticsKeyFallbackInterface" = "Fallback Interface";
+"diagnosticsKeyGateways" = "Gateways";
+"diagnosticsKeyExpensive" = "Expensive";
+"diagnosticsKeyConstrained" = "Constrained";
+"diagnosticsKeyAddressFamilies" = "Address Families";
+"diagnosticsKeyStarted" = "Started";
+"diagnosticsKeyInitialConfig" = "Initial Config";
+"diagnosticsKeyRecordedTraffic" = "Recorded Traffic";
+"diagnosticsKeyFailoverEvents" = "Failover Events";
+"diagnosticsKeyVersion" = "Version";
+"diagnosticsKeyBundle" = "Bundle";
+"diagnosticsKeyPID" = "PID";
+"diagnosticsKeyProcessUptime" = "Process Uptime";
+"diagnosticsKeyMemoryFootprint" = "Memory Footprint";
+"diagnosticsKeyOS" = "OS";
+"diagnosticsKeyThermalState" = "Thermal State";
+"diagnosticsKeyLowPowerMode" = "Low Power Mode";
+"diagnosticsKeyActiveCPUs" = "Active CPUs";
+"diagnosticsKeyRoutingTable" = "Routing Table";
+"diagnosticsKeyAddresses" = "Addresses";
+"diagnosticsKeyMTU" = "MTU";
+"diagnosticsKeyDNSServers" = "DNS Servers";
+"diagnosticsKeyDNSSearch" = "DNS Search";
+"diagnosticsKeyEndpoint" = "Endpoint";
+
+// Connection Details: values. "tx", "rx" and "utun" are technical names
+
+"diagnosticsViaOuter (%@)" = "%@ (via outer)";
+"diagnosticsPlaceholder (%@)" = "%@ (placeholder)";
+"diagnosticsLocalNetworkNotFound" = "On (no local network found)";
+"diagnosticsRoutesVia (%1$@ via %2$@)" = "%1$@ via %2$@";
+"diagnosticsTimeoutRaised (%1$d from %2$d)" = "%1$ds (base %2$ds, raised after false alarms)";
+"diagnosticsNameWithHandle (%1$@ and %2$d)" = "%1$@ (handle %2$d)";
+"diagnosticsSpareHandshake (%1$@ and %2$d)" = "%1$@, handshake %2$ds ago";
+"diagnosticsSpareStaleHandshake (%1$@ and %2$d)" = "%1$@, stale handshake %2$ds ago";
+"diagnosticsSpareWaiting (%@)" = "%@, waiting for handshake";
+"diagnosticsSpareStarting (%@)" = "%@, starting";
+"diagnosticsRoleFailover (%d)" = "Failover #%d";
+"diagnosticsThermalNominal" = "Nominal";
+"diagnosticsThermalFair" = "Fair";
+"diagnosticsThermalSerious" = "Serious";
+"diagnosticsThermalCritical" = "Critical";
+"diagnosticsKeepaliveDisabled" = "Disabled on all peers";
+"diagnosticsKeepaliveAllPeers (%d)" = "%ds on all peers";
+"diagnosticsNoEvaluationPaused" = "No (evaluation paused)";
+"diagnosticsNoLegacyProbe" = "No (legacy probe)";
+"diagnosticsYesExpensive" = "Yes (cellular or hotspot)";
+"diagnosticsYesLowDataMode" = "Yes (Low Data Mode)";
+"diagnosticsActivatedByOnDemand" = "On-Demand rule";
+"diagnosticsActivatedByApp" = "App";
+"diagnosticsConnectForDetails" = "Connect to see runtime details";
+"diagnosticsKindTunnel" = "Tunnel";
+"diagnosticsOnDemandNotConfigured" = "Not configured";
+"diagnosticsOnDemandSuspended" = "Suspended";
+"diagnosticsOnDemandEnabled" = "Enabled";
+"diagnosticsOnDemandDisabled" = "Disabled";
+"diagnosticsModeFailover" = "Failover group";
+"diagnosticsModeTiT" = "Tunnel-in-tunnel";
+"diagnosticsModeSingle" = "Single tunnel";
+"diagnosticsStateRunningTiT" = "Running (tunnel-in-tunnel)";
+"diagnosticsStatePaused" = "Paused (offline)";
+"diagnosticsStatePausedTiT" = "Paused (offline, tunnel-in-tunnel)";
+"diagnosticsPacketPath" = "utun → inner → outer → network";
+"diagnosticsSampling" = "Sampling…";
+"diagnosticsEphemeral" = "Ephemeral";
+"diagnosticsDNSSystemDefault" = "System default (tunnel sets none)";
+"diagnosticsAllQueries" = "All queries";
+"diagnosticsWaitingForPeer" = "None (waiting for peer)";
+"diagnosticsHealthy" = "Healthy";
+"diagnosticsNotStarted" = "Not started";
+"diagnosticsNextConfig" = "next config";
+"diagnosticsNeverThisSession" = "Never this session";
+"diagnosticsArmed" = "Armed";
+"diagnosticsBackgroundProbeRunning" = "Background probe running";
+"diagnosticsLegacyProbeRunning" = "Legacy probe in progress";
+"diagnosticsForever" = "Forever";
+"diagnosticsConfigActiveUnhealthy" = "Active, unhealthy";
+"diagnosticsConfigActive" = "Active";
+"diagnosticsConfigSpareStandby" = "Hot spare, standby";
+"diagnosticsConfigSpareConnecting" = "Hot spare, connecting";
+"diagnosticsConfigSpareStarting" = "Hot spare, starting";
+"diagnosticsProbing" = "Probing";
+"diagnosticsPathSatisfied" = "Satisfied";
+"diagnosticsPathUnsatisfied" = "Unsatisfied";
+"diagnosticsPathRequiresConnection" = "Requires connection";
+"diagnosticsNoneReported" = "None reported";
+"diagnosticsInterfaceEthernet" = "Ethernet";
+"diagnosticsInterfaceLoopback" = "Loopback";
+"diagnosticsInterfaceOther" = "Other";
+"diagnosticsInterfaceNotRunning" = "not running";
+"diagnosticsEventConfigReloaded" = "Configuration reloaded in place";
+"diagnosticsRouteDirect" = "direct";
+"diagnosticsEmpty" = "Empty";
+"diagnosticsUnknown" = "Unknown";
+"diagnosticsStateRunning" = "Running";
+"diagnosticsStateStopped" = "Stopped";
+"diagnosticsUnavailable" = "Unavailable";
+"diagnosticsNoneYet" = "None yet";
+"diagnosticsAutomatic" = "Automatic";
+"diagnosticsNone" = "None";
+"diagnosticsIdle" = "Idle";
+"diagnosticsOn" = "On";
+"diagnosticsOff" = "Off";
+"diagnosticsConfigWithIndex (%1$@ and %2$d)" = "%1$@ (#%2$d)";
+"diagnosticsMTUAutomaticOverhead (%d)" = "Automatic (overhead %d bytes)";
+"diagnosticsKeepaliveEvery (%d)" = "Every %ds";
+"diagnosticsUnhealthy (%d)" = "Unhealthy (tx without rx for %ds)";
+"diagnosticsConfirmationHeld (%@)" = "Holding failover, no server reachable (since %@)";
+"diagnosticsConfirmationProbing (%@)" = "Probing %@";
+"diagnosticsCooldownAfter (%1$d cycles, %2$d seconds)" = "After %1$d cycles, %2$ds";
+"diagnosticsBackgroundProbeHandle (%d)" = "Background probe running (handle %d)";
+"diagnosticsUnnamedConfig (%d)" = "config #%d";
+"diagnosticsConfigKeepalive (%d)" = "keepalive %ds";
+"diagnosticsRecordedTraffic (%1$@ and %2$@)" = "rx %1$@, tx %2$@ (30s resolution)";
+"diagnosticsInterfaceIsTunnel (%@)" = "%@ (tunnel)";
+"diagnosticsEventSwitched (%1$@ to %2$@)" = "Switched %1$@ → %2$@";
+"diagnosticsEventUnhealthy (%1$@ for %2$@)" = "%1$@ unhealthy (tx without rx for %2$@)";
+"diagnosticsEventFailedBack (%@)" = "Failed back to %@";
+"diagnosticsEventHeld (%1$@ for %2$@)" = "Held on %1$@: no server reachable (%2$@ tx without rx)";
+"diagnosticsEventOther" = "Event";
+"diagnosticsRouteVia (%@)" = "via %@";
+"diagnosticsRoutesHidden (%d)" = "%d more routes not shown";
+
+// App version, when the bundle does not say
+
+"appVersionUnknown" = "Unknown";

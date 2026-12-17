@@ -12,3 +12,9 @@
 
 "widgetOnDemandActive" = "On-Demand Active";
 "widgetOnDemandConfigured" = "On-Demand Configured";
+
+// Widget gallery
+
+"widgetGalleryTitle" = "VPN Status";
+"widgetGalleryDescription" = "Shows whether your VPN is connected, and its traffic.";
+"widgetPreviewTunnelName" = "My Tunnel";

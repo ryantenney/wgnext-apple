@@ -884,7 +884,7 @@ class MapHomeViewController: UIViewController {
             selectionNameLabel.text = tr("mapHomeNoTunnelsTitle")
             selectionDetailLabel.text = tr("mapHomeNoTunnelsDetail")
             setSelectionStats(nil)
-            setAction(CardActionStyle(title: "Connect", isEnabled: false, background: UIColor(white: 1, alpha: 0.1),
+            setAction(CardActionStyle(title: tr("mapHomeActionConnect"), isEnabled: false, background: UIColor(white: 1, alpha: 0.1),
                                       titleColor: UIColor(white: 1, alpha: 0.4), compact: false), animated: animated)
             return
         }
@@ -912,16 +912,16 @@ class MapHomeViewController: UIViewController {
                                       background: MapPalette.standbyTint.withAlphaComponent(0.22),
                                       titleColor: MapPalette.standbyTint, compact: false), animated: animated)
         case .inactive:
-            setAction(CardActionStyle(title: "Connect", isEnabled: true, background: MapPalette.accent,
+            setAction(CardActionStyle(title: tr("mapHomeActionConnect"), isEnabled: true, background: MapPalette.accent,
                                       titleColor: .white, compact: false), animated: animated)
         case .activating, .waiting:
-            setAction(CardActionStyle(title: "Cancel", isEnabled: true, background: MapPalette.accent.withAlphaComponent(0.5),
+            setAction(CardActionStyle(title: tr("actionCancel"), isEnabled: true, background: MapPalette.accent.withAlphaComponent(0.5),
                                       titleColor: .white, compact: true), animated: animated)
         case .active, .restarting, .reasserting:
-            setAction(CardActionStyle(title: "Disconnect", isEnabled: true, background: UIColor(white: 1, alpha: 0.14),
+            setAction(CardActionStyle(title: tr("mapHomeActionDisconnect"), isEnabled: true, background: UIColor(white: 1, alpha: 0.14),
                                       titleColor: .white, compact: true), animated: animated)
         case .deactivating:
-            setAction(CardActionStyle(title: "Disconnecting…", isEnabled: false, background: UIColor(white: 1, alpha: 0.1),
+            setAction(CardActionStyle(title: tr("mapHomeActionDisconnecting"), isEnabled: false, background: UIColor(white: 1, alpha: 0.1),
                                       titleColor: UIColor(white: 1, alpha: 0.5), compact: true), animated: animated)
         }
     }
@@ -972,25 +972,25 @@ class MapHomeViewController: UIViewController {
             if tunnel.status == .active {
                 let activeName = (lastGroupState?["activeConfig"] as? String) ?? members.first ?? "?"
                 let display = locations[activeName]?.flaggedDisplayName ?? activeName
-                parts.append("via \(display)")
+                parts.append(tr(format: "mapHomeDetailVia (%@)", display))
                 if let spareIndex = lastGroupState?["hotSpareConfigIndex"] as? Int,
                    let spareAge = lastGroupState?["hotSpareHandshakeAge"] as? Double,
                    spareAge < 180, spareIndex < members.count {
-                    parts.append("spare ready")
+                    parts.append(tr("mapHomeDetailSpareReady"))
                 }
                 if let rxBytes = lastGroupState?["rxBytes"] as? UInt64,
                    let txBytes = lastGroupState?["txBytes"] as? UInt64 {
                     stats = MapHomeViewController.statsText(rxBytes: rxBytes, txBytes: txBytes)
                 }
             } else {
-                parts.append("Failover · \(members.count) connections")
+                parts.append(tr(format: "mapHomeDetailFailoverConnections (%d)", members.count))
             }
         case .tunnelInTunnel:
             let outerName = tunnel.mapHomeTiTOuterName ?? "?"
             let innerName = tunnel.mapHomeTiTInnerName ?? "?"
             let outerDisplay = locations[outerName]?.displayName ?? outerName
             let innerDisplay = locations[innerName]?.displayName ?? innerName
-            parts.append("via \(outerDisplay) → \(innerDisplay)")
+            parts.append(tr(format: "mapHomeDetailViaChain (%1$@ to %2$@)", outerDisplay, innerDisplay))
             if tunnel.status == .active,
                let rxBytes = lastGroupState?["innerRxBytes"] as? UInt64,
                let txBytes = lastGroupState?["innerTxBytes"] as? UInt64 {
@@ -1000,7 +1000,7 @@ class MapHomeViewController: UIViewController {
             if let location = locations[tunnel.name] {
                 parts.append(location.flaggedDisplayName)
             } else {
-                parts.append("No location set")
+                parts.append(tr("mapHomeDetailNoLocation"))
             }
             if tunnel.status == .active {
                 stats = runtimeStatsText

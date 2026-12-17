@@ -408,7 +408,7 @@
 "macConfirmAndQuitAlertMessage" = "トンネル管理画面を閉じますか？それともWGnext自体を終了しますか？";
 "macConfirmAndQuitAlertInfo" = "トンネル管理画面を閉じても、メニューバーアイコンからWGnextを操作できます。";
 "macConfirmAndQuitInfoWithActiveTunnel (%@)" = "トンネル管理画面を閉じても、メニューバーアイコンからWGnextを操作できます。\n\n注意：WGnext自体を終了しても、現在有効化済みのトンネル ('%@') はこのアプリケーションかシステム環境設定のネットワークパネルから無効化するまでは有効なままです。";
-"macConfirmAndQuitAlertQuitWGnext" = "WGnextを終了";
+"macConfirmAndQuitAlertQuitWireGuard" = "WGnextを終了";
 "macConfirmAndQuitAlertCloseWindow" = "トンネル管理画面を閉じる";
 
 "macAppExitingWithActiveTunnelMessage" = "有効化中のトンネルが残ったまま WGnext を終了しようとしています";

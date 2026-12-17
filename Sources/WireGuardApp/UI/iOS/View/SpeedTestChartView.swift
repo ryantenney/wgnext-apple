@@ -70,9 +70,9 @@ final class SpeedTestChartView: UIView {
 
     private static func axisLabel(for mbps: Double) -> String {
         if mbps >= 1000 {
-            return String(format: "%g Gbps", mbps / 1000)
+            return String.localizedStringWithFormat("%g Gbps", mbps / 1000)
         }
-        return String(format: "%g Mbps", mbps)
+        return String.localizedStringWithFormat("%g Mbps", mbps)
     }
 
     override func draw(_ rect: CGRect) {

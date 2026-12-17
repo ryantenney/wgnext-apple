@@ -31,9 +31,9 @@ enum WGFormat {
         case mib..<gib:
             return String(format: "%.0fM", value / mib)
         case gib..<tib:
-            return String(format: "%.2fG", value / gib)
+            return String.localizedStringWithFormat("%.2fG", value / gib)
         default:
-            return String(format: "%.2fT", value / tib)
+            return String.localizedStringWithFormat("%.2fT", value / tib)
         }
     }
 
@@ -47,9 +47,9 @@ enum WGFormat {
         case kib..<mib:
             return (String(format: "%.0f", rate / kib), "KB/s")
         case mib..<gib:
-            return (String(format: "%.2f", rate / mib), "MB/s")
+            return (String.localizedStringWithFormat("%.2f", rate / mib), "MB/s")
         default:
-            return (String(format: "%.2f", rate / gib), "GB/s")
+            return (String.localizedStringWithFormat("%.2f", rate / gib), "GB/s")
         }
     }
 
@@ -65,25 +65,25 @@ enum WGFormat {
     /// Compact "time ago" such as "now", "12s ago", "4m ago", "2h ago", "3d ago".
     static func handshakeAgo(_ date: Date) -> String {
         let seconds = Int(Date().timeIntervalSince(date))
-        guard seconds >= 0 else { return "just now" }
+        guard seconds >= 0 else { return tr("timeAgoJustNow") }
         switch seconds {
         case 0..<2:
-            return "just now"
+            return tr("timeAgoJustNow")
         case 2..<60:
-            return "\(seconds)s ago"
+            return tr(format: "timeAgoSeconds (%d)", seconds)
         case 60..<3600:
-            return "\(seconds / 60)m ago"
+            return tr(format: "timeAgoMinutes (%d)", seconds / 60)
         case 3600..<86400:
-            return "\(seconds / 3600)h ago"
+            return tr(format: "timeAgoHours (%d)", seconds / 3600)
         default:
-            return "\(seconds / 86400)d ago"
+            return tr(format: "timeAgoDays (%d)", seconds / 86400)
         }
     }
 
-    /// "HH:MM" wall-clock time for the failover event trail.
+    /// Hours and minutes, 12- or 24-hour as the user's region has it, for the failover event trail.
     static func clockTime(_ date: Date) -> String {
         let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
+        formatter.setLocalizedDateFormatFromTemplate("jmm")
         return formatter.string(from: date)
     }
 }
