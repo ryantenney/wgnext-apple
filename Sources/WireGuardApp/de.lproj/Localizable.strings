@@ -379,7 +379,7 @@
 "macAlertMTUInvalid (%@)" = "MTU ‘%@’ ungültig.";
 
 "macAlertUnrecognizedInterfaceKey (%@)" = "Interface enthält nicht erkannten Schlüssel ‘%@’";
-"macAlertInfoUnrecognizedInterfaceKey" = "Gültige Schlüssel sind: 'PrivateKey', 'ListenPort', 'Address', 'DNS' und 'MTU'.";
+"macAlertInfoUnrecognizedInterfaceKey" = "Gültige Schlüssel sind: 'PrivateKey', 'ListenPort', 'Address', 'DNS', 'MTU', 'ExcludedIPs' und 'ExcludeLocalNetwork'.";
 
 "macAlertPublicKeyInvalid" = "Der öffentliche Schlüssel ist ungültig";
 "macAlertPreSharedKeyInvalid" = "Der vorab geteilte Schlüssel ist ungültig";

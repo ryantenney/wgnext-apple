@@ -358,13 +358,13 @@
 
 "donateLink" = "♥ Donar al Proyecto WireGuard";
 "macAlertNoInterface" = "La configuración debe tener una sección ‘Interface’.";
-"macConfirmAndQuitAlertInfo" = "Si cierras el administrador de túneles, WGnext seguirá disponible desde el icono de la barra de menús.";
+"macConfirmAndQuitAlertInfo" = "Si cierras el gestor de túneles, WGnext seguirá disponible desde el icono de la barra de menús.";
 "macUnusableTunnelInfo" = "Si otro usuario creó este túnel, solo ese usuario puede verlo, editarlo o activarlo.";
 "alertTunnelActivationErrorTunnelIsNotInactiveMessage" = "El túnel ya está activo o se está activando";
 "alertTunnelActivationSetNetworkSettingsMessage" = "No se pudieron aplicar los ajustes de red al túnel.";
 "macMenuExportTunnels" = "Exportar túneles a Zip…";
 "alertCantOpenInputConfFileTitle" = "No se pudo importar desde el archivo";
-"macConfirmAndQuitAlertMessage" = "¿Quieres cerrar el administrador de túneles o salir de WGnext por completo?";
+"macConfirmAndQuitAlertMessage" = "¿Quieres cerrar el gestor de túneles o salir de WGnext por completo?";
 "macAlertInfoUnrecognizedInterfaceKey" = "Las claves válidas son: ‘PrivateKey’, ‘ListenPort’, ‘Address’, ‘DNS’, ‘MTU’, ‘ExcludedIPs’ y ‘ExcludeLocalNetwork’.";
 "alertTunnelNameEmptyMessage" = "No se puede crear un túnel sin nombre";
 "alertTunnelNameEmptyTitle" = "Falta el nombre";
