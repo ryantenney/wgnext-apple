@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ryan Tenney.
+
+// Localizable.strings. The "WGNEXT" wordmark is deliberately not localized.
+
+"widgetStatusConnected" = "Connecté";
+"widgetStatusConnecting" = "Connexion…";
+"widgetStatusDisconnected" = "Déconnecté";
+"widgetStatusDisconnecting" = "Déconnexion…";
+"widgetStatusArmed" = "Prêt";
+"widgetOnDemandActive" = "À la demande activé";
+"widgetOnDemandConfigured" = "À la demande configuré";
+
+// Widget gallery
+
+"widgetGalleryTitle" = "Statut du VPN";
+"widgetGalleryDescription" = "Indique si votre VPN est connecté et affiche son trafic.";
+"widgetPreviewTunnelName" = "Mon tunnel";

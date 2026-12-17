@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ryan Tenney.
+
+// iOS permission prompts
+
+NSCameraUsageDescription = "L'appareil photo sert à scanner des codes QR pour importer des configurations WireGuard";
+NSFaceIDUsageDescription = "Face ID sert à vous authentifier avant d'afficher ou d'exporter des clés privées";
+NSLocationWhenInUseUsageDescription = "L'accès à la position sert à vous situer sur la carte, à enregistrer le lieu des tests de débit et à lire le nom du réseau Wi-Fi actuel. Votre position reste sur cet appareil.";
+NSLocalNetworkUsageDescription = "L'accès au réseau local sert à effectuer des tests de débit avec des serveurs de votre réseau.";

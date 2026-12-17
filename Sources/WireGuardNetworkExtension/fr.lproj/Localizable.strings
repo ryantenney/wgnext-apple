@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ryan Tenney.
+
+// own bundle, so these cannot live in the app's Localizable.strings.
+
+"notificationTitleDisconnected" = "VPN déconnecté";
+"notificationBodyDisconnected (%@)" = "Le tunnel « %@ » a été déconnecté.";
+"notificationTitleFailover" = "Basculement du VPN";
+"notificationBodyFailover (%1$@ to %2$@)" = "Passage de « %1$@ » à « %2$@ ».";
+"notificationTitleFailback" = "Retour à la connexion principale";
+"notificationBodyFailback (%@)" = "Le VPN utilise à nouveau la connexion principale « %@ ».";
+"notificationTitleCaptivePortal" = "Identification requise sur le réseau Wi-Fi";
+"notificationBodyCaptivePortal" = "Un portail captif bloque le VPN. Touchez pour vous identifier sur le réseau.";
