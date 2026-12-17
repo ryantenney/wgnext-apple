@@ -139,9 +139,9 @@
 "tunnelHandshakeTimestampSystemClockBackward" = "(Systemuhr zurückgestellt)";
 "tunnelHandshakeTimestampAgo (%@)" = "vor %@";
 "tunnelHandshakeTimestampYear (%d)" = "%d Jahr";
-"tunnelHandshakeTimestampYears (%d)" = "%d Jahre";
+"tunnelHandshakeTimestampYears (%d)" = "%d Jahren";
 "tunnelHandshakeTimestampDay (%d)" = "%d Tag";
-"tunnelHandshakeTimestampDays (%d)" = "%d Tage";
+"tunnelHandshakeTimestampDays (%d)" = "%d Tagen";
 "tunnelHandshakeTimestampHour (%d)" = "%d Stunde";
 "tunnelHandshakeTimestampHours (%d)" = "%d Stunden";
 "tunnelHandshakeTimestampMinute (%d)" = "%d Minute";
