@@ -1,5 +1,6 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND GPL-3.0-or-later
 // Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
+// Portions Copyright © 2026 Ryan Tenney.
 // Generic alert action names
 
 
@@ -176,7 +177,7 @@
 "alertInvalidPeerMessagePublicKeyInvalid" = "ピアの公開鍵はBase64でエンコードされた32バイトの長さでなければなりません";
 "alertInvalidPeerMessagePreSharedKeyInvalid" = "ピアの事前共有鍵はBase64でエンコードされた32バイトの長さでなければなりません";
 "alertInvalidPeerMessageAllowedIPsInvalid" = "ピアのAllowed IPはカンマで区切られたIPアドレス（CIDR表記可）のリストでなければなりません";
-"alertInvalidPeerMessageEndpointInvalid" = "ピアのエンドポイントは 'ホスト:ポート番号' または '[ホスト]:ポート番号' の形式でなければなりません’";
+"alertInvalidPeerMessageEndpointInvalid" = "ピアのエンドポイントは「ホスト:ポート番号」または「[ホスト]:ポート番号」の形式でなければなりません";
 "alertInvalidPeerMessagePersistentKeepaliveInvalid" = "ピアの持続的キープアライブは0から65535の範囲内の値か、または未指定でなければなりません";
 "alertInvalidPeerMessagePublicKeyDuplicated" = "複数のピアで同じ公開鍵は使用できません";
 
@@ -378,7 +379,7 @@
 "macAlertMTUInvalid (%@)" = "MTU ‘%@’ は無効です。";
 
 "macAlertUnrecognizedInterfaceKey (%@)" = "Interfaceに認識不能なキー項目 ‘%@’ が含まれています";
-"macAlertInfoUnrecognizedInterfaceKey" = "有効なキー項目: ‘PrivateKey’, ‘ListenPort’, ‘Address’, ‘DNS’, ‘MTU’";
+"macAlertInfoUnrecognizedInterfaceKey" = "有効なキー項目: ‘PrivateKey’, ‘ListenPort’, ‘Address’, ‘DNS’, ‘MTU’, ‘ExcludedIPs’, ‘ExcludeLocalNetwork’";
 
 "macAlertPublicKeyInvalid" = "公開鍵が不正です";
 "macAlertPreSharedKeyInvalid" = "事前共有鍵が不正です";
@@ -393,8 +394,8 @@
 
 // Mac about dialog
 
-"macAppVersion (%@)" = "App version: %@";
-"macGoBackendVersion (%@)" = "Go backend version: %@";
+"macAppVersion (%@)" = "アプリのバージョン: %@";
+"macGoBackendVersion (%@)" = "Goバックエンドのバージョン: %@";
 
 // Privacy
 
@@ -441,4 +442,1176 @@
 // Donation
 
 "donateLink" = "♥ WireGuard プロジェクトに寄付する";
-"macTunnelsMenuTitle" = "Tunnels";
+"macTunnelsMenuTitle" = "トンネル";
+
+// Tunnels list UI
+
+"tunnelListCaptionOnDemand" = "オンデマンド";
+
+// Tunnels list alerts
+
+"alertImportedFailoverGroupsMessage (%1$d of %2$d)" = "フェイルオーバーグループ %2$d 件中 %1$d 件を作成しました";
+"alertImportedTunnelInTunnelGroupsMessage (%1$d of %2$d)" = "二重トンネルグループ %2$d 件中 %1$d 件を作成しました";
+
+// Tunnel detail and edit UI
+
+"tunnelStatusAddendumOnDemand" = " (オンデマンド)";
+"tunnelStatusOnDemandDisabled" = "オンデマンドはオフ";
+"tunnelStatusAddendumOnDemandEnabled" = "、オンデマンドはオン";
+"tunnelStatusAddendumOnDemandDisabled" = "、オンデマンドはオフ";
+"macToggleStatusButtonEnableOnDemand" = "オンデマンドをオンにする";
+"macToggleStatusButtonDisableOnDemand" = "オンデマンドをオフにする";
+"macToggleStatusButtonDisableOnDemandDeactivate" = "オンデマンドをオフにして無効化";
+"tunnelInterfaceExcludedIPs" = "除外IP";
+"tunnelInterfaceExcludeLocalNetwork" = "ローカルネットワークを除外";
+"tunnelInterfaceExcludeLocalNetworkEnabled" = "オン";
+"tunnelSectionTitleBypass" = "トンネルのバイパス";
+"tunnelSectionFooterBypass" = "除外IP宛てのトラフィックはトンネルを通りません。「ローカルネットワークを除外」をオンにすると、直接接続しているネットワークとそのルーターもトンネルを通らなくなります。この設定は接続先のネットワークが変わっても自動的に追従します。";
+"tunnelDiscoveredIP" = "グローバルIP";
+"tunnelOnDemandSSIDTextFieldPlaceholder" = "SSID";
+"tunnelOnDemandOptionCustomRules" = "カスタムルール";
+"tunnelOnDemandRuleKey (%d)" = "ルール %d";
+"tunnelOnDemandRuleSummary (%1$@ %2$@)" = "%1$@ → %2$@";
+"tunnelOnDemandRuleAnyNetwork" = "すべてのネットワーク";
+"tunnelOnDemandRuleSSIDs (%@)" = "SSID %@";
+"tunnelOnDemandRuleSearchDomains (%@)" = "検索ドメイン %@";
+"tunnelOnDemandRuleDNSServers (%@)" = "DNSサーバ %@";
+"tunnelOnDemandRuleProbe (%@)" = "%@ に到達可能";
+"tunnelOnDemandRuleActionConnect" = "接続";
+"tunnelOnDemandRuleActionDisconnect" = "接続解除";
+"tunnelOnDemandRuleActionIgnore" = "変更しない";
+"tunnelOnDemandRuleActionEvaluate (%@)" = "ドメインごと: %@";
+"tunnelOnDemandRuleConnectDomains (%@)" = "%@ では接続";
+"tunnelOnDemandRuleNeverConnectDomains (%@)" = "%@ では接続しない";
+"tunnelOnDemandCustomRulesFooter" = "カスタムルールは、設定ファイルに [OnDemand] セクションとして保存されます。";
+"tunnelOnDemandUseSimpleSettings" = "シンプルな設定に置き換える";
+
+// Group on-demand rules
+
+"groupOnDemandCustomRulesFooter" = "このグループはカスタムのオンデマンドルールを使用しています。「詳細ルール」で編集できます。";
+"groupOnDemandMemberRulesIgnored (%@)" = "メンバーの設定（%@）にある [OnDemand] セクションはグループ内では適用されず、グループ自体のオンデマンド設定が使用されます。";
+"macGroupOnDemandRulesLabel" = "オンデマンドの詳細ルール:";
+"macGroupOnDemandRulesHint" = "任意。トンネル設定と同じ書式の [OnDemand] セクションを入力します。入力すると上のオンデマンド設定の代わりに使用されます。上の設定を使用する場合は空のままにしてください。";
+"macGroupOnDemandRulesOnlySections" = "ここに入力できるのは [OnDemand] セクションだけです。各セクションは [OnDemand] の行で始めてください。";
+"macAlertGroupOnDemandUnexpectedSection (%@)" = "予期しないセクション「%@」";
+
+// On-demand rule editor (iOS)
+
+"tunnelOnDemandAdvancedRules" = "詳細ルール…";
+"tunnelOnDemandRuleCount (%d)" = "%d 件のルール";
+"tunnelOnDemandRuleCounts (%d)" = "%d 件のルール";
+"tunnelOnDemandRuleListViewTitle" = "オンデマンドルール";
+"tunnelOnDemandRuleListSectionTitle" = "ルール";
+"tunnelOnDemandRuleListAddRule" = "ルールを追加";
+"tunnelOnDemandRuleListFooter" = "ネットワークが変わるたびに、最初に一致したルールが適用されます。並べ替えや削除をするには「編集」をタップします。";
+"tunnelOnDemandRuleListEmptyFooter" = "ルールがない場合、オンデマンドはオフになります。";
+"tunnelOnDemandRuleListNoCatchAllFooter" = "どのルールにも一致しないネットワークがあります。そのようなネットワークでの動作を確実に決めるには、リストの最後に「すべてのネットワーク」のルールを追加してください。";
+"tunnelOnDemandRuleWarningUnreachable" = "このルールは使用されません。このルールに一致するネットワークは、すべて前のルールに先に一致します。";
+"tunnelOnDemandRuleWarningUnsupportedInterface (%@)" = "このデバイスには %@ のインターフェースがないため、使用されません。";
+"tunnelOnDemandRuleReadOnlyNote" = "ドメインごとのルール: 移動と削除はできますが、ここでの編集にはまだ対応していません。";
+"tunnelOnDemandRuleNewViewTitle" = "新規ルール";
+"tunnelOnDemandRuleEditViewTitle" = "ルールの編集";
+"tunnelOnDemandRuleViewTitle" = "ルール";
+"tunnelOnDemandRuleSectionAction" = "アクション";
+"tunnelOnDemandRuleSectionInterface" = "インターフェース";
+"tunnelOnDemandRuleSectionSearchDomains" = "DNS検索ドメイン";
+"tunnelOnDemandRuleSectionDNSServers" = "DNSサーバ";
+"tunnelOnDemandRuleSectionProbe" = "プローブURL";
+"tunnelOnDemandRuleActionPerDomain" = "ドメインごと（EvaluateConnection）";
+"tunnelOnDemandRuleActionConnectFooter" = "一致するネットワークでトンネルを開始します。";
+"tunnelOnDemandRuleActionDisconnectFooter" = "一致するネットワークでトンネルを停止し、停止したままにします。";
+"tunnelOnDemandRuleActionIgnoreFooter" = "一致するネットワークでは、接続中かどうかにかかわらずトンネルの状態を変更しません。";
+"tunnelOnDemandRuleInterfaceAny" = "すべて";
+"tunnelOnDemandRuleInterfaceNonWiFiFooter" = "NonWiFiとして保存されます。macOS版アプリではイーサネットを意味します。";
+"tunnelOnDemandRuleInterfaceCellularFooter" = "Cellularとして保存されます。macOS版アプリではこのルールは無視されます。";
+"tunnelOnDemandRuleInterfaceEthernetFooter" = "iOSにはイーサネットのルールがないため、このルールはここでは使用されません。macOS版アプリでは引き続き適用されます。";
+"tunnelOnDemandRuleSSIDsFooter" = "これらのWi-Fiネットワークのいずれかに接続しているときに一致します。空の場合はすべてのネットワークに一致します。";
+"tunnelOnDemandRuleSSIDsNotWiFiFooter" = "SSIDはWi-Fiでしか一致しないため、このインターフェースではルールが一致することはありません。SSIDを削除するか、「Wi-Fi」または「すべて」を選択してください。";
+"tunnelOnDemandRuleSearchDomainsFooter" = "ネットワークのDNS検索ドメインにこれらのいずれかが含まれるときに一致します。先頭に *. を付けると、すべてのサブドメインに一致します。";
+"tunnelOnDemandRuleDNSServersFooter" = "ネットワークがこれらのDNSサーバのいずれかを使用しているときに一致します。";
+"tunnelOnDemandRuleAddSearchDomain" = "検索ドメインを追加";
+"tunnelOnDemandRuleAddDNSServer" = "DNSサーバを追加";
+"tunnelOnDemandRuleSearchDomainPlaceholder" = "example.com";
+"tunnelOnDemandRuleDNSServerPlaceholder" = "IPアドレス";
+"tunnelOnDemandRuleProbeAutomatic" = "自動";
+"tunnelOnDemandRuleProbeNone" = "なし";
+"tunnelOnDemandRuleProbeCustom" = "カスタムURL";
+"tunnelOnDemandRuleProbeURLPlaceholder" = "https://example.com/";
+"tunnelOnDemandRuleProbeAutomaticConnectFooter" = "接続する前にcaptive.apple.comに到達できるかどうかを確認し、Wi-Fiのログインページを先に表示できるようにします。";
+"tunnelOnDemandRuleProbeAutomaticFooter" = "ログインページを確認するのは「接続」のルールだけです。このルールではプローブを使用しません。";
+"tunnelOnDemandRuleProbeNoneConnectFooter" = "Wi-Fiへのログインが済んでいない状態でも接続します。そのため、ログインできなくなることがあります。";
+"tunnelOnDemandRuleProbeNoneFooter" = "このルールではプローブを使用しません。";
+"tunnelOnDemandRuleProbeCustomFooter" = "このURLがHTTPステータス200を返したときだけ、ルールが一致します。";
+"tunnelOnDemandRuleFieldConnectDomains" = "接続するドメイン";
+"tunnelOnDemandRuleFieldNeverConnectDomains" = "接続しないドメイン";
+"tunnelOnDemandRuleFieldDomainDNSServers" = "これらのドメインのDNSサーバ";
+"tunnelOnDemandRuleFieldDomainProbeURL" = "これらのドメインのプローブURL";
+"tunnelOnDemandRuleReadOnlyFooter" = "ドメインごとのルール（EvaluateConnection）は、このアプリではまだ編集できません。リストでの移動と削除は可能です。";
+"tunnelOnDemandRuleAlertInvalidTitle" = "無効なルール";
+"tunnelOnDemandRuleAlertInvalidSearchDomain (%@)" = "「%@」はドメイン名ではありません。";
+"tunnelOnDemandRuleAlertProbeURLEmpty" = "プローブURLを入力するか、「自動」または「なし」を選択してください。";
+"allowedIPsPresetRouteAll" = "すべてのトラフィック（IPv4 + IPv6）";
+"allowedIPsPresetRouteIPv4Only" = "すべてのIPv4トラフィックのみ";
+"allowedIPsPresetCustom" = "カスタム";
+"allowedIPsAddRange" = "範囲を追加…";
+"allowedIPsAddRangeTitle" = "Allowed IPsの範囲を追加";
+"allowedIPsAddRangePlaceholder" = "例: 10.0.0.0/24";
+"allowedIPsAddRangeInvalid" = "無効なCIDR範囲";
+
+// Error alerts while creating / editing a tunnel configuration
+
+"alertInvalidInterfaceMessageExcludedIPsInvalid" = "インターフェースの除外IPはカンマで区切られたIPアドレス（CIDR表記可）のリストでなければなりません";
+"alertInvalidInterfaceMessageExcludeLocalNetworkInvalid" = "インターフェースのExcludeLocalNetworkはtrueまたはfalseでなければなりません";
+
+// Settings UI
+
+"settingsSectionTitleNotifications" = "通知";
+"settingsNotifyOnDisconnect" = "接続解除の通知";
+"settingsNotifyOnFailover" = "フェイルオーバーの通知";
+"settingsNotifyOnCaptivePortal" = "Wi-Fiログインの通知";
+"settingsNotificationPermissionDeniedTitle" = "通知がオフです";
+"settingsNotificationPermissionDeniedMessage" = "通知を受け取るには、「設定」でWGnextの通知を許可してください。";
+"settingsSectionTitleIPDiscovery" = "IPアドレスの確認";
+"settingsIPDiscovery" = "グローバルIPを表示（icanhazip.comに照会）";
+"settingsAcknowledgementsButtonTitle" = "謝辞";
+"acknowledgementsViewTitle" = "謝辞";
+"settingsSectionTitleSessionHistory" = "セッション履歴";
+"settingsSessionHistoryButtonTitle" = "セッション履歴を表示";
+"settingsSessionHistoryRecording" = "セッション履歴を記録";
+
+// Session history
+
+"sessionHistoryViewTitle" = "セッション履歴";
+"sessionHistoryEmptyMessage" = "完了したセッションはまだありません。";
+"sessionHistoryClearButtonTitle" = "消去";
+"sessionHistoryClearConfirmTitle" = "すべてのセッション履歴を消去しますか？";
+"sessionHistoryClearConfirmMessage" = "この操作は取り消せません。";
+"sessionDetailLabelTunnel" = "トンネル";
+"sessionDetailLabelStarted" = "開始";
+"sessionDetailLabelEnded" = "終了";
+"sessionDetailLabelDuration" = "継続時間";
+"sessionDetailLabelActivation" = "有効化";
+"sessionDetailLabelDeactivation" = "無効化";
+"sessionDetailLabelInitialConfig" = "開始時の設定";
+"sessionDetailLabelRxBytes" = "受信";
+"sessionDetailLabelTxBytes" = "送信";
+"sessionDetailSectionSummary" = "概要";
+"sessionDetailSectionTraffic" = "トラフィック";
+"sessionDetailSectionFailoverEvents" = "フェイルオーバーイベント";
+"sessionStatusInProgress" = "進行中";
+"sessionActivationManual" = "手動";
+"sessionActivationOnDemand" = "オンデマンド";
+"sessionActivationUnknown" = "不明";
+"sessionDeactivationUserInitiated" = "ユーザーが接続を解除";
+"sessionDeactivationProviderFailed" = "VPN機能拡張のエラー";
+"sessionDeactivationNoNetwork" = "利用可能なネットワークなし";
+"sessionDeactivationNetworkChange" = "ネットワークの変更";
+"sessionDeactivationProviderDisabled" = "VPNがオフ";
+"sessionDeactivationAuthCanceled" = "認証のキャンセル";
+"sessionDeactivationConfigFailed" = "設定のエラー";
+"sessionDeactivationIdleTimeout" = "アイドルタイムアウト";
+"sessionDeactivationConfigDisabled" = "設定の無効化";
+"sessionDeactivationConfigRemoved" = "設定の削除";
+"sessionDeactivationSuperceded" = "別のVPN設定が優先";
+"sessionDeactivationLogout" = "ユーザーのログアウト";
+"sessionDeactivationUserSwitch" = "ユーザーの切り替え";
+"sessionDeactivationConnectionFailed" = "接続の失敗";
+"sessionDeactivationSleep" = "スリープ";
+"sessionDeactivationAppUpdate" = "アプリのアップデート";
+"sessionDeactivationInternalError" = "内部エラー";
+"sessionDeactivationEndedUnexpectedly" = "予期しない終了";
+"sessionFailoverSwitched (%@: %@)" = "切り替え: %@ → %@";
+"sessionFailoverUnhealthy (%@: %@)" = "異常: %@（%@ の間、送信のみで受信なし）";
+"sessionFailoverFailedBack (%@)" = "%@ にフェイルバック";
+"sessionFailoverSuppressed (%@: %@)" = "%@ で保留: 到達可能なサーバなし（%@ の間、送信のみで受信なし）";
+"sessionFailoverConfigReloaded" = "設定を再読み込み";
+"tunnelListCaptionInGroup (%@)" = "%@ 内";
+"macMenuSessionHistory" = "セッション履歴…";
+
+// Tunnel management error alerts on system error
+
+"alertCannotRemoveTunnelInFailoverGroupTitle" = "使用中のトンネル";
+"alertCannotRemoveTunnelInFailoverGroupMessage (%@)" = "このトンネルは次のフェイルオーバーグループで使用されています: %@。先にグループから取り除いてください。";
+
+// Mac status bar menu / pulldown menu / main menu
+
+"macMenuAcknowledgements" = "謝辞…";
+"macWindowTitleAcknowledgements" = "謝辞";
+"macAboutLegalNotice" = "WGnextは、GNU General Public Licenseバージョン3またはそれ以降のバージョンに基づく自由ソフトウェアで、完全に無保証です。ライセンスの全文と第三者に関する通知は、メニューの「謝辞…」で確認できます。ソースコード:";
+
+// Mac detail/edit view fields
+
+"macButtonConnectionDetails" = "詳細…";
+"macToolTipConnectionDetails" = "接続、ネットワーク、ルーティングの詳細をリアルタイムで表示";
+"macMenuConnectionDetails" = "接続の詳細…";
+"macOnDemandSetByConfigSections" = "下の [OnDemand] セクションで設定";
+
+// Mac editing config
+
+"macAlertExcludedIPInvalid (%@)" = "無効な除外IP: 「%@」";
+"macAlertExcludeLocalNetworkInvalid (%@)" = "無効なExcludeLocalNetworkの値: 「%@」";
+"macAlertOnDemandRuleInvalid (%d)" = "無効な [OnDemand] セクション（ルール %d）";
+"onDemandParseErrorNoAction" = "このセクションにはActionがありません。Connect、Disconnect、Ignore、EvaluateConnectionのいずれかを使用してください。";
+"onDemandParseErrorInvalidAction (%@)" = "「%@」はActionとして無効です。Connect、Disconnect、Ignore、EvaluateConnectionのいずれかを使用してください。";
+"onDemandParseErrorInvalidInterface (%@)" = "「%@」はInterfaceとして無効です。Any、WiFi、Cellular、Ethernet、NonWiFiのいずれかを使用してください。";
+"onDemandParseErrorInvalidDNSServer (%@)" = "「%@」はIPアドレスではありません。オンデマンドルールのDNSサーバはIPアドレスで指定してください。";
+"onDemandParseErrorInvalidProbeURL (%@)" = "「%@」はhttpまたはhttpsのURLではありません。";
+"onDemandParseErrorInvalidValue (%1$@ %2$@)" = "%1$@ の値が無効です: %2$@";
+"onDemandParseErrorUnterminatedQuote (%@)" = "引用符で囲んだ値が閉じられていません: %@";
+"onDemandParseErrorDomainKeyWithoutEvaluate (%@)" = "%@ は、Action = EvaluateConnectionの場合にのみ使用できます。";
+"onDemandParseErrorEvaluateWithoutDomains" = "EvaluateConnectionにはConnectDomainsまたはNeverConnectDomainsが必要です。";
+"onDemandParseErrorDomainOptionWithoutConnectDomains (%@)" = "%@ はConnectDomainsに適用されますが、このセクションにはConnectDomainsがありません。";
+"onDemandParseErrorUnrecognizedKey (%@)" = "「%@」は [OnDemand] セクションで使用できるキー項目ではありません。";
+
+// Tab bar
+
+"tabTitleTunnels" = "トンネル";
+"tabTitleSpeedTest" = "スピードテスト";
+"tabTitleSettings" = "設定";
+
+// Speed test
+
+"speedTestViewTitle" = "スピードテスト";
+"speedTestSectionTitleConfiguration" = "テストの設定";
+"speedTestSectionTitleResults" = "結果";
+"speedTestFieldServer" = "サーバ";
+"speedTestFieldDirection" = "方向";
+"speedTestFieldDuration" = "測定時間";
+"speedTestFieldStreams" = "並列ストリーム数";
+"speedTestNoServerSelected" = "なし";
+"speedTestDirectionDownload" = "ダウンロード";
+"speedTestDirectionUpload" = "アップロード";
+"speedTestDirectionBidirectional" = "ダウンロード + アップロード";
+"speedTestDurationValue (%d)" = "%d 秒";
+"speedTestStartButtonTitle" = "テストを開始";
+"speedTestStopButtonTitle" = "テストを停止";
+"speedTestDownloadLabel" = "ダウンロード";
+"speedTestUploadLabel" = "アップロード";
+"speedTestStatusIdle" = "準備完了";
+"speedTestStatusConnecting" = "接続中…";
+"speedTestStatusWarmingUpDownload" = "ダウンロードのウォームアップ中…";
+"speedTestStatusWarmingUpUpload" = "アップロードのウォームアップ中…";
+"speedTestStatusDownloading (%d) (%d)" = "ダウンロードを測定中… %d / %d 秒";
+"speedTestStatusUploading (%d) (%d)" = "アップロードを測定中… %d / %d 秒";
+"speedTestStatusDone" = "テスト完了";
+"speedTestSummaryLatency (%@)" = "レイテンシ %@";
+"speedTestSummaryStreams (%d)" = "ストリーム %d";
+"speedTestSummaryRetransmits (%@)" = "再送 %@";
+"speedTestTunnelFooterActive (%@)" = "トンネル「%@」が有効です。サーバがトンネルのルートに含まれる場合、テストはトンネル経由で行われます。";
+"speedTestTunnelFooterInactive" = "有効なトンネルはありません。直接接続の速度を測定します。";
+"speedTestConfigurationFooter (%d)" = "各方向とも、%d 秒間のウォームアップの後に測定します。並列ストリーム数を増やすと、高速な回線、遠距離の回線、パケット損失の多い回線の帯域をより使い切れるようになります。";
+"speedTestHistoryButtonTitle" = "テスト履歴";
+
+// Speed test server kinds
+
+"speedTestServerKindIperf3" = "iperf3";
+"speedTestServerKindOpenSpeedTest" = "OpenSpeedTest（HTTP）";
+
+// Speed test server list
+
+"speedTestServersViewTitle" = "サーバ";
+"speedTestServersSelectFooter" = "サーバをタップして選択します。サーバの変更や削除は「編集」から行えます。";
+"speedTestServersEmptyFooter" = "サーバが設定されていません。＋ボタンで追加するか、下のボタンで標準の公開サーバを復元してください。";
+"speedTestServersPublicFooter" = "標準のサーバは、第三者が公開しているiperf3サーバです。混雑していたり（iperf3が同時に実行できるテストは1つだけです）、いずれ利用できなくなったりする場合があります。";
+"speedTestRestoreBuiltInServers" = "標準の公開サーバを復元";
+
+// Speed test server editor
+
+"speedTestAddServerViewTitle" = "サーバを追加";
+"speedTestEditServerViewTitle" = "サーバの編集";
+"speedTestEditSectionName" = "名前";
+"speedTestEditSectionKind" = "種類";
+"speedTestEditSectionEndpoint" = "エンドポイント";
+"speedTestEditSectionHTTPOptions" = "HTTPオプション";
+"speedTestEditPlaceholderName" = "マイスピードテストサーバ";
+"speedTestEditPlaceholderHost" = "ホスト名またはIPアドレス";
+"speedTestEditPlaceholderPort" = "ポート";
+"speedTestEditFieldUseTLS" = "HTTPSを使用";
+"speedTestEditPlaceholderDownloadPath" = "ダウンロードパス（例: /downloading）";
+"speedTestEditPlaceholderUploadPath" = "アップロードパス（例: /upload）";
+"speedTestAlertInvalidServerTitle" = "無効なサーバ";
+"speedTestAlertNameEmpty" = "名前は必須です。";
+"speedTestAlertHostInvalid" = "有効なホスト名またはIPアドレスが必要です。";
+"speedTestAlertPortInvalid" = "ポートは1から65535までの数字で指定してください。";
+
+// Speed test alerts and errors
+
+"speedTestAlertNoServerTitle" = "サーバが未選択";
+"speedTestAlertNoServerMessage" = "先にスピードテストサーバを選択または追加してください。";
+"speedTestAlertTestFailedTitle" = "スピードテストに失敗";
+"speedTestErrorInvalidEndpoint" = "サーバのアドレスが無効です。";
+"speedTestErrorConnectionFailed (%@)" = "サーバに接続できませんでした: %@";
+"speedTestErrorConnectionLost (%@)" = "テスト中にサーバとの接続が失われました: %@";
+"speedTestErrorServerBusy" = "サーバは別のテストを実行中です。しばらくしてからもう一度お試しください。";
+"speedTestErrorProtocol (%@)" = "テストに失敗しました: %@";
+"speedTestErrorTimedOut" = "テストがタイムアウトしました。";
+"speedTestErrorCancelled" = "テストはキャンセルされました。";
+
+// Speed test history
+
+"speedTestHistoryViewTitle" = "テスト履歴";
+"speedTestHistoryClearButtonTitle" = "消去";
+"speedTestHistoryClearConfirmTitle" = "テスト履歴を消去しますか？";
+"speedTestHistoryClearConfirmMessage" = "保存されているスピードテストの結果がすべて削除されます。";
+"speedTestHistoryEmptyMessage" = "スピードテストの結果はまだありません";
+
+// Speed test result detail
+
+"speedTestResultDetailViewTitle" = "テスト結果";
+"speedTestResultFieldDate" = "日時";
+"speedTestResultFieldServer" = "サーバ";
+"speedTestResultFieldEndpoint" = "エンドポイント";
+"speedTestResultFieldKind" = "種類";
+"speedTestResultFieldDirection" = "方向";
+"speedTestResultFieldDuration" = "測定時間";
+"speedTestResultFieldDownload" = "ダウンロード";
+"speedTestResultFieldUpload" = "アップロード";
+"speedTestResultFieldDownloadedData" = "ダウンロードしたデータ";
+"speedTestResultFieldUploadedData" = "アップロードしたデータ";
+"speedTestResultFieldNetworkType" = "ネットワーク";
+"speedTestResultFieldWifiSSID" = "Wi-Fiネットワーク";
+"speedTestResultFieldCarrier" = "キャリア";
+"speedTestResultFieldRadio" = "モバイル回線の規格";
+"speedTestResultFieldLocation" = "場所";
+"speedTestResultFieldVPNTunnel" = "VPNトンネル";
+"speedTestResultFieldStreams" = "並列ストリーム数";
+"speedTestResultFieldLatency" = "レイテンシ";
+"speedTestResultFieldRetransmits" = "ダウンロード時の再送";
+"speedTestResultFieldCongestionControl" = "サーバの輻輳制御";
+"speedTestResultValueNone" = "なし";
+"speedTestResultValueUnknown" = "不明";
+"speedTestResultDeleteButtonTitle" = "結果を削除";
+
+// MARK: - Warm spare (iOS)
+
+"warmSpareTitle" = "ウォームスペア";
+"warmSpareSummaryOn" = "オン";
+"warmSpareSummaryOff" = "オフ";
+"warmSpareSummaryRequiresAlwaysOn" = "「Wi-Fi または モバイル回線」が必要";
+"warmSpareSectionPolicy" = "ウォーム維持の方針";
+"warmSpareSectionThresholds" = "プローブと切り替え";
+"warmSpareSectionStatus" = "状態";
+"warmSpareSectionNatTest" = "キャリアのNAT";
+"warmSpareSectionDebug" = "デバッグ";
+"warmSpareFooterUnsupported" = "ウォームスペアを使用するには、オンデマンド有効化で「Wi-Fi または モバイル回線」を選択する必要があります。ほかのオンデマンド設定ではWi-Fi接続中にVPNが動作していないため、ウォーム状態に保つ接続がありません。";
+"warmSpareFooterEnable" = "Wi-Fiの使用中もモバイル回線側にすぐ使える接続を用意しておくため、Wi-Fiが切れても再接続せずに1秒未満で経路が切り替わります。このモードでは、Wi-Fiのトラフィックも常にトンネルを通ります。変更は次回のトンネル開始時に適用されます。";
+"warmSpareFooterAdaptiveOn" = "Wi-Fiの品質が低下し始めたときだけ、モバイル回線をウォーム状態に保ちます。バッテリーの消費を抑えられます。";
+"warmSpareFooterAdaptiveOff" = "トンネルがWi-Fiを使用している間は常に、モバイル回線をウォーム状態に保ちます。フェイルオーバーは最も速くなりますが、キープアライブのたびにモバイル通信の無線が起動することがあります。";
+"warmSpareFooterThresholds" = "プローブポートは、WireGuardサーバで動作しているエコーレスポンダのポートと一致している必要があり、WireGuardのポートとは別の番号にする必要があります。";
+"warmSpareToggleEnable" = "ウォームスペア";
+"warmSpareToggleAdaptive" = "ウォーム維持の自動調整";
+"warmSpareFieldKeepaliveInterval" = "キープアライブ間隔";
+"warmSpareFieldProbePort" = "プローブポート";
+"warmSpareFieldSwitchRtt" = "切り替えRTTしきい値";
+"warmSpareFieldSwitchLoss" = "切り替え損失率しきい値";
+"warmSpareFieldRecoveryDwell" = "復帰までの待ち時間";
+"warmSpareEditorKeepaliveInterval" = "キープアライブ間隔（秒）";
+"warmSpareEditorProbePort" = "プローブポート";
+"warmSpareEditorSwitchRtt" = "切り替えRTTしきい値（ms）";
+"warmSpareEditorSwitchLoss" = "切り替え損失率しきい値（%）";
+"warmSpareEditorRecoveryDwell" = "復帰までの待ち時間（秒）";
+"warmSpareKeyState" = "状態";
+"warmSpareKeyActivePath" = "使用中の経路";
+"warmSpareKeyDefaultPath" = "デフォルトの経路";
+"warmSpareKeyCellular" = "モバイル回線";
+"warmSpareKeyMapping" = "マッピング";
+"warmSpareStateWifiCellCold" = "Wi-Fi使用中、モバイル回線はアイドル";
+"warmSpareStateWifiCellWarm" = "Wi-Fi使用中、モバイル回線はウォーム";
+"warmSpareStateCellActive" = "モバイル回線を使用中";
+"warmSpareStateRecovering (%d)" = "Wi-Fiに復帰中（%d 秒）";
+"warmSpareStateRecoveringNoDwell" = "Wi-Fiに復帰中";
+"warmSpareStateUnknown" = "不明";
+"warmSparePathCellular" = "モバイル回線";
+"warmSparePathPrimary" = "デフォルト（Wi-Fi）";
+"warmSpareQualityNoSamples" = "サンプルなし";
+"warmSpareQualityNoReplies" = "応答なし";
+"warmSpareQualityRtt (%d)" = "%d ms";
+"warmSpareQualityLoss (%d)" = "損失 %d%%";
+"warmSpareNatVerdictEim" = "対応（エンドポイント非依存）";
+"warmSpareNatVerdictEdm" = "エンドポイント依存";
+"warmSpareNatVerdictPending" = "テスト中…";
+"warmSpareNatVerdictUnreachable" = "応答なし";
+"warmSpareNatVerdictUntested" = "未テスト";
+"warmSpareNatFooterUntested" = "お使いのキャリアのNATで、フェイルオーバー時にウォーム状態の接続をすぐに再利用できるかどうかをテストします。";
+"warmSpareNatFooterEim" = "お使いのキャリアのNATは、ウォーム状態のマッピングを再利用します。フェイルオーバー時には既存のセッションがそのまま使われ、余分な遅延は生じません。";
+"warmSpareNatFooterEdm" = "お使いのキャリアのNATは、宛先ごとに新しいマッピングを割り当てます。この場合も無線と接続は準備された状態に保たれるため、ウォームスペアは有効ですが、フェイルオーバー直後の最初の通信に少し時間がかかることがあります。";
+"warmSpareNatFooterUnreachable" = "モバイル回線経由の応答がありません。サーバでエコーレスポンダが動作していることと、モバイルデータ通信が利用できることを確認してください。";
+"warmSpareRunNatTestButtonTitle" = "キャリアのNATをテスト";
+"warmSpareForceCellularButtonTitle" = "モバイル回線を強制使用";
+"warmSpareForcePrimaryButtonTitle" = "デフォルトの経路を強制使用";
+"warmSpareResumeAutomaticButtonTitle" = "自動制御に戻す";
+"warmSpareTestNotStartedTitle" = "テストを開始できません";
+"warmSpareTestNotStartedMessage" = "トンネルが有効で、ウォームスペアが動作し、モバイル回線が利用できる必要があります。";
+"warmSpareValueSeconds (%d)" = "%d 秒";
+"warmSpareValueMilliseconds (%d)" = "%d ms";
+"warmSpareValuePercent (%d)" = "%d%%";
+
+// MARK: - Failover group edit (iOS)
+
+"failoverGroupNewTitle" = "新規フェイルオーバーグループ";
+"failoverGroupEditTitle" = "フェイルオーバーグループの編集";
+"failoverGroupErrorTitle" = "エラー";
+"failoverGroupSectionName" = "名前";
+"failoverGroupSectionConnections" = "接続（優先順）";
+"failoverGroupSectionSettings" = "フェイルオーバー設定";
+"failoverGroupSectionOnDemand" = "オンデマンド有効化";
+"failoverGroupFooterConnections" = "先頭のトンネルがプライマリです。ドラッグして優先順位を変更できます。";
+"failoverGroupFooterSettings" = "トンネルがデータを送信しているのに、設定したタイムアウトの間何も受信しないと、フェイルオーバーが行われます。「切り替え前に確認」がオンの場合は、先に次のサーバとのハンドシェイクが必要です。どのサーバからも応答がないときは、お使いの回線自体が切れていると見なし、フェイルオーバーを保留します（最長で「回線断時の保留」の時間まで）。「感度の自動調整」は、このような誤検知の後にタイムアウトを延長します。";
+"failoverGroupNamePlaceholder" = "グループ名";
+"failoverGroupRolePrimary" = "プライマリ";
+"failoverGroupRoleFallback (%d)" = "フォールバック #%d";
+"failoverGroupAddTunnelButtonTitle" = "トンネルを追加";
+"failoverGroupDeleteButtonTitle" = "フェイルオーバーグループを削除";
+"failoverGroupRemoveActionTitle" = "取り除く";
+"failoverGroupFieldTrafficTimeout" = "トラフィックタイムアウト";
+"failoverGroupFieldHealthCheckInterval" = "ヘルスチェック間隔";
+"failoverGroupFieldFailbackProbeInterval" = "フェイルバックプローブ間隔";
+"failoverGroupFieldConfirmationTimeout" = "確認タイムアウト";
+"failoverGroupFieldLinkDownHold" = "回線断時の保留";
+"failoverGroupFieldPathChangeGrace" = "経路変更後の猶予";
+"failoverGroupFieldKeepaliveInterval" = "キープアライブ間隔";
+"failoverGroupToggleAutoFailback" = "自動フェイルバック";
+"failoverGroupToggleBackgroundProbes" = "バックグラウンドプローブ";
+"failoverGroupToggleHotSpare" = "ホットスペア";
+"failoverGroupToggleConfirmBeforeFailover" = "切り替え前に確認";
+"failoverGroupToggleAdaptiveSensitivity" = "感度の自動調整";
+"failoverGroupToggleKeepaliveOverride" = "持続的キープアライブを上書き";
+"failoverGroupEditorTrafficTimeout" = "トラフィックタイムアウト（秒）";
+"failoverGroupEditorHealthCheckInterval" = "ヘルスチェック間隔（秒）";
+"failoverGroupEditorFailbackProbeInterval" = "フェイルバックプローブ間隔（秒）";
+"failoverGroupEditorConfirmationTimeout" = "確認タイムアウト（秒）";
+"failoverGroupEditorLinkDownHold" = "回線断時の保留（秒、0 = 無期限）";
+"failoverGroupEditorPathChangeGrace" = "経路変更後の猶予（秒）";
+"failoverGroupEditorKeepaliveInterval" = "キープアライブ間隔（秒）";
+"failoverGroupValueSeconds (%d)" = "%d 秒";
+"failoverGroupValueForever" = "無期限";
+"failoverGroupAddTunnelsTitle" = "トンネルを追加";
+"failoverGroupAddCountButtonTitle (%d)" = "追加（%d）";
+"failoverGroupAddButtonTitle" = "追加";
+"failoverGroupAddTunnelsFooter" = "トンネルをタップして選択し、「追加」を押します。";
+
+// MARK: - Shared actions
+
+"actionDelete" = "削除";
+"actionYes" = "はい";
+"actionNo" = "いいえ";
+
+// MARK: - Failover group detail (shared iOS/macOS)
+
+"failoverGroupSectionTunnels" = "接続";
+"failoverGroupSectionActiveConnection" = "使用中の接続";
+"failoverGroupSectionDebug" = "デバッグ";
+"failoverGroupFieldNetwork" = "ネットワーク";
+"failoverGroupFieldFailoverCount" = "フェイルオーバー回数";
+"failoverGroupFieldLastFailover" = "直近のフェイルオーバー";
+"failoverGroupFieldHealthStatus" = "ヘルス状態";
+"failoverGroupFieldFailbackProbe" = "フェイルバックプローブ";
+"failoverGroupFieldHotSpare" = "ホットスペア";
+"failoverGroupMemberStatusActive" = "使用中";
+"failoverGroupMemberStatusUnhealthy" = "異常";
+"failoverGroupMemberStatusSignInRequired" = "Wi-Fiログインが必要";
+"failoverGroupMemberStatusWaitingForNetwork" = "ネットワークを待機中";
+"failoverGroupMemberStatusHotSpareReady" = "スタンバイ";
+"failoverGroupMemberStatusHotSpareWaiting" = "接続中";
+"failoverGroupMemberStatusProbing" = "プローブ中";
+"failoverGroupMemberStatusIdle" = "アイドル";
+"failoverGroupRoleFailover (%d)" = "フェイルオーバー #%d";
+"failoverGroupRoleAndStatus (%1$@ and %2$@)" = "%1$@ · %2$@";
+"failoverGroupDeleteConfirmation (%@)" = "「%@」を削除しますか？個々のトンネルは削除されません。";
+"failoverGroupHealthCaptive" = "キャプティブポータル — Wi-Fiへのログインが必要";
+"failoverGroupHealthOffline" = "オフライン — 再接続を待機中";
+"failoverGroupHealthBlockedDuration (%1$@ and %2$d)" = "%1$@（%2$d 秒）";
+"failoverGroupHealthHolding (%d)" = "異常、%d 秒間保留中: 到達可能なサーバなし";
+"failoverGroupHealthConfirming (%d)" = "異常（%d 秒）、次のサーバを確認中…";
+"failoverGroupHealthUnhealthy (%d)" = "異常（%d 秒間、送信のみで受信なし）";
+"failoverGroupHealthHealthy" = "正常";
+"failoverGroupProbeBackgroundRunning" = "バックグラウンドプローブを実行中…";
+"failoverGroupProbePrimary" = "プライマリをプローブ中…";
+"failoverGroupHotSpareConnected (%1$@ and %2$d)" = "%1$@: 接続済み（%2$d 秒前）";
+"failoverGroupHotSpareStale (%1$@ and %2$d)" = "%1$@: 古いハンドシェイク（%2$d 秒前）";
+"failoverGroupHotSpareWaiting (%@)" = "%@: ハンドシェイクを待機中…";
+"failoverGroupHotSpareStarting (%@)" = "%@: 開始中…";
+"failoverGroupConfigFallbackName (%d)" = "設定 #%d";
+"failoverGroupForceFailoverButtonTitle" = "強制フェイルオーバー";
+"failoverGroupForceFailbackButtonTitle" = "プライマリに強制フェイルバック";
+"groupDetailConnectionDetailsTitle" = "接続の詳細";
+
+// MARK: - Tunnel-in-tunnel edit (iOS)
+
+"titGroupNewTitle" = "新規二重トンネル";
+"titGroupEditTitle" = "二重トンネルの編集";
+"titGroupSectionName" = "名前";
+"titGroupSectionOuter" = "外側トンネル（サーバA）";
+"titGroupSectionInner" = "内側トンネル（サーバB）";
+"titGroupSectionOnDemand" = "オンデマンド有効化";
+"titGroupFooter" = "トラフィックは、まず内側トンネル、次に外側トンネルで暗号化されてからネットワークに送信されます。";
+"titGroupNamePlaceholder" = "グループ名";
+"titGroupSelectTunnelPlaceholder" = "トンネルを選択…";
+"titGroupSelectTunnelTitle" = "トンネルを選択";
+"titGroupDeleteButtonTitle" = "二重トンネルグループを削除";
+
+// MARK: - Captive portal sign-in (iOS)
+
+"captivePortalSignInTitle" = "Wi-Fiログイン";
+"captivePortalPausingTitle" = "VPNを一時停止中…";
+"captivePortalSignedInTitle" = "ログイン済み";
+
+// MARK: - Tunnels list group sections (iOS)
+
+"tunnelsListCreateFailoverGroup" = "フェイルオーバーグループを作成";
+"tunnelsListCreateTiTGroup" = "二重トンネルを作成";
+"tunnelsListSectionFailoverGroups" = "フェイルオーバーグループ";
+"tunnelsListSectionTiTGroups" = "二重トンネル";
+"tunnelsListSectionTunnels" = "トンネル";
+"failoverGroupCellActive (%@)" = "使用中: %@";
+
+// MARK: - Tunnel-in-tunnel detail
+
+"titDetailSectionChain" = "トンネルチェーン";
+"titDetailSectionOuter (%@)" = "外側トンネル（%@）";
+"titDetailSectionInner (%@)" = "内側トンネル（%@）";
+"titDetailRoleOuter" = "外側（サーバA）";
+"titDetailRoleInner" = "内側（サーバB）";
+
+// MARK: - Settings (iOS)
+
+"settingsSectionMapHome" = "マップホーム";
+"settingsMapHomeAtLaunch" = "起動時にマップを開く";
+
+// MARK: - Group validation
+
+"groupValidationNameEmpty" = "名前が空です";
+"groupValidationFailoverNeedsTwo" = "フェイルオーバーグループには2つ以上のトンネルが必要です";
+"groupValidationTiTSameTunnel" = "外側と内側には別のトンネルを指定する必要があります";
+
+// MARK: - Failover group edit (macOS)
+
+"macFailoverGroupConnectionsLabel" = "接続（優先順）:";
+"macFailoverGroupSettingsLabel" = "フェイルオーバー設定:";
+"macFailoverGroupConfirmTooltip" = "切り替える前に、次のサーバとのハンドシェイクを必須にします。どのサーバからも応答がない場合は、回線断の可能性が高いため保留します。";
+"macFailoverGroupLinkDownHoldTooltip" = "到達可能なサーバがない間、フェイルオーバーを保留する時間です。0 = 無期限。";
+"macFailoverGroupAdaptiveTooltip" = "原因が回線側にあった障害の後にトラフィックタイムアウトを延長し、問題のない状態が30分続くと元に戻していきます。";
+"macFailoverGroupErrorNeedsTwo" = "フェイルオーバーグループには2つ以上のトンネルが必要です。";
+"macFailoverGroupErrorTrafficTimeout" = "トラフィックタイムアウトの値が無効です。";
+"macFailoverGroupErrorHealthCheckInterval" = "ヘルスチェック間隔の値が無効です。";
+"macFailoverGroupErrorFailbackProbeInterval" = "フェイルバックプローブ間隔の値が無効です。";
+"macFailoverGroupErrorConfirmationTimeout" = "確認タイムアウトの値が無効です。";
+"macFailoverGroupErrorLinkDownHold" = "回線断時の保留の値が無効です。";
+"macFailoverGroupErrorPathChangeGrace" = "経路変更後の猶予の値が無効です。";
+"macFailoverGroupErrorKeepaliveInterval" = "キープアライブ間隔の値が無効です。";
+"macFailoverGroupErrorAllTunnelsUsed" = "利用可能なトンネルは、すべてこのグループに追加されています。";
+"macFailoverGroupMemberTooltip (%@)" = "ダブルクリックして「%@」を開く";
+
+// MARK: - Tunnel-in-tunnel edit (macOS)
+
+"macTiTGroupOuterLabel" = "外側トンネル（サーバA）:";
+"macTiTGroupInnerLabel" = "内側トンネル（サーバB）:";
+"macTiTGroupFooter" = "トラフィックは、まず内側トンネル、次に外側トンネルで暗号化されます。";
+"macTiTGroupErrorNoOuter" = "外側トンネルを選択してください。";
+"macTiTGroupErrorNoInner" = "内側トンネルを選択してください。";
+"macTiTGroupErrorSameTunnel" = "外側と内側には別のトンネルを指定してください。";
+
+// MARK: - Connection details (macOS)
+
+"macConnectionDetailsCopyButtonTitle" = "コピー";
+"macConnectionDetailsCopyTooltip" = "接続の詳細をすべてテキストとしてコピー";
+"macConnectionDetailsTitle (%@)" = "%@ — 接続の詳細";
+"macConnectionDetailsStatus (%1$@ and %2$@)" = "%1$@ · 更新 %2$@";
+
+// MARK: - SwiftUI home (iOS)
+
+"homeTitleTunnels" = "トンネル";
+"homeButtonMapHome" = "マップ";
+"homeButtonAddTunnel" = "トンネルを追加";
+"homeSectionOtherTunnels" = "その他のトンネル";
+"homeEmptyTitle" = "トンネルはまだありません";
+"homeEmptySubtitle" = "トンネルを追加してはじめましょう。";
+"homeAddTunnelButtonTitle" = "トンネルを追加";
+"homeSubtitleStackedTunnel" = "二重トンネル";
+"homeBadgeArmed" = "自動接続オン";
+"homeBadgeManual" = "手動";
+"homeBadgeHotSpare" = "ホットスペア";
+"homeBadgePaused" = "一時停止";
+"homeStatLabelDownload" = "ダウンロード";
+"homeStatLabelUpload" = "アップロード";
+"homeGroupSubtitleActive (%@)" = "フェイルオーバーグループ · %@ を使用中";
+"homeGroupSubtitleMembers (%d)" = "フェイルオーバーグループ · トンネル %d 件";
+"homeManualOverrideTitle" = "手動操作を優先中";
+"homeManualOverrideSubtitle (%@)" = "%@ を一時停止中 · オンデマンドルールは引き続き有効";
+"homeResumeButtonTitle" = "再開";
+"homePausedGroupSubtitle (%d)" = "トンネル %d 件 · 再開可能";
+"statusConnected" = "接続済み";
+"statusConnectedFor (%@)" = "接続済み · %@";
+"statusConnecting" = "接続中";
+"statusDisconnecting" = "接続解除中";
+"statusDisconnected" = "未接続";
+"statusInactive" = "無効";
+"memberSubtitleCarryingTraffic" = "通信中";
+"memberSubtitleCarryingBytes (%1$@ and %2$@)" = "通信中 · ↓%1$@ ↑%2$@";
+"memberSubtitleCarryingTrafficBytes (%1$@ and %2$@)" = "通信中 · ↓%1$@ ↑%2$@";
+"memberSubtitleUnhealthy" = "異常";
+"memberSubtitleUnhealthyTxNoRx" = "異常 · 送信のみで受信なし";
+"memberSubtitleHotSpareWarm" = "ホットスペア · 接続維持中";
+"memberSubtitleHotSpareConnecting" = "ホットスペア · 接続中";
+"memberSubtitleProbingPrimary" = "プライマリをプローブ中";
+"memberSubtitleStandby" = "スタンバイ";
+"memberSubtitleProbeHealthy" = "プローブ正常";
+"memberSubtitleProbeHealthyWarm" = "プローブ正常 · セッション維持中";
+"memberSubtitleIdle" = "アイドル";
+
+// MARK: - SwiftUI add tunnel sheet
+
+"addTunnelSheetTitle" = "トンネルを追加";
+"addTunnelSheetSubtitle" = "既存の設定をインポートするか、新しいキーペアを生成します。";
+"addTunnelOptionImportTitle" = "ファイル、アーカイブをインポート";
+"addTunnelOptionScanTitle" = "QRコードをスキャン";
+"addTunnelOptionScanSubtitle" = "サーバの設定QRコードにカメラを向けます";
+"addTunnelOptionFailoverTitle" = "フェイルオーバーグループを作成";
+"addTunnelOptionFailoverSubtitle" = "優先順に並べたトンネルを自動で切り替え";
+"addTunnelOptionTiTTitle" = "二重トンネルを作成";
+"addTunnelOptionTiTSubtitle" = "トンネルを別のトンネル経由で接続";
+"addTunnelSeparatorOr" = "または";
+"addTunnelPasteButtonTitle" = "クリップボードから貼り付け";
+"addTunnelScratchTitle" = "空の状態から作成";
+"addTunnelScratchSubtitle" = "キーペアを生成し、ピアを手動で追加";
+"addTunnelClipboardInvalidMessage" = "クリップボードに有効なWireGuardの設定がありません。";
+
+// MARK: - SwiftUI failover group view
+
+"failoverViewHealthy" = "正常";
+"failoverViewUnhealthy" = "異常";
+"failoverViewArmedPathSuffix" = " · 自動接続オン · 経路 ";
+"failoverViewPathSuffix" = " · 経路 ";
+"failoverViewArmedWaiting" = "自動接続オン · 待機中";
+"failoverViewDisconnected" = "未接続";
+"failoverViewSectionPriorityOrder" = "優先順位";
+"failoverViewSectionBehavior" = "フェイルオーバーの動作";
+"failoverViewToggleBackgroundProbes" = "バックグラウンドプローブ";
+"failoverViewToggleBackgroundProbesSubtitle" = "通信を妨げずにフェイルバックをテスト";
+"failoverViewToggleHotSpare" = "ホットスペア";
+"failoverViewToggleHotSpareSubtitle" = "次の接続先との接続を維持 · ハンドシェイクなしで切り替え";
+"failoverViewSensitivity" = "感度";
+"failoverViewSectionRecent" = "最近";
+"failoverViewLastFailover (%@)" = "%@  直近のフェイルオーバーイベント";
+
+// MARK: - SwiftUI tunnel detail
+
+"tunnelDetailSectionInterface" = "インターフェース";
+"tunnelDetailSectionPeer" = "ピア";
+"tunnelDetailSectionPeerNumbered (%d)" = "ピア %d";
+"tunnelDetailDeleteMessage" = "トンネルの設定が完全に削除されます。";
+"tunnelDetailKeyPublicKey" = "公開鍵";
+"tunnelDetailKeyAddresses" = "IPアドレス";
+"tunnelDetailKeyDNS" = "DNS";
+"tunnelDetailKeyMTU" = "MTU";
+"tunnelDetailKeyListenPort" = "待受ポート";
+"tunnelDetailKeyEndpoint" = "エンドポイント";
+"tunnelDetailKeyAllowedIPs" = "Allowed IPs";
+"tunnelDetailKeyDataTransfer" = "データ転送量";
+"tunnelDetailHandshakeAgo (%@)" = "● ハンドシェイク %@";
+"designComponentCopy" = "コピー";
+
+// MARK: - SwiftUI tunnel-in-tunnel detail
+
+"titViewBadgeStacked" = "二重 · 2層";
+"titViewSectionTrafficPath" = "トラフィックの経路";
+"titViewYourDevice" = "このデバイス";
+"titViewInternet" = "インターネット";
+"titViewBadgeCarrier" = "中継 · L1";
+"titViewBadgeExit" = "出口 · L2";
+"titViewApparentIP (%@)" = "外部から見えるIP · %@";
+"titViewReachedInside (%@)" = "%@ の内側で到達";
+"titViewEndpointReachedInside (%1$@ and %2$@)" = "%1$@ · %2$@ の内側で到達";
+"titViewLayerCarrier" = "中継";
+"titViewLayerExit" = "出口";
+"titViewHandshake (%@)" = "ハンドシェイク %@";
+
+// MARK: - SwiftUI settings
+
+"settingsViewTheme" = "テーマ";
+"settingsViewAccentColor" = "アクセントカラー";
+"settingsViewLivePreview" = "ライブプレビュー";
+"settingsViewAccentFooter" = "アプリ全体で、接続状況の表示、スイッチ、使用中のフェイルオーバー経路の色に使われます。";
+"settingsViewDefaultSensitivity" = "デフォルトの感度";
+"settingsViewNotifyOnDisconnect" = "接続解除時に通知";
+"settingsViewNotifyOnFailover" = "フェイルオーバー時に通知";
+"settingsViewDiscoverPublicIP" = "グローバルIPを確認";
+"settingsViewExportTunnels" = "トンネルをエクスポート";
+"settingsViewViewLog" = "ログを参照する";
+"settingsViewSessionHistory" = "セッション履歴";
+"settingsViewVersion" = "バージョン";
+"settingsViewGoBackend" = "Goバックエンド";
+
+// MARK: - Map Home
+
+"mapHomeMenuFailoverGroups" = "フェイルオーバーグループ";
+"mapHomeMenuTiTGroups" = "二重トンネル";
+"mapHomeMenuTunnels" = "トンネル";
+"mapHomeMenuNoTunnels" = "トンネルが設定されていません";
+"mapHomeMenuSetMyLocation" = "自分の場所を設定…";
+"mapHomeMenuEndpointLocations" = "エンドポイントの場所…";
+"mapHomeMenuOpenAtLaunch" = "起動時に開く";
+"mapHomeStatusProtected" = "保護されています";
+"mapHomeStatusWaiting" = "待機中…";
+"mapHomeStatusConnecting" = "接続中…";
+"mapHomeStatusUnprotected" = "保護されていません";
+"mapHomeStatusStandby" = "オンデマンドでスタンバイ中";
+"mapHomeActionTurnOffOnDemand" = "オンデマンドをオフにする";
+"mapHomeDetailOnDemand" = "オンデマンド";
+"mapHomeDetailOnDemandPaused" = "オンデマンド一時停止中";
+"mapHomeLocationApproximate (%@)" = "%@ · おおよその位置";
+"mapHomeNoTunnelsTitle" = "トンネルなし";
+"mapHomeNoTunnelsDetail" = "先にトンネルリストからトンネルを追加してください";
+"mapHomeSetLocationTitle (%@)" = "「%@」の場所を設定";
+"mapHomeSetLocationTitleMore (%1$@ and %2$d)" = "%1$@（ほか %2$d 件）";
+"mapHomeMyLocationTitle" = "自分の場所";
+"mapHomeAutomaticTimeZone" = "自動（時間帯）";
+"mapHomeNoLocation" = "場所なし";
+"mapHomeLocationsTitle" = "場所";
+"mapHomeLocationNotSet" = "未設定";
+"mapHomeMyLocationFooter" = "マップ上の接続を示す弧の始点として使用されます。自動の場合は、デバイスの時間帯からおおよその位置を推定します。位置情報へのアクセスは必要ありません。";
+"mapHomeSearchPlaceholder" = "都市または国を検索";
+"mapHomeChooseOnMap" = "マップで選択…";
+"mapHomeUseCurrentLocation" = "現在地を使用";
+"mapHomeUseCurrentLocationSubtitle" = "マップを開くたびに更新";
+"mapHomeCurrentLocationValue (%@)" = "現在地 · %@";
+"mapHomePinPickerHint" = "マップをタップしてピンを置く";
+"mapHomePinPickerLocateMe" = "現在地を中央に表示";
+"mapHomeLocationUnavailableTitle" = "現在地を取得できません";
+"mapHomeLocationDeniedMessage" = "マップに自分の場所を表示するには、「設定」でWGnextに位置情報へのアクセスを許可してください。位置情報はこのデバイスにのみ保存されます。";
+"mapHomeLocationUnavailableMessage" = "現在地を特定できませんでした。しばらくしてからもう一度試すか、都市またはピンで指定してください。";
+"mapHomeOpenSettings" = "設定を開く";
+"tunnelDetailExportConfigButtonTitle" = "設定をエクスポート";
+
+// WGnext Pro (App Store builds only; see DESIGN-pro-unlock.md)
+
+"proTitle" = "WGnext Pro";
+"proBadge" = "PRO";
+"proUpgradeSubtitle" = "買い切りで、サブスクリプションはありません。ロック解除される機能:";
+"proFeatureFailoverGroupsTitle" = "フェイルオーバーグループ";
+"proFeatureFailoverGroupsDetail" = "トンネルを優先順に並べ、通信できなくなると自動的に切り替えます。バックグラウンドプローブとホットスペアも含まれます。";
+"proFeatureTunnelInTunnelTitle" = "二重トンネル";
+"proFeatureTunnelInTunnelDetail" = "トンネルを別のトンネル経由で接続し、2つ目のホップを追加します。";
+"proFeatureWarmSpareTitle" = "ウォームスペア";
+"proFeatureWarmSpareDetail" = "モバイル回線の経路を準備しておき、Wi-Fiが切れてもトンネルが途切れないようにします。";
+"proPurchaseButton (%@)" = "%@ でロック解除";
+"proRestoreButton" = "購入を復元";
+"proContinueButton" = "続ける";
+"proDoneButton" = "完了";
+"proRetryButton" = "再試行";
+"proStatusPurchased" = "Proのロックは解除されています。WGnextをご支援いただきありがとうございます。";
+"proStatusTestBuild" = "これはテストビルドのため、購入しなくてもProの機能を使用できます。";
+"proStatusUngated" = "このビルドではすべての機能を使用できます。";
+"proStatusPending" = "承認を待っています。購入が承認されると、すぐにProのロックが解除されます。";
+"proProductUnavailable" = "現在App Storeに接続できません。";
+"proFootnoteExisting" = "すでにあるグループとウォームスペアの設定は、Proがなくても引き続き動作します。新規作成や変更にはProが必要です。";
+"proNoticeUnverified" = "App Storeでこの購入を確認できませんでした。";
+"proNoticeNothingToRestore" = "このApple Accountでの過去の購入は見つかりませんでした。";
+"proSettingsRowTitle" = "Proの機能";
+"proSettingsStatusUnlocked" = "ロック解除済み";
+"proSettingsStatusTestBuild" = "ロック解除済み（テストビルド）";
+"proSettingsStatusLocked" = "未購入";
+"alertProRequiredTitle" = "WGnext Proが必要です";
+"alertProRequiredMessage (%@)" = "%@ はWGnext Proの機能です。「設定」でロックを解除できます。";
+"alertImportedGroupsNeedProMessage" = "WGnext Proが必要なため、グループは作成されませんでした。";
+
+// Onboarding (iOS first-run setup)
+
+"onboardingBack" = "戻る";
+"onboardingSkip" = "スキップ";
+"onboardingContinue" = "続ける";
+"onboardingGetStarted" = "はじめる";
+"onboardingDone" = "完了";
+"onboardingProgress (%1$d of %2$d)" = "ステップ %1$d / %2$d";
+"onboardingWelcomeTitle" = "WGnextへようこそ";
+"onboardingWelcomeSubtitle" = "便利な機能を加えたWireGuardクライアントです。主な機能をご紹介します。";
+"onboardingFeatureFailoverTitle" = "自動フェイルオーバー";
+"onboardingFeatureFailoverDetail" = "トンネルをグループにまとめると、応答がなくなったときに予備のトンネルへ切り替わります。";
+"onboardingFeatureOnDemandTitle" = "オンデマンドルール";
+"onboardingFeatureOnDemandDetail" = "Wi-Fiの名前やモバイル回線など、ネットワークに応じて接続や接続解除を行います。";
+"onboardingFeatureMapTitle" = "接続マップ";
+"onboardingFeatureMapDetail" = "トラフィックがどこへ向かっているかを世界地図で確認できます。";
+"onboardingFeatureSpeedTestTitle" = "スピードテスト";
+"onboardingFeatureSpeedTestDetail" = "トンネルのオン／オフにかかわらず、接続速度を測定できます。";
+"onboardingWelcomeFooter" = "設定は1分ほどで終わります。いつでもスキップできます。";
+"onboardingTopicsTitle" = "自分好みに設定";
+"onboardingTopicsSubtitle" = "今すぐ設定する項目を選んでください。選んだ項目ごとにステップが追加されます。";
+"onboardingTopicsFooter" = "選ばなかった項目はデフォルトのままになり、あとから「設定」で変更できます。";
+"onboardingTopicsFooterNone" = "何も選択されていません。デフォルトのまま使用し、あとから「設定」で変更できます。";
+"onboardingTopicAppearanceTitle" = "外観";
+"onboardingTopicAppearanceSummary" = "ライト／ダークのテーマとアクセントカラー";
+"onboardingTopicNotificationsTitle" = "通知";
+"onboardingTopicNotificationsSummary" = "接続解除、フェイルオーバー、Wi-Fiログイン";
+"onboardingTopicFailoverTitle" = "フェイルオーバー";
+"onboardingTopicFailoverSummary" = "予備のトンネルに切り替わるまでの早さ";
+"onboardingTopicMapHomeTitle" = "マップ";
+"onboardingTopicMapHomeSummary" = "起動時のマップ表示と自分の場所";
+"onboardingTopicPrivacyTitle" = "プライバシー";
+"onboardingTopicPrivacySummary" = "セッション履歴とグローバルIPの照会";
+"onboardingAppearanceTitle" = "外観";
+"onboardingAppearanceSubtitle" = "テーマとアクセントカラーを選んでください。タップするとすぐに反映されます。";
+"onboardingAppearancePreview" = "プレビュー";
+"onboardingAppearancePreviewName" = "サンプルのトンネル";
+"onboardingAppearancePreviewStatus" = "接続済み";
+"onboardingNotificationsTitle" = "通知";
+"onboardingNotificationsSubtitle" = "WGnextがバックグラウンドで動作している間に受け取る通知を選んでください。";
+"onboardingNotifyDisconnectDetail" = "オフにしていないのにトンネルが停止したとき";
+"onboardingNotifyFailoverDetail" = "フェイルオーバーグループがトンネルを切り替えたとき、または元に戻したとき";
+"onboardingNotifyCaptivePortalDetail" = "Wi-Fiネットワークで先にログインが必要なとき";
+"onboardingNotificationsFooter" = "初めてオンにするときに、iOSが通知の許可を求めます。";
+"onboardingFailoverTitle" = "フェイルオーバー";
+"onboardingFailoverSubtitle" = "フェイルオーバーグループは、トンネルを優先順に並べたリストです。使用中のトンネルが応答しなくなると、次のトンネルに切り替わります。";
+"onboardingFailoverSensitivityDetail (%d)" = "送信しても何も返ってこない状態が約 %d 秒続くと切り替わります。";
+"onboardingFailoverFooter" = "これらは新しいグループの初期値です。トンネルが2つ以上になったら、＋ボタンからグループを作成できます。";
+"onboardingMapHomeTitle" = "マップ";
+"onboardingMapHomeSubtitle" = "現在の場所からトンネルの出口までの接続をマップに描きます。";
+"onboardingMapHomeAtLaunchDetail" = "トンネルリストの代わりにマップから開始します";
+"onboardingMapHomeLocationDetail" = "オフの場合は時間帯から位置を推定します";
+"onboardingMapHomeFooter" = "位置情報はこのデバイスにのみ保存されます。トンネルの場所は自分で割り当てるもので、IPアドレスから検索されることはありません。";
+"onboardingPrivacyTitle" = "プライバシー";
+"onboardingPrivacySubtitle" = "情報を保存または送信する機能が2つあります。使用するかどうかを選んでください。";
+"onboardingPrivacyHistoryDetail" = "各トンネルの接続日時の記録。このデバイスに保存されます";
+"onboardingPrivacyPublicIPDetail" = "接続後にicanhazip.comへIPアドレスを照会します";
+"onboardingPrivacyFooter" = "WGnextにはアカウント登録も利用状況の解析もありません。";
+"onboardingAddTunnelTitle" = "最初のトンネルを追加";
+"onboardingAddTunnelSubtitle" = "VPN事業者やサーバの設定を取り込むか、ここで作成してください。";
+"onboardingAddTunnelPasteDetail" = "コピーした設定を使用します";
+"onboardingAddTunnelLater" = "あとで行う";
+"settingsViewSetupGuide" = "セットアップガイド";
+
+// Errors
+
+"alertCannotRemoveTunnelInTiTGroupTitle" = "トンネル削除不可";
+"alertCannotRemoveTunnelInTiTGroupMessage (%@)" = "このトンネルは次の二重トンネルグループで使用されています: %@。先にグループから取り除いてください。";
+"alertGroupConfigurationInvalidTitle" = "グループ保存不可";
+"alertGroupConfigurationInvalidMessage (%@)" = "グループ「%@」が参照しているトンネルは、すでに存在しないか、読み込めませんでした。";
+
+// Group configuration text: parse errors. Words in [brackets], OuterTunnel and InnerTunnel are literal syntax
+
+"groupConfigErrorInvalidLineTitle" = "無効な行";
+"groupConfigErrorInvalidLineMessage (%@)" = "次の行を解析できませんでした: %@";
+"groupConfigErrorMissingSectionTitle" = "セクションがありません";
+"groupConfigErrorNoConnectionsTitle" = "接続がありません";
+"groupConfigErrorNoConnectionsMessage" = "フェイルオーバーグループには [Connection] セクションが2つ以上必要です。";
+"groupConfigErrorMissingFailoverSectionMessage" = "フェイルオーバーグループの設定には [FailoverGroup] セクションが必要です。";
+"groupConfigErrorInvalidValueTitle" = "無効な値";
+"groupConfigErrorInvalidValueMessage (%1$@ for %2$@)" = "キー項目「%2$@」の値「%1$@」は無効です。";
+"groupConfigErrorMissingTiTSectionMessage" = "二重トンネルの設定には [TunnelInTunnel] セクションが必要です。";
+"groupConfigErrorMissingOuterTitle" = "外側トンネルがありません";
+"groupConfigErrorMissingOuterMessage" = "二重トンネルの設定ではOuterTunnelを指定する必要があります。";
+"groupConfigErrorMissingInnerTitle" = "内側トンネルがありません";
+"groupConfigErrorMissingInnerMessage" = "二重トンネルの設定ではInnerTunnelを指定する必要があります。";
+
+// Group editors (iOS)
+
+"failoverGroupErrorNameRequired" = "フェイルオーバーグループの名前を入力してください。";
+"titGroupErrorNameRequired" = "二重トンネルグループの名前を入力してください。";
+"titGroupErrorOuterRequired" = "外側トンネルを選択してください。";
+"titGroupErrorInnerRequired" = "内側トンネルを選択してください。";
+"titGroupErrorNoTunnels" = "利用可能なトンネルがありません。";
+
+// Speed test: error details, inserted into the speedTestError… messages above
+
+"speedTestErrorDetailNoData" = "データを測定する前にテストが終了しました";
+"speedTestErrorDetailHTTPStatus (%d)" = "サーバがHTTP %d を返しました";
+"speedTestErrorDetailHostNotFound" = "サーバのホスト名を解決できませんでした";
+"speedTestErrorDetailServerClosed" = "サーバが接続を閉じました";
+"speedTestErrorDetailServerError" = "サーバがエラーを報告しました";
+"speedTestErrorDetailEncodeParameters" = "パラメータをエンコードできませんでした";
+"speedTestErrorDetailEncodeResults" = "結果をエンコードできませんでした";
+"speedTestErrorDetailReadResults" = "結果のデータ長を読み取れませんでした";
+
+// Speed test: network type of a saved result
+
+"speedTestNetworkTypeWired" = "有線";
+
+// Map Home: card
+
+"mapHomeActionConnect" = "接続";
+"mapHomeActionDisconnect" = "接続解除";
+"mapHomeActionDisconnecting" = "接続解除中…";
+"mapHomeDetailVia (%@)" = "%@ 経由";
+"mapHomeDetailSpareReady" = "スペア準備完了";
+"mapHomeDetailFailoverConnections (%d)" = "フェイルオーバー · 接続 %d 件";
+"mapHomeDetailViaChain (%1$@ to %2$@)" = "%1$@ → %2$@ 経由";
+"mapHomeDetailNoLocation" = "場所が未設定";
+"mapHomeEndpointsTitle" = "トンネルのエンドポイント";
+"mapHomeEndpointsFooter" = "各トンネルにWireGuardエンドポイントのある都市を割り当てると、マップに表示されます。";
+
+// Settings and tunnels home
+
+"settingsViewSectionAppearance" = "外観";
+"settingsViewSectionFailoverDefaults" = "フェイルオーバーのデフォルト";
+"settingsViewSectionDataAndLogs" = "データとログ";
+"tunnelsHomeSectionFailoverGroup" = "フェイルオーバーグループ";
+"tunnelDetailDeleteTitle (%@)" = "%@ を削除しますか？";
+
+// Accent colors, themes and failover sensitivity
+
+"accentColorPurple" = "パープル";
+"accentColorBlue" = "ブルー";
+"accentColorGreen" = "グリーン";
+"accentColorOrange" = "オレンジ";
+"appearanceSystem" = "システム";
+"appearanceLight" = "ライト";
+"appearanceDark" = "ダーク";
+"failoverSensitivityPatient" = "慎重";
+"failoverSensitivityBalanced" = "標準";
+"failoverSensitivityFast" = "高速";
+
+// macOS
+
+"macFailoverGroupFieldTrafficTimeoutSeconds" = "トラフィックタイムアウト（秒）";
+"macFailoverGroupFieldHealthCheckSeconds" = "ヘルスチェック（秒）";
+"macFailoverGroupFieldFailbackProbeSeconds" = "フェイルバックプローブ（秒）";
+"macFailoverGroupFieldConfirmationTimeoutSeconds" = "確認タイムアウト（秒）";
+"macFailoverGroupFieldLinkDownHoldSeconds" = "回線断時の保留（秒）";
+"macFailoverGroupFieldPathChangeGraceSeconds" = "経路変更後の猶予（秒）";
+"macFailoverGroupFieldKeepaliveSeconds" = "キープアライブ（秒）";
+"macDeleteFailoverGroupAlertMessage (%@)" = "フェイルオーバーグループ「%@」を削除しますか？";
+"macDeleteTiTGroupAlertMessage (%@)" = "二重トンネルグループ「%@」を削除しますか？";
+"macDeleteGroupAlertInfo" = "個々のトンネルは削除されません。";
+"macMenuTunnelOnDemand (%@)" = "%@ (オンデマンド)";
+
+// Compact "time ago"; the letters abbreviate seconds, minutes, hours and days
+
+"timeAgoJustNow" = "たった今";
+"timeAgoSeconds (%d)" = "%d 秒前";
+"timeAgoMinutes (%d)" = "%d 分前";
+"timeAgoHours (%d)" = "%d 時間前";
+"timeAgoDays (%d)" = "%d 日前";
+
+// Connection Details: section titles
+
+"diagnosticsSectionNumbered (%1$@ and %2$d)" = "%1$@ %2$d";
+"diagnosticsSectionPeerNumberedConfigured (%d)" = "ピア %d（設定値）";
+"diagnosticsSectionOuterTunnelTraffic" = "外側トンネルのトラフィック";
+"diagnosticsSectionInnerTunnelTraffic" = "内側トンネルのトラフィック";
+"diagnosticsSectionTraffic" = "トラフィック";
+"diagnosticsSectionOuterPeer" = "外側ピア";
+"diagnosticsSectionInnerPeer" = "内側ピア";
+"diagnosticsSectionPeer" = "ピア";
+"diagnosticsSectionOverview" = "概要";
+"diagnosticsSectionTunnelChain" = "トンネルチェーン";
+"diagnosticsSectionTunnelInterface" = "トンネルインターフェース";
+"diagnosticsSectionDNS" = "DNS";
+"diagnosticsSectionTunnelRoutes" = "トンネルのルート";
+"diagnosticsSectionFailover" = "フェイルオーバー";
+"diagnosticsSectionFailoverConfigs" = "フェイルオーバー対象の接続";
+"diagnosticsSectionFailoverSettings" = "フェイルオーバー設定";
+"diagnosticsSectionNetworkPath" = "ネットワーク経路";
+"diagnosticsSectionLocalInterfaces" = "ローカルインターフェース";
+"diagnosticsSectionSession" = "セッション";
+"diagnosticsSectionExtensionProcess" = "機能拡張プロセス";
+"diagnosticsSectionSystemRoutingTable" = "システムのルーティングテーブル";
+"diagnosticsSectionSystemRoutingTableTunnel" = "システムのルーティングテーブル（★ = トンネル）";
+"diagnosticsSectionFailoverConfiguration" = "フェイルオーバーグループの構成";
+"diagnosticsSectionPrimaryInterfaceConfigured" = "プライマリのインターフェース（設定値）";
+"diagnosticsSectionInterfaceConfigured" = "インターフェース（設定値）";
+"diagnosticsSectionPeerConfigured" = "ピア（設定値）";
+
+// Connection Details: row labels
+
+"diagnosticsKeyName" = "名前";
+"diagnosticsKeyType" = "種類";
+"diagnosticsKeyStatus" = "状態";
+"diagnosticsKeyOnDemand" = "オンデマンド";
+"diagnosticsKeyExtensionMode" = "機能拡張のモード";
+"diagnosticsKeyAdapterState" = "アダプタの状態";
+"diagnosticsKeyConnectedSince" = "接続開始日時";
+"diagnosticsKeyUptime" = "稼働時間";
+"diagnosticsKeyActivatedBy" = "有効化の方法";
+"diagnosticsKeyActiveConfig" = "使用中の設定";
+"diagnosticsKeyBackend" = "バックエンド";
+"diagnosticsKeySnapshot" = "取得時刻";
+"diagnosticsKeyLiveData" = "リアルタイムデータ";
+"diagnosticsKeyOuterServerA" = "外側（サーバA）";
+"diagnosticsKeyOuterEndpoint" = "外側エンドポイント";
+"diagnosticsKeyInnerServerB" = "内側（サーバB）";
+"diagnosticsKeyInnerEndpoint" = "内側エンドポイント";
+"diagnosticsKeyOuterInterfaceIP" = "外側インターフェースIP";
+"diagnosticsKeyPacketPath" = "パケットの経路";
+"diagnosticsKeyRuntimeStats" = "実行時の統計";
+"diagnosticsKeyReceived" = "受信";
+"diagnosticsKeySent" = "送信";
+"diagnosticsKeyReceiveRate" = "受信レート";
+"diagnosticsKeySendRate" = "送信レート";
+"diagnosticsKeyThroughput" = "スループット";
+"diagnosticsKeyLatestHandshake" = "直近のハンドシェイク";
+"diagnosticsKeyHandshakeTime" = "ハンドシェイク時刻";
+"diagnosticsKeyPeers" = "ピア";
+"diagnosticsKeyInterface" = "インターフェース";
+"diagnosticsKeyBackendHandle" = "バックエンドハンドル";
+"diagnosticsKeyInterfaceMTU" = "インターフェースMTU";
+"diagnosticsKeyRequestedMTU" = "要求したMTU";
+"diagnosticsKeyConfiguredMTU" = "設定したMTU";
+"diagnosticsKeyPublicKey" = "公開鍵";
+"diagnosticsKeyListenPort" = "待受ポート";
+"diagnosticsKeyFwmark" = "Fwmark";
+"diagnosticsKeyIPv4Addresses" = "IPv4アドレス";
+"diagnosticsKeyIPv6Addresses" = "IPv6アドレス";
+"diagnosticsKeyKernelAddresses" = "カーネル上のアドレス";
+"diagnosticsKeyTunnelRemoteAddress" = "トンネルのリモートアドレス";
+"diagnosticsKeyServers" = "サーバ";
+"diagnosticsKeySearchDomains" = "検索ドメイン";
+"diagnosticsKeyMatchDomains" = "一致ドメイン";
+"diagnosticsKeyMatchWithoutSearch" = "検索に使わず一致のみ";
+"diagnosticsKeyPathSupportsDNS" = "経路のDNS対応";
+"diagnosticsKeyIncludedRoutes" = "対象ルート";
+"diagnosticsKeyExcludedRoutes" = "除外ルート";
+"diagnosticsKeyInclude" = "対象";
+"diagnosticsKeyExclude" = "除外";
+"diagnosticsKeyExcludedIPs" = "除外IP";
+"diagnosticsKeyLocalNetworkBypass" = "ローカルネットワークのバイパス";
+"diagnosticsKeySiblingBypass" = "他メンバーのバイパス";
+"diagnosticsKeySiblingBypassConfigured" = "他メンバーのバイパス（設定値）";
+"diagnosticsKeyConfiguredEndpoint" = "設定したエンドポイント";
+"diagnosticsKeyResolvedEndpoint" = "解決済みエンドポイント";
+"diagnosticsKeyCurrentEndpoint" = "現在のエンドポイント";
+"diagnosticsKeyAllowedIPs" = "Allowed IPs";
+"diagnosticsKeyPersistentKeepalive" = "持続的キープアライブ";
+"diagnosticsKeyPresharedKey" = "事前共有鍵";
+"diagnosticsKeyProtocolVersion" = "プロトコルバージョン";
+"diagnosticsKeyHealthMonitor" = "ヘルスモニター";
+"diagnosticsKeyLastPollCounters" = "前回ポーリング時のカウンタ";
+"diagnosticsKeyEffectiveTimeout" = "実効タイムアウト";
+"diagnosticsKeyFalseAlarms" = "誤検知";
+"diagnosticsKeyConfirmation" = "確認";
+"diagnosticsKeyPathUsable" = "経路を使用可能";
+"diagnosticsKeyFailoverCycles" = "フェイルオーバー巡回数";
+"diagnosticsKeyCooldown" = "クールダウン";
+"diagnosticsKeyLastSwitch" = "直近の切り替え";
+"diagnosticsKeyMinimumHold" = "切り替えの最小間隔";
+"diagnosticsKeyFailbackTimer" = "フェイルバックタイマー";
+"diagnosticsKeyBackgroundProbes" = "バックグラウンドプローブ";
+"diagnosticsKeyAutoFailback" = "自動フェイルバック";
+"diagnosticsKeyKeepaliveOverride" = "キープアライブの上書き";
+"diagnosticsKeyConfirmBeforeFailover" = "切り替え前に確認";
+"diagnosticsKeyAdaptiveSensitivity" = "感度の自動調整";
+"diagnosticsKeyPrimaryInterface" = "プライマリインターフェース";
+"diagnosticsKeyFallbackInterface" = "代替インターフェース";
+"diagnosticsKeyGateways" = "ゲートウェイ";
+"diagnosticsKeyExpensive" = "従量制";
+"diagnosticsKeyConstrained" = "データ通信の制限";
+"diagnosticsKeyAddressFamilies" = "アドレスファミリー";
+"diagnosticsKeyStarted" = "開始";
+"diagnosticsKeyInitialConfig" = "開始時の設定";
+"diagnosticsKeyRecordedTraffic" = "記録されたトラフィック";
+"diagnosticsKeyFailoverEvents" = "フェイルオーバーイベント";
+"diagnosticsKeyVersion" = "バージョン";
+"diagnosticsKeyBundle" = "バンドル";
+"diagnosticsKeyPID" = "PID";
+"diagnosticsKeyProcessUptime" = "プロセスの稼働時間";
+"diagnosticsKeyMemoryFootprint" = "メモリ使用量";
+"diagnosticsKeyOS" = "OS";
+"diagnosticsKeyThermalState" = "温度状態";
+"diagnosticsKeyLowPowerMode" = "低電力モード";
+"diagnosticsKeyActiveCPUs" = "動作中のCPU";
+"diagnosticsKeyRoutingTable" = "ルーティングテーブル";
+"diagnosticsKeyAddresses" = "IPアドレス";
+"diagnosticsKeyMTU" = "MTU";
+"diagnosticsKeyDNSServers" = "DNSサーバ";
+"diagnosticsKeyDNSSearch" = "DNS検索";
+"diagnosticsKeyEndpoint" = "エンドポイント";
+
+// Connection Details: values. "tx", "rx" and "utun" are technical names
+
+"diagnosticsViaOuter (%@)" = "%@（外側経由）";
+"diagnosticsPlaceholder (%@)" = "%@（プレースホルダ）";
+"diagnosticsLocalNetworkNotFound" = "オン（ローカルネットワークが見つかりません）";
+"diagnosticsRoutesVia (%1$@ via %2$@)" = "%1$@（%2$@ 経由）";
+"diagnosticsTimeoutRaised (%1$d from %2$d)" = "%1$d 秒（基準 %2$d 秒、誤検知により延長）";
+"diagnosticsNameWithHandle (%1$@ and %2$d)" = "%1$@（ハンドル %2$d）";
+"diagnosticsSpareHandshake (%1$@ and %2$d)" = "%1$@、ハンドシェイク %2$d 秒前";
+"diagnosticsSpareStaleHandshake (%1$@ and %2$d)" = "%1$@、古いハンドシェイク %2$d 秒前";
+"diagnosticsSpareWaiting (%@)" = "%@、ハンドシェイクを待機中";
+"diagnosticsSpareStarting (%@)" = "%@、開始中";
+"diagnosticsRoleFailover (%d)" = "フェイルオーバー #%d";
+"diagnosticsThermalNominal" = "正常";
+"diagnosticsThermalFair" = "やや高い";
+"diagnosticsThermalSerious" = "高い";
+"diagnosticsThermalCritical" = "危険";
+"diagnosticsKeepaliveDisabled" = "すべてのピアでオフ";
+"diagnosticsKeepaliveAllPeers (%d)" = "すべてのピアで %d 秒";
+"diagnosticsNoEvaluationPaused" = "いいえ（判定を一時停止中）";
+"diagnosticsNoLegacyProbe" = "いいえ（従来型プローブ）";
+"diagnosticsYesExpensive" = "はい（モバイル回線またはインターネット共有）";
+"diagnosticsYesLowDataMode" = "はい（省データモード）";
+"diagnosticsActivatedByOnDemand" = "オンデマンドルール";
+"diagnosticsActivatedByApp" = "アプリ";
+"diagnosticsConnectForDetails" = "接続すると実行時の詳細が表示されます";
+"diagnosticsKindTunnel" = "トンネル";
+"diagnosticsOnDemandNotConfigured" = "未設定";
+"diagnosticsOnDemandSuspended" = "一時停止中";
+"diagnosticsOnDemandEnabled" = "オン";
+"diagnosticsOnDemandDisabled" = "オフ";
+"diagnosticsModeFailover" = "フェイルオーバーグループ";
+"diagnosticsModeTiT" = "二重トンネル";
+"diagnosticsModeSingle" = "単一トンネル";
+"diagnosticsStateRunningTiT" = "動作中（二重トンネル）";
+"diagnosticsStatePaused" = "一時停止中（オフライン）";
+"diagnosticsStatePausedTiT" = "一時停止中（オフライン、二重トンネル）";
+"diagnosticsPacketPath" = "utun → 内側 → 外側 → ネットワーク";
+"diagnosticsSampling" = "測定中…";
+"diagnosticsEphemeral" = "エフェメラル";
+"diagnosticsDNSSystemDefault" = "システムデフォルト（トンネルでは未指定）";
+"diagnosticsAllQueries" = "すべてのクエリ";
+"diagnosticsWaitingForPeer" = "なし（ピアを待機中）";
+"diagnosticsHealthy" = "正常";
+"diagnosticsNotStarted" = "未開始";
+"diagnosticsNextConfig" = "次の設定";
+"diagnosticsNeverThisSession" = "このセッションではなし";
+"diagnosticsArmed" = "作動中";
+"diagnosticsBackgroundProbeRunning" = "バックグラウンドプローブを実行中";
+"diagnosticsLegacyProbeRunning" = "従来型プローブを実行中";
+"diagnosticsForever" = "無期限";
+"diagnosticsConfigActiveUnhealthy" = "使用中、異常";
+"diagnosticsConfigActive" = "使用中";
+"diagnosticsConfigSpareStandby" = "ホットスペア、スタンバイ";
+"diagnosticsConfigSpareConnecting" = "ホットスペア、接続中";
+"diagnosticsConfigSpareStarting" = "ホットスペア、開始中";
+"diagnosticsProbing" = "プローブ中";
+"diagnosticsPathSatisfied" = "利用可能";
+"diagnosticsPathUnsatisfied" = "利用不可";
+"diagnosticsPathRequiresConnection" = "接続の確立が必要";
+"diagnosticsNoneReported" = "報告なし";
+"diagnosticsInterfaceEthernet" = "イーサネット";
+"diagnosticsInterfaceLoopback" = "ループバック";
+"diagnosticsInterfaceOther" = "その他";
+"diagnosticsInterfaceNotRunning" = "停止中";
+"diagnosticsEventConfigReloaded" = "接続したまま設定を再読み込み";
+"diagnosticsRouteDirect" = "直接";
+"diagnosticsEmpty" = "空";
+"diagnosticsUnknown" = "不明";
+"diagnosticsStateRunning" = "動作中";
+"diagnosticsStateStopped" = "停止";
+"diagnosticsUnavailable" = "利用不可";
+"diagnosticsNoneYet" = "まだなし";
+"diagnosticsAutomatic" = "自動";
+"diagnosticsNone" = "なし";
+"diagnosticsIdle" = "アイドル";
+"diagnosticsOn" = "オン";
+"diagnosticsOff" = "オフ";
+"diagnosticsConfigWithIndex (%1$@ and %2$d)" = "%1$@（#%2$d）";
+"diagnosticsMTUAutomaticOverhead (%d)" = "自動（オーバーヘッド %d バイト）";
+"diagnosticsKeepaliveEvery (%d)" = "%d 秒ごと";
+"diagnosticsUnhealthy (%d)" = "異常（%d 秒間、送信のみで受信なし）";
+"diagnosticsConfirmationHeld (%@)" = "フェイルオーバーを保留中、到達可能なサーバなし（%@ から）";
+"diagnosticsConfirmationProbing (%@)" = "%@ をプローブ中";
+"diagnosticsCooldownAfter (%1$d cycles, %2$d seconds)" = "%1$d 巡後に %2$d 秒";
+"diagnosticsBackgroundProbeHandle (%d)" = "バックグラウンドプローブを実行中（ハンドル %d）";
+"diagnosticsUnnamedConfig (%d)" = "設定 #%d";
+"diagnosticsConfigKeepalive (%d)" = "キープアライブ %d 秒";
+"diagnosticsRecordedTraffic (%1$@ and %2$@)" = "rx %1$@、tx %2$@（30秒単位）";
+"diagnosticsInterfaceIsTunnel (%@)" = "%@（トンネル）";
+"diagnosticsEventSwitched (%1$@ to %2$@)" = "切り替え: %1$@ → %2$@";
+"diagnosticsEventUnhealthy (%1$@ for %2$@)" = "%1$@ が異常（%2$@ の間、送信のみで受信なし）";
+"diagnosticsEventFailedBack (%@)" = "%@ にフェイルバック";
+"diagnosticsEventHeld (%1$@ for %2$@)" = "%1$@ で保留: 到達可能なサーバなし（%2$@ の間、送信のみで受信なし）";
+"diagnosticsEventOther" = "イベント";
+"diagnosticsRouteVia (%@)" = "%@ 経由";
+"diagnosticsRoutesHidden (%d)" = "ほか %d 件のルートは非表示";
+
+// App version, when the bundle does not say
+
+"appVersionUnknown" = "不明";

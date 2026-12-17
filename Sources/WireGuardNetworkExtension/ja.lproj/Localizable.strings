@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ryan Tenney.
+
+// own bundle, so these cannot live in the app's Localizable.strings.
+
+"notificationTitleDisconnected" = "VPN接続解除";
+"notificationBodyDisconnected (%@)" = "「%@」の接続が解除されました。";
+"notificationTitleFailover" = "VPNフェイルオーバー";
+"notificationBodyFailover (%1$@ to %2$@)" = "「%1$@」から「%2$@」に切り替わりました。";
+"notificationTitleFailback" = "VPNフェイルバック";
+"notificationBodyFailback (%@)" = "プライマリの接続「%@」に戻りました。";
+"notificationTitleCaptivePortal" = "Wi-Fiネットワークへのログインが必要";
+"notificationBodyCaptivePortal" = "キャプティブポータルがVPNをブロックしています。タップしてネットワークにログインしてください。";

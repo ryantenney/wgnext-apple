@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ryan Tenney.
+
+// Localizable.strings. The "WGNEXT" wordmark is deliberately not localized.
+
+"widgetStatusConnected" = "接続済み";
+"widgetStatusConnecting" = "接続中…";
+"widgetStatusDisconnected" = "未接続";
+"widgetStatusDisconnecting" = "接続解除中…";
+"widgetStatusArmed" = "自動接続オン";
+"widgetOnDemandActive" = "オンデマンド有効";
+"widgetOnDemandConfigured" = "オンデマンド設定済み";
+
+// Widget gallery
+
+"widgetGalleryTitle" = "VPNの状態";
+"widgetGalleryDescription" = "VPNの接続状態とトラフィックを表示します。";
+"widgetPreviewTunnelName" = "マイトンネル";
