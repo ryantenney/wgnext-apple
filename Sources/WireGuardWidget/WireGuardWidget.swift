@@ -29,7 +29,7 @@ struct VPNStatusEntry: TimelineEntry {
 struct VPNStatusProvider: TimelineProvider {
     func placeholder(in context: Context) -> VPNStatusEntry {
         VPNStatusEntry(
-            date: Date(), state: .disconnected, tunnelName: "My Tunnel", connectedAt: nil,
+            date: Date(), state: .disconnected, tunnelName: NSLocalizedString("widgetPreviewTunnelName", comment: ""), connectedAt: nil,
             isOnDemandEnabled: false, hasOnDemandRules: false,
             txBytes: nil, rxBytes: nil, txRate: nil, rxRate: nil,
             activeConfigName: nil, lastHandshakeTime: nil, trafficSamples: [],
@@ -48,7 +48,7 @@ struct VPNStatusProvider: TimelineProvider {
                 )
             }
             completion(VPNStatusEntry(
-                date: Date(), state: .connected, tunnelName: "My Tunnel",
+                date: Date(), state: .connected, tunnelName: NSLocalizedString("widgetPreviewTunnelName", comment: ""),
                 connectedAt: Date().addingTimeInterval(-3600),
                 isOnDemandEnabled: true, hasOnDemandRules: true,
                 txBytes: 154_200_000, rxBytes: 892_100_000,
@@ -127,9 +127,9 @@ private func formatRate(_ bytesPerSecond: Double) -> String {
     if bytesPerSecond < 1024 {
         return String(format: "%.0f B/s", bytesPerSecond)
     } else if bytesPerSecond < 1024 * 1024 {
-        return String(format: "%.1f KB/s", bytesPerSecond / 1024)
+        return String.localizedStringWithFormat("%.1f KB/s", bytesPerSecond / 1024)
     } else {
-        return String(format: "%.1f MB/s", bytesPerSecond / (1024 * 1024))
+        return String.localizedStringWithFormat("%.1f MB/s", bytesPerSecond / (1024 * 1024))
     }
 }
 
@@ -137,11 +137,11 @@ private func formatBytes(_ bytes: UInt64) -> String {
     if bytes < 1024 {
         return "\(bytes) B"
     } else if bytes < 1024 * 1024 {
-        return String(format: "%.1f KB", Double(bytes) / 1024)
+        return String.localizedStringWithFormat("%.1f KB", Double(bytes) / 1024)
     } else if bytes < 1024 * 1024 * 1024 {
-        return String(format: "%.1f MB", Double(bytes) / (1024 * 1024))
+        return String.localizedStringWithFormat("%.1f MB", Double(bytes) / (1024 * 1024))
     } else {
-        return String(format: "%.2f GB", Double(bytes) / (1024 * 1024 * 1024))
+        return String.localizedStringWithFormat("%.2f GB", Double(bytes) / (1024 * 1024 * 1024))
     }
 }
 
@@ -395,8 +395,8 @@ struct WireGuardStatusWidget: Widget {
         StaticConfiguration(kind: kind, provider: VPNStatusProvider()) { entry in
             VPNStatusWidgetView(entry: entry)
         }
-        .configurationDisplayName("VPN Status")
-        .description("Shows current WireGuard VPN connection status and traffic.")
+        .configurationDisplayName(NSLocalizedString("widgetGalleryTitle", comment: ""))
+        .description(NSLocalizedString("widgetGalleryDescription", comment: ""))
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

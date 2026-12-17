@@ -162,7 +162,7 @@ struct SpeedTestResult: Codable {
     var retransmitsDescription: String? {
         guard let downloadRetransmits = downloadRetransmits else { return nil }
         guard let percent = estimatedRetransmitPercent else { return "\(downloadRetransmits)" }
-        let rate = percent < 0.1 ? "<0.1%" : String(format: "≈%.1f%%", percent)
+        let rate = percent < 0.1 ? "<" + String.localizedStringWithFormat("%.1f%%", 0.1) : String.localizedStringWithFormat("≈%.1f%%", percent)
         return "\(downloadRetransmits) (\(rate))"
     }
 
@@ -205,7 +205,7 @@ struct SpeedTestResult: Codable {
     }
 
     static func formatLatency(_ milliseconds: Double) -> String {
-        return String(format: milliseconds < 10 ? "%.1f ms" : "%.0f ms", milliseconds)
+        return String.localizedStringWithFormat(milliseconds < 10 ? "%.1f ms" : "%.0f ms", milliseconds)
     }
 
     /// Splits a rate into a number with three significant digits and its unit,
@@ -220,9 +220,9 @@ struct SpeedTestResult: Codable {
         if scaled >= 99.95 {
             value = String(format: "%.0f", scaled)
         } else if scaled >= 9.995 {
-            value = String(format: "%.1f", scaled)
+            value = String.localizedStringWithFormat("%.1f", scaled)
         } else {
-            value = String(format: "%.2f", scaled)
+            value = String.localizedStringWithFormat("%.2f", scaled)
         }
         return (value, unit)
     }

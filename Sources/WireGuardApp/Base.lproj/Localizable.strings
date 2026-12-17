@@ -1401,3 +1401,11 @@
 "macDeleteTiTGroupAlertMessage (%@)" = "Are you sure you want to delete the tunnel-in-tunnel group '%@'?";
 "macDeleteGroupAlertInfo" = "This won't delete the individual tunnels.";
 "macMenuTunnelOnDemand (%@)" = "%@ (On-Demand)";
+
+// Compact "time ago"; the letters abbreviate seconds, minutes, hours and days
+
+"timeAgoJustNow" = "just now";
+"timeAgoSeconds (%d)" = "%ds ago";
+"timeAgoMinutes (%d)" = "%dm ago";
+"timeAgoHours (%d)" = "%dh ago";
+"timeAgoDays (%d)" = "%dd ago";

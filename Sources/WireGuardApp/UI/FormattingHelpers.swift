@@ -11,13 +11,13 @@ enum FormattingHelpers {
         case 0..<1024:
             return "\(bytes) B"
         case 1024..<(1024 * 1024):
-            return String(format: "%.2f", Double(bytes) / 1024) + " KiB"
+            return String.localizedStringWithFormat("%.2f", Double(bytes) / 1024) + " KiB"
         case (1024 * 1024)..<(1024 * 1024 * 1024):
-            return String(format: "%.2f", Double(bytes) / (1024 * 1024)) + " MiB"
+            return String.localizedStringWithFormat("%.2f", Double(bytes) / (1024 * 1024)) + " MiB"
         case (1024 * 1024 * 1024)..<(1024 * 1024 * 1024 * 1024):
-            return String(format: "%.2f", Double(bytes) / (1024 * 1024 * 1024)) + " GiB"
+            return String.localizedStringWithFormat("%.2f", Double(bytes) / (1024 * 1024 * 1024)) + " GiB"
         default:
-            return String(format: "%.2f", Double(bytes) / (1024 * 1024 * 1024 * 1024)) + " TiB"
+            return String.localizedStringWithFormat("%.2f", Double(bytes) / (1024 * 1024 * 1024 * 1024)) + " TiB"
         }
     }
 
@@ -31,9 +31,9 @@ enum FormattingHelpers {
     }
 
     static func prettyTimeAgo(since date: Date) -> String {
-        let seconds = Int64(Date().timeIntervalSince(date))
-        guard seconds >= 0 else { return "the future" }
-        if seconds == 0 { return "now" }
+        let seconds = Int(Date().timeIntervalSince(date))
+        guard seconds >= 0 else { return tr("tunnelHandshakeTimestampSystemClockBackward") }
+        if seconds == 0 { return tr("tunnelHandshakeTimestampNow") }
 
         var parts = [String]()
         let days = seconds / 86400
@@ -41,12 +41,12 @@ enum FormattingHelpers {
         let minutes = (seconds % 3600) / 60
         let secs = seconds % 60
 
-        if days > 0 { parts.append("\(days) day\(days == 1 ? "" : "s")") }
-        if hours > 0 { parts.append("\(hours) hour\(hours == 1 ? "" : "s")") }
-        if minutes > 0 { parts.append("\(minutes) minute\(minutes == 1 ? "" : "s")") }
-        if secs > 0 || parts.isEmpty { parts.append("\(secs) second\(secs == 1 ? "" : "s")") }
+        if days > 0 { parts.append(days == 1 ? tr(format: "tunnelHandshakeTimestampDay (%d)", days) : tr(format: "tunnelHandshakeTimestampDays (%d)", days)) }
+        if hours > 0 { parts.append(hours == 1 ? tr(format: "tunnelHandshakeTimestampHour (%d)", hours) : tr(format: "tunnelHandshakeTimestampHours (%d)", hours)) }
+        if minutes > 0 { parts.append(minutes == 1 ? tr(format: "tunnelHandshakeTimestampMinute (%d)", minutes) : tr(format: "tunnelHandshakeTimestampMinutes (%d)", minutes)) }
+        if secs > 0 { parts.append(secs == 1 ? tr(format: "tunnelHandshakeTimestampSecond (%d)", secs) : tr(format: "tunnelHandshakeTimestampSeconds (%d)", secs)) }
 
-        return parts.prefix(2).joined(separator: ", ") + " ago"
+        return tr(format: "tunnelHandshakeTimestampAgo (%@)", parts.prefix(2).joined(separator: ", "))
     }
 
     /// Formats a duration compactly, e.g. "3h 4m 5s".

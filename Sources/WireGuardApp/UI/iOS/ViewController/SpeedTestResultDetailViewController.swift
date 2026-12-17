@@ -43,7 +43,7 @@ class SpeedTestResultDetailViewController: UITableViewController {
         rows.append((tr("speedTestResultFieldEndpoint"), result.serverHost))
         rows.append((tr("speedTestResultFieldKind"), result.serverKind.localizedName))
         rows.append((tr("speedTestResultFieldDirection"), result.direction.localizedName))
-        rows.append((tr("speedTestResultFieldDuration"), String(format: "%.1f s", result.actualDurationSeconds)))
+        rows.append((tr("speedTestResultFieldDuration"), String.localizedStringWithFormat("%.1f s", result.actualDurationSeconds)))
         if let downloadMbps = result.downloadMbps {
             rows.append((tr("speedTestResultFieldDownload"), SpeedTestResult.formatMbps(downloadMbps)))
         }

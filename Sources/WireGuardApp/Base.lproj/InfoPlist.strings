@@ -5,3 +5,5 @@
 
 NSCameraUsageDescription = "Camera is used for scanning QR codes for importing WireGuard configurations";
 NSFaceIDUsageDescription = "Face ID is used for authenticating viewing and exporting of private keys";
+NSLocationWhenInUseUsageDescription = "Location access is used to place you on the map screen, to record where speed tests were run, and to read the current Wi-Fi network name. Your location stays on this device.";
+NSLocalNetworkUsageDescription = "Local network access is used to run speed tests against servers on your network.";
