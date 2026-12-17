@@ -483,6 +483,9 @@ targets:
     sources:
       - path: Tests/WireGuardKitTests
       - path: Sources/WireGuardKit/UAPI.swift
+      - path: Sources/WireGuardKit/PrivateKey.swift
+      - path: Sources/WireGuardKitC/key.c
+      - path: Sources/WireGuardKitC/x25519.c
       - path: Sources/WireGuardKit/PathPolicy.swift
       - path: Sources/WireGuardKit/FailoverSettings.swift
       - path: Sources/WireGuardKit/WarmSpareSettings.swift
@@ -493,5 +496,6 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID_MACOS).kit-tests
-        SWIFT_OBJC_BRIDGING_HEADER: ""
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_OBJC_BRIDGING_HEADER: Tests/WireGuardKitTests/WireGuardKitTests-Bridging-Header.h
         CODE_SIGN_IDENTITY: "-"

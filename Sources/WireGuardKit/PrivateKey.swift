@@ -1,5 +1,6 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND GPL-3.0-or-later
 // Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
+// Portions Copyright © 2026 Ryan Tenney.
 
 import Foundation
 
@@ -39,7 +40,16 @@ public class PrivateKey: BaseKey {
 public class PublicKey: BaseKey {}
 
 /// The class describing a pre-shared key used by WireGuard.
-public class PreSharedKey: BaseKey {}
+public class PreSharedKey: BaseKey {
+    /// Initialize new random pre-shared key. Unlike a private key, all 256 bits are random.
+    convenience public init() {
+        var keyData = Data(repeating: 0, count: Int(WG_KEY_LEN))
+        keyData.withUnsafeMutableBytes { (rawBufferPointer: UnsafeMutableRawBufferPointer) in
+            key_generate_random(rawBufferPointer.baseAddress!.assumingMemoryBound(to: UInt8.self))
+        }
+        self.init(rawValue: keyData)!
+    }
+}
 
 /// The base key implementation. Should not be used directly.
 public class BaseKey: RawRepresentable, Equatable, Hashable {
