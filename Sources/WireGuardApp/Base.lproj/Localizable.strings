@@ -1640,3 +1640,7 @@
 "diagnosticsEventOther" = "Event";
 "diagnosticsRouteVia (%@)" = "via %@";
 "diagnosticsRoutesHidden (%d)" = "%d more routes not shown";
+
+// App version, when the bundle does not say
+
+"appVersionUnknown" = "Unknown";

@@ -239,7 +239,7 @@ struct SettingsView: View {
     }
 
     private var appVersion: String {
-        var version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Unknown"
+        var version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? tr("appVersionUnknown")
         if let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
             version += " (\(build))"
         }

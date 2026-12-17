@@ -22,6 +22,12 @@ func tr(format: String, _ arguments: CVarArg...) -> String {
     return String(format: tr(format), arguments: arguments)
 }
 
+/// The locale for numbers, dates and durations shown next to `tr` text: the user's
+/// own, or US English inside `withEnglishText`.
+var textLocale: Locale {
+    return Thread.current.threadDictionary[englishTextMarker] != nil ? Locale(identifier: "en_US") : .current
+}
+
 /// Runs `body` with every `tr` call on this thread returning the English text,
 /// for output that is read by someone other than the user.
 func withEnglishText<T>(_ body: () -> T) -> T {

@@ -102,7 +102,7 @@ Wraps `NETunnelProviderManager` with observable `status` and `name` properties. 
 - Localization via `tr()` function and `.lproj` directories
   - English lives in `Base.lproj`; a key that a translation lacks falls back to it, so add new keys to Base only. The widget and the network extension have their own tables
   - Keys carry their format specifiers, e.g. `"mapHomeDetailVia (%@)"`, positional when there are several. Use whole sentences, not fragments joined in code
-  - `withEnglishText { }` forces English, for text read by someone other than the user (the shared Connection Details report). Log messages are never localized
+  - `withEnglishText { }` forces English, for text read by someone other than the user (the shared Connection Details report); format numbers and dates that can end up there with `textLocale`. Log messages are never localized
   - Run `scripts/check-localization.py` after changing strings; `--missing de` lists what a language lacks
 - Errors use `WireGuardAppError` protocol with `alertText: (title, message)` pattern
 
