@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ryan Tenney.
+
+// iOS permission prompts
+
+NSCameraUsageDescription = "La cámara se usa para escanear códigos QR e importar configuraciones de WireGuard";
+NSFaceIDUsageDescription = "Face ID se usa para autenticarte antes de ver o exportar claves privadas";
+NSLocationWhenInUseUsageDescription = "La ubicación se usa para situarte en la pantalla del mapa, registrar dónde se hicieron las pruebas de velocidad y leer el nombre de la red Wi-Fi actual. Tu ubicación no sale de este dispositivo.";
+NSLocalNetworkUsageDescription = "El acceso a la red local se usa para hacer pruebas de velocidad con servidores de tu red.";

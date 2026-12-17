@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ryan Tenney.
+
+// own bundle, so these cannot live in the app's Localizable.strings.
+
+"notificationTitleDisconnected" = "VPN desconectada";
+"notificationBodyDisconnected (%@)" = "Se desconectó “%@”.";
+"notificationTitleFailover" = "Failover de la VPN";
+"notificationBodyFailover (%1$@ to %2$@)" = "Se cambió de “%1$@” a “%2$@”.";
+"notificationTitleFailback" = "Failback de la VPN";
+"notificationBodyFailback (%@)" = "Se volvió a la conexión principal “%@”.";
+"notificationTitleCaptivePortal" = "La red Wi-Fi requiere iniciar sesión";
+"notificationBodyCaptivePortal" = "Un portal cautivo está bloqueando la VPN. Toca para iniciar sesión en la red.";
