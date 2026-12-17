@@ -894,7 +894,6 @@
 "failoverGroupMemberStatusHotSpareWaiting" = "Conectando";
 "failoverGroupMemberStatusProbing" = "Sondeando";
 "failoverGroupMemberStatusIdle" = "Inactivo";
-"failoverGroupRoleFailover (%d)" = "Failover #%d";
 "failoverGroupRoleAndStatus (%1$@ and %2$@)" = "%1$@ · %2$@";
 "failoverGroupDeleteConfirmation (%@)" = "¿Seguro que quieres eliminar “%@”? Los túneles individuales no se eliminarán.";
 "failoverGroupHealthCaptive" = "Portal cautivo: la red Wi-Fi requiere iniciar sesión";
@@ -1157,7 +1156,7 @@
 "mapHomePinPickerHint" = "Toca el mapa para colocar un marcador";
 "mapHomePinPickerLocateMe" = "Centrar en mi ubicación";
 "mapHomeLocationUnavailableTitle" = "Ubicación no disponible";
-"mapHomeLocationDeniedMessage" = "Permite que WGnext acceda a tu ubicación en Configuración para situarte en el mapa. Tu ubicación no sale de este dispositivo.";
+"mapHomeLocationDeniedMessage" = "Permite que WGnext acceda a tu ubicación en Configuración para situarte en el mapa. Tu ubicación se guarda solo en este dispositivo. El servicio de mapas de Apple se usa para buscar los nombres de los lugares.";
 "mapHomeLocationUnavailableMessage" = "No se pudo obtener la ubicación. Vuelve a intentarlo en un momento, o elige una ciudad o un marcador.";
 "mapHomeOpenSettings" = "Abrir Configuración";
 "tunnelDetailExportConfigButtonTitle" = "Exportar configuración";
@@ -1246,7 +1245,7 @@
 "onboardingMapHomeSubtitle" = "El mapa dibuja tu conexión desde donde estás hasta donde termina tu túnel.";
 "onboardingMapHomeAtLaunchDetail" = "Empieza en el mapa en lugar de la lista de túneles";
 "onboardingMapHomeLocationDetail" = "Si no, tu posición se estima a partir de la zona horaria";
-"onboardingMapHomeFooter" = "Tu ubicación no sale de este dispositivo. Las ubicaciones de los túneles las asignas tú; no se busca nada a partir de las direcciones IP.";
+"onboardingMapHomeFooter" = "Tu ubicación se guarda solo en este dispositivo. El servicio de mapas de Apple se usa para buscar los nombres de los lugares. Las ubicaciones de los túneles las asignas tú; no se busca nada a partir de las direcciones IP.";
 "onboardingPrivacyTitle" = "Privacidad";
 "onboardingPrivacySubtitle" = "Dos funciones guardan o envían información. Decide si las quieres.";
 "onboardingPrivacyHistoryDetail" = "Un registro de cuándo se conectó cada túnel, guardado en este dispositivo";
@@ -1505,7 +1504,6 @@
 "diagnosticsSpareStaleHandshake (%1$@ and %2$d)" = "%1$@, handshake obsoleto hace %2$d s";
 "diagnosticsSpareWaiting (%@)" = "%@, esperando handshake";
 "diagnosticsSpareStarting (%@)" = "%@, iniciando";
-"diagnosticsRoleFailover (%d)" = "Failover #%d";
 "diagnosticsThermalNominal" = "Normal";
 "diagnosticsThermalFair" = "Moderado";
 "diagnosticsThermalSerious" = "Grave";

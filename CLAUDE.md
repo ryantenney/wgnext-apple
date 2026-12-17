@@ -262,7 +262,7 @@ Keeps a pre-warmed UDP socket on the cellular interface (`IP_BOUND_IF`) while Wi
 - IPC message type 7 = warm spare status, 8 = run EIM self-test, 9 = debug force path (`FAILOVER_TESTING`) — see `ProviderMessage`
 - Cellular sockets survive `BindUpdate` Close/Open cycles by design (the warm NAT mapping must outlive socket bumps)
 - Probes/keepalives go only to `probePort` (never the WireGuard port — premature re-homing) and target the tunnel endpoint IP (shares its routing exception)
-- Warm spare requires the always-connected on-demand mode (`ActivateOnDemandOption.anyInterface(.anySSID)`, i.e. "Always On"); `supportsWarmSpare` encodes this for UI
+- Warm spare requires the always-connected on-demand mode (`ActivateOnDemandOption.anyInterface(.anySSID)`, shown as "Wi-Fi or cellular" with any SSID); `supportsWarmSpare` encodes this for UI
 
 ## Android Port
 

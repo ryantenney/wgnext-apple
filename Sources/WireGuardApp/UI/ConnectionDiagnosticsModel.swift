@@ -542,7 +542,7 @@ final class ConnectionDiagnosticsModel {
         var configRows: [DiagnosticsRow] = []
         for (index, config) in configs.enumerated() {
             let name = Self.string(config["name"]) ?? (names.indices.contains(index) ? names[index] : tr(format: "diagnosticsUnnamedConfig (%d)", index))
-            let role = index == 0 ? tr("failoverGroupRolePrimary") : tr(format: "diagnosticsRoleFailover (%d)", index)
+            let role = index == 0 ? tr("failoverGroupRolePrimary") : tr(format: "failoverGroupRoleFallback (%d)", index)
             let status = failoverConfigStatus(index: index, activeIndex: activeIndex, monitor: monitor)
             var details = [status]
             let endpoints = Self.strings(config["endpoints"])
@@ -885,7 +885,7 @@ final class ConnectionDiagnosticsModel {
         case .some(.failover):
             let names = providerConfig[ProviderConfigurationKeys.failoverConfigNames] as? [String] ?? []
             var rows = names.enumerated().map { index, name in
-                DiagnosticsRow(key: index == 0 ? tr("failoverGroupRolePrimary") : tr(format: "diagnosticsRoleFailover (%d)", index), value: name)
+                DiagnosticsRow(key: index == 0 ? tr("failoverGroupRolePrimary") : tr(format: "failoverGroupRoleFallback (%d)", index), value: name)
             }
             if let data = providerConfig[ProviderConfigurationKeys.failoverSettings] as? Data,
                let settings = try? JSONDecoder().decode(FailoverSettings.self, from: data) {

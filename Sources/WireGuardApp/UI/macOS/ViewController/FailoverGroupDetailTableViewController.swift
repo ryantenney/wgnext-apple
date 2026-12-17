@@ -403,7 +403,7 @@ extension FailoverGroupDetailTableViewController: NSTableViewDelegate {
 
         case .tunnelRow(let name, let index):
             let cell: KeyValueRow = tableView.dequeueReusableCell()
-            let role = index == 0 ? tr("failoverGroupRolePrimary") : tr(format: "failoverGroupRoleFailover (%d)", index)
+            let role = index == 0 ? tr("failoverGroupRolePrimary") : tr(format: "failoverGroupRoleFallback (%d)", index)
             let status = connectionStatus(forTunnelAt: index)
             let circle = NSAttributedString(string: "\u{25CF} ", attributes: [
                 .foregroundColor: status.indicatorColor,

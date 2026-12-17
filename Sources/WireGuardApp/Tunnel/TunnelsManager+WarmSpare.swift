@@ -113,7 +113,7 @@ extension ActivateOnDemandOption {
     /// Warm spare needs the provider process running while on Wi-Fi, which
     /// requires the always-connected on-demand mode (a single
     /// `NEOnDemandRuleConnect` matching any interface — surfaced in the UI as
-    /// "Always On"). The legacy cellular-only mode leaves nothing to warm:
+    /// "Wi-Fi or cellular"). The legacy cellular-only mode leaves nothing to warm:
     /// the provider isn't running while Wi-Fi carries traffic.
     var supportsWarmSpare: Bool {
         if case .anyInterface(.anySSID) = self { return true }

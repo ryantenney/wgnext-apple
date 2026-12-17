@@ -162,14 +162,14 @@ class SessionDetailViewController: NSViewController {
                                 event.fromConfigName ?? "?",
                                 event.toConfigName ?? "?")
                 case .unhealthy:
-                    let secs = event.txWithoutRxDuration.map { "\(Int($0))s" } ?? "?"
+                    let secs = event.txWithoutRxDuration.map(FormattingHelpers.prettyDuration) ?? "?"
                     detail = tr(format: "sessionFailoverUnhealthy (%@: %@)",
                                 event.fromConfigName ?? "?",
                                 secs)
                 case .failedBack:
                     detail = tr(format: "sessionFailoverFailedBack (%@)", event.toConfigName ?? "?")
                 case .suppressed:
-                    let secs = event.txWithoutRxDuration.map { "\(Int($0))s" } ?? "?"
+                    let secs = event.txWithoutRxDuration.map(FormattingHelpers.prettyDuration) ?? "?"
                     detail = tr(format: "sessionFailoverSuppressed (%@: %@)", event.fromConfigName ?? "?", secs)
                 case .configReloaded:
                     detail = tr("sessionFailoverConfigReloaded")

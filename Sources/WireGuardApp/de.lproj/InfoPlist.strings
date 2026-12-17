@@ -5,5 +5,5 @@
 
 NSCameraUsageDescription = "Die Kamera wird zum Scannen von QR-Codes verwendet, um WireGuard-Konfigurationen zu importieren.";
 NSFaceIDUsageDescription = "Face ID wird verwendet, um das Anzeigen und Exportieren privater Schlüssel zu bestätigen.";
-NSLocationWhenInUseUsageDescription = "Der Standort wird verwendet, um Sie auf der Karte anzuzeigen, den Ort von Speedtests zu speichern und den Namen des aktuellen WLANs zu lesen. Ihr Standort bleibt auf diesem Gerät.";
+NSLocationWhenInUseUsageDescription = "Der Standort wird verwendet, um Sie auf der Karte anzuzeigen, den Ort von Speedtests zu speichern und den Namen des aktuellen WLANs zu lesen. Ihr Standort wird nur auf diesem Gerät gespeichert. Ortsnamen werden über den Kartendienst von Apple abgerufen.";
 NSLocalNetworkUsageDescription = "Der Zugriff auf das lokale Netzwerk wird für Speedtests mit Servern in Ihrem Netzwerk verwendet.";

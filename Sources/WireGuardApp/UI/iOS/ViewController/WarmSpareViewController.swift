@@ -48,7 +48,7 @@ class WarmSpareViewController: UITableViewController {
     private var statusObservationToken: AnyObject?
 
     /// Whether the tunnel's on-demand mode keeps the provider running on
-    /// every interface type ("Always On") — the warm spare prerequisite.
+    /// every interface type ("Wi-Fi or cellular", any SSID) — the warm spare prerequisite.
     private var supportsWarmSpare: Bool {
         return tunnel.onDemandOption.supportsWarmSpare
     }

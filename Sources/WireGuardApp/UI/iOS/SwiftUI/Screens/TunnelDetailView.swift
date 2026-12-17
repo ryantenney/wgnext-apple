@@ -272,7 +272,7 @@ struct TunnelDetailView: View {
     }
 
     /// Mirrors the warm spare row's subtitle: unavailable unless the tunnel is
-    /// on-demand for any interface ("Always On").
+    /// on-demand for any interface ("Wi-Fi or cellular", any SSID).
     private var warmSpareSummary: String {
         guard node.container.onDemandOption.supportsWarmSpare else {
             return tr("warmSpareSummaryRequiresAlwaysOn")

@@ -5,5 +5,5 @@
 
 NSCameraUsageDescription = "La cámara se usa para escanear códigos QR e importar configuraciones de WireGuard";
 NSFaceIDUsageDescription = "Face ID se usa para autenticarte antes de ver o exportar claves privadas";
-NSLocationWhenInUseUsageDescription = "La ubicación se usa para situarte en la pantalla del mapa, registrar dónde se hicieron las pruebas de velocidad y leer el nombre de la red Wi-Fi actual. Tu ubicación no sale de este dispositivo.";
+NSLocationWhenInUseUsageDescription = "La ubicación se usa para situarte en la pantalla del mapa, registrar dónde se hicieron las pruebas de velocidad y leer el nombre de la red Wi-Fi actual. Tu ubicación se guarda solo en este dispositivo. El servicio de mapas de Apple se usa para buscar los nombres de los lugares.";
 NSLocalNetworkUsageDescription = "El acceso a la red local se usa para hacer pruebas de velocidad con servidores de tu red.";

@@ -915,7 +915,6 @@
 "failoverGroupMemberStatusHotSpareWaiting" = "接続中";
 "failoverGroupMemberStatusProbing" = "プローブ中";
 "failoverGroupMemberStatusIdle" = "アイドル";
-"failoverGroupRoleFailover (%d)" = "フェイルオーバー #%d";
 "failoverGroupRoleAndStatus (%1$@ and %2$@)" = "%1$@ · %2$@";
 "failoverGroupDeleteConfirmation (%@)" = "「%@」を削除しますか？個々のトンネルは削除されません。";
 "failoverGroupHealthCaptive" = "キャプティブポータル — Wi-Fiへのログインが必要";
@@ -1178,7 +1177,7 @@
 "mapHomePinPickerHint" = "マップをタップしてピンを置く";
 "mapHomePinPickerLocateMe" = "現在地を中央に表示";
 "mapHomeLocationUnavailableTitle" = "現在地を取得できません";
-"mapHomeLocationDeniedMessage" = "マップに自分の場所を表示するには、「設定」でWGnextに位置情報へのアクセスを許可してください。位置情報はこのデバイスにのみ保存されます。";
+"mapHomeLocationDeniedMessage" = "マップに自分の場所を表示するには、「設定」でWGnextに位置情報へのアクセスを許可してください。位置情報はこのデバイスにのみ保存されます。地名の検索にはAppleのマップサービスを使用します。";
 "mapHomeLocationUnavailableMessage" = "現在地を特定できませんでした。しばらくしてからもう一度試すか、都市またはピンで指定してください。";
 "mapHomeOpenSettings" = "設定を開く";
 "tunnelDetailExportConfigButtonTitle" = "設定をエクスポート";
@@ -1267,7 +1266,7 @@
 "onboardingMapHomeSubtitle" = "現在の場所からトンネルの出口までの接続をマップに描きます。";
 "onboardingMapHomeAtLaunchDetail" = "トンネルリストの代わりにマップから開始します";
 "onboardingMapHomeLocationDetail" = "オフの場合は時間帯から位置を推定します";
-"onboardingMapHomeFooter" = "位置情報はこのデバイスにのみ保存されます。トンネルの場所は自分で割り当てるもので、IPアドレスから検索されることはありません。";
+"onboardingMapHomeFooter" = "位置情報はこのデバイスにのみ保存されます。地名の検索にはAppleのマップサービスを使用します。トンネルの場所は自分で割り当てるもので、IPアドレスから検索されることはありません。";
 "onboardingPrivacyTitle" = "プライバシー";
 "onboardingPrivacySubtitle" = "情報を保存または送信する機能が2つあります。使用するかどうかを選んでください。";
 "onboardingPrivacyHistoryDetail" = "各トンネルの接続日時の記録。このデバイスに保存されます";
@@ -1526,7 +1525,6 @@
 "diagnosticsSpareStaleHandshake (%1$@ and %2$d)" = "%1$@、古いハンドシェイク %2$d 秒前";
 "diagnosticsSpareWaiting (%@)" = "%@、ハンドシェイクを待機中";
 "diagnosticsSpareStarting (%@)" = "%@、開始中";
-"diagnosticsRoleFailover (%d)" = "フェイルオーバー #%d";
 "diagnosticsThermalNominal" = "正常";
 "diagnosticsThermalFair" = "やや高い";
 "diagnosticsThermalSerious" = "高い";

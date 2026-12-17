@@ -78,7 +78,8 @@ public IP (when IP Discovery is enabled).
   commits with its coordinates regardless, degrading the label to
   "48.86°N, 2.35°E" when the network is unavailable. The position is what
   places the dot; the name is a nicety.
-- Nothing leaves the device: no geo-IP, and no location is sent anywhere.
+- No geo-IP, and locations are stored only on the device. Coordinates do go to Apple: `CLGeocoder` turns
+  a device fix or a dropped pin into a place name, and the pin picker loads MapKit tiles.
 
 ## Embedded Data (no bundle resources)
 

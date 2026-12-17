@@ -339,7 +339,7 @@ extension FailoverGroupDetailTableViewController {
     private func tunnelCell(for tableView: UITableView, at indexPath: IndexPath) -> UITableViewCell {
         let cell = UITableViewCell(style: .value1, reuseIdentifier: "TunnelCell")
         let name = tunnelNames[indexPath.row]
-        let role = indexPath.row == 0 ? tr("failoverGroupRolePrimary") : tr(format: "failoverGroupRoleFailover (%d)", indexPath.row)
+        let role = indexPath.row == 0 ? tr("failoverGroupRolePrimary") : tr(format: "failoverGroupRoleFallback (%d)", indexPath.row)
         let status = connectionStatus(forTunnelAt: indexPath.row)
 
         let circle = NSAttributedString(string: "\u{25CF} ", attributes: [

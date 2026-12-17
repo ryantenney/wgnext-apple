@@ -771,7 +771,7 @@
 
 "warmSpareSummaryOn" = "On";
 "warmSpareSummaryOff" = "Off";
-"warmSpareSummaryRequiresAlwaysOn" = "Requires Always On";
+"warmSpareSummaryRequiresAlwaysOn" = "Requires “Wi-Fi or cellular”";
 
 "warmSpareSectionPolicy" = "Warming Policy";
 "warmSpareSectionThresholds" = "Probing & Switching";
@@ -779,7 +779,7 @@
 "warmSpareSectionNatTest" = "Carrier NAT";
 "warmSpareSectionDebug" = "Debug";
 
-"warmSpareFooterUnsupported" = "Warm spare requires on-demand activation for any interface (Always On). With other on-demand modes the VPN isn't running while on Wi-Fi, so there is nothing to keep warm.";
+"warmSpareFooterUnsupported" = "Warm spare requires on-demand activation set to “Wi-Fi or cellular” with any SSID. With other on-demand modes the VPN isn't running while on Wi-Fi, so there is nothing to keep warm.";
 "warmSpareFooterEnable" = "Keeps a ready-to-use connection on cellular while on Wi-Fi, so losing Wi-Fi switches paths in under a second without reconnecting. Note that Wi-Fi traffic always rides the tunnel in this mode. Changes apply the next time the tunnel starts.";
 "warmSpareFooterAdaptiveOn" = "Cellular is kept warm only when Wi-Fi quality starts degrading. Uses less battery.";
 "warmSpareFooterAdaptiveOff" = "Cellular is kept warm whenever the tunnel is on Wi-Fi. Fastest failover, but each keepalive can wake the cellular radio.";
@@ -925,7 +925,6 @@
 "failoverGroupMemberStatusProbing" = "Probing";
 "failoverGroupMemberStatusIdle" = "Idle";
 
-"failoverGroupRoleFailover (%d)" = "Failover #%d";
 "failoverGroupRoleAndStatus (%1$@ and %2$@)" = "%1$@ · %2$@";
 
 "failoverGroupDeleteConfirmation (%@)" = "Are you sure you want to delete '%@'? This won't delete the individual tunnels.";
@@ -1197,7 +1196,7 @@
 "mapHomePinPickerHint" = "Tap the map to drop a pin";
 "mapHomePinPickerLocateMe" = "Centre on my location";
 "mapHomeLocationUnavailableTitle" = "Location Unavailable";
-"mapHomeLocationDeniedMessage" = "Allow location access for WGnext in Settings to place yourself on the map. Your location stays on this device.";
+"mapHomeLocationDeniedMessage" = "Allow location access for WGnext in Settings to place yourself on the map. Your location is stored only on this device. Apple’s map service is used to look up place names.";
 "mapHomeLocationUnavailableMessage" = "Couldn’t get a location fix. Try again in a moment, or choose a city or pin instead.";
 "mapHomeOpenSettings" = "Open Settings";
 
@@ -1293,7 +1292,7 @@
 "onboardingMapHomeSubtitle" = "The map draws your connection from where you are to where your tunnel ends.";
 "onboardingMapHomeAtLaunchDetail" = "Start on the map instead of the tunnels list";
 "onboardingMapHomeLocationDetail" = "Otherwise your position is estimated from the time zone";
-"onboardingMapHomeFooter" = "Your location stays on this device. Tunnel locations are ones you assign yourself; nothing is looked up from IP addresses.";
+"onboardingMapHomeFooter" = "Your location is stored only on this device. Apple’s map service is used to look up place names. Tunnel locations are ones you assign yourself; nothing is looked up from IP addresses.";
 
 "onboardingPrivacyTitle" = "Privacy";
 "onboardingPrivacySubtitle" = "Two features keep or send information. Decide whether you want them.";
@@ -1555,7 +1554,6 @@
 "diagnosticsSpareStaleHandshake (%1$@ and %2$d)" = "%1$@, stale handshake %2$ds ago";
 "diagnosticsSpareWaiting (%@)" = "%@, waiting for handshake";
 "diagnosticsSpareStarting (%@)" = "%@, starting";
-"diagnosticsRoleFailover (%d)" = "Failover #%d";
 "diagnosticsThermalNominal" = "Nominal";
 "diagnosticsThermalFair" = "Fair";
 "diagnosticsThermalSerious" = "Serious";

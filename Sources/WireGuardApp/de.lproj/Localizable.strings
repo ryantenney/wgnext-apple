@@ -915,7 +915,6 @@
 "failoverGroupMemberStatusHotSpareWaiting" = "Verbinden";
 "failoverGroupMemberStatusProbing" = "Wird geprüft";
 "failoverGroupMemberStatusIdle" = "Inaktiv";
-"failoverGroupRoleFailover (%d)" = "Failover #%d";
 "failoverGroupRoleAndStatus (%1$@ and %2$@)" = "%1$@ · %2$@";
 "failoverGroupDeleteConfirmation (%@)" = "Möchten Sie „%@“ wirklich löschen? Die einzelnen Tunnel bleiben erhalten.";
 "failoverGroupHealthCaptive" = "Captive Portal – WLAN erfordert Anmeldung";
@@ -1178,7 +1177,7 @@
 "mapHomePinPickerHint" = "Auf die Karte tippen, um eine Markierung zu setzen";
 "mapHomePinPickerLocateMe" = "Auf meinen Standort zentrieren";
 "mapHomeLocationUnavailableTitle" = "Standort nicht verfügbar";
-"mapHomeLocationDeniedMessage" = "Erlauben Sie WGnext in den Einstellungen den Zugriff auf den Standort, um auf der Karte angezeigt zu werden. Ihr Standort bleibt auf diesem Gerät.";
+"mapHomeLocationDeniedMessage" = "Erlauben Sie WGnext in den Einstellungen den Zugriff auf den Standort, um auf der Karte angezeigt zu werden. Ihr Standort wird nur auf diesem Gerät gespeichert. Ortsnamen werden über den Kartendienst von Apple abgerufen.";
 "mapHomeLocationUnavailableMessage" = "Der Standort konnte nicht ermittelt werden. Versuchen Sie es gleich noch einmal oder wählen Sie stattdessen eine Stadt oder Markierung.";
 "mapHomeOpenSettings" = "Einstellungen öffnen";
 "tunnelDetailExportConfigButtonTitle" = "Konfiguration exportieren";
@@ -1267,7 +1266,7 @@
 "onboardingMapHomeSubtitle" = "Die Karte zeigt Ihre Verbindung von Ihrem Standort bis zum Ende des Tunnels.";
 "onboardingMapHomeAtLaunchDetail" = "Mit der Karte statt der Tunnelliste starten";
 "onboardingMapHomeLocationDetail" = "Andernfalls wird Ihre Position anhand der Zeitzone geschätzt";
-"onboardingMapHomeFooter" = "Ihr Standort bleibt auf diesem Gerät. Die Standorte der Tunnel legen Sie selbst fest; anhand von IP-Adressen wird nichts abgefragt.";
+"onboardingMapHomeFooter" = "Ihr Standort wird nur auf diesem Gerät gespeichert. Ortsnamen werden über den Kartendienst von Apple abgerufen. Die Standorte der Tunnel legen Sie selbst fest; anhand von IP-Adressen wird nichts abgefragt.";
 "onboardingPrivacyTitle" = "Datenschutz";
 "onboardingPrivacySubtitle" = "Zwei Funktionen speichern oder senden Informationen. Entscheiden Sie, ob Sie sie nutzen möchten.";
 "onboardingPrivacyHistoryDetail" = "Ein Protokoll der Verbindungszeiten jedes Tunnels, nur auf diesem Gerät gespeichert";
@@ -1526,7 +1525,6 @@
 "diagnosticsSpareStaleHandshake (%1$@ and %2$d)" = "%1$@, veralteter Handshake vor %2$d s";
 "diagnosticsSpareWaiting (%@)" = "%@, wartet auf Handshake";
 "diagnosticsSpareStarting (%@)" = "%@, wird gestartet";
-"diagnosticsRoleFailover (%d)" = "Failover #%d";
 "diagnosticsThermalNominal" = "Normal";
 "diagnosticsThermalFair" = "Leicht erhöht";
 "diagnosticsThermalSerious" = "Hoch";

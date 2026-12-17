@@ -5,5 +5,5 @@
 
 NSCameraUsageDescription = "WireGuardの設定をインポートするためのQRコードのスキャンにカメラを使用します。";
 NSFaceIDUsageDescription = "秘密鍵の表示とエクスポートの認証にFace IDを使用します。";
-NSLocationWhenInUseUsageDescription = "マップ画面での自分の場所の表示、スピードテストを実行した場所の記録、接続中のWi-Fiネットワーク名の取得に位置情報を使用します。位置情報はこのデバイスにのみ保存されます。";
+NSLocationWhenInUseUsageDescription = "マップ画面での自分の場所の表示、スピードテストを実行した場所の記録、接続中のWi-Fiネットワーク名の取得に位置情報を使用します。位置情報はこのデバイスにのみ保存されます。地名の検索にはAppleのマップサービスを使用します。";
 NSLocalNetworkUsageDescription = "ネットワーク上のサーバに対してスピードテストを実行するために、ローカルネットワークへのアクセスを使用します。";
