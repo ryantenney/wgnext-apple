@@ -329,7 +329,7 @@
 
 "macExportPrivateData" = "برو‌ن‌بری کلید‌های خصوصی تونل";
 "macViewPrivateData" = "مشاهده کلید‌های خصوصی تونل";
-"macConfirmAndQuitAlertQuitWGnext" = "خروج از WGnext";
+"macConfirmAndQuitAlertQuitWireGuard" = "خروج از WGnext";
 "macConfirmAndQuitAlertCloseWindow" = "بستن مدیر تونل‌ها";
 
 // Mac tooltip

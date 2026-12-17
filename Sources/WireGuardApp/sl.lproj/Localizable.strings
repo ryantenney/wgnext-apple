@@ -408,7 +408,7 @@
 "macConfirmAndQuitAlertMessage" = "Ali želite zapreti upravljalca tunelov ali končati WGnext v celoti?";
 "macConfirmAndQuitAlertInfo" = "Če zaprete upravljalca tunelov, bo WGnext še naprej na voljo preko ikone v meniju.";
 "macConfirmAndQuitInfoWithActiveTunnel (%@)" = "Če zaprete upravljalca tunelov, bo WGnext še naprej na voljo preko ikone v meniju.\n\nPomnite: če zaprete WGnext bo trenutni aktiven tunel (\"%@\") ostal aktiven dokler ga ne deaktivirate preko te aplikacije ali preko omrežne plošče v sistemskih nastavitvah.";
-"macConfirmAndQuitAlertQuitWGnext" = "Končaj WGnext";
+"macConfirmAndQuitAlertQuitWireGuard" = "Končaj WGnext";
 "macConfirmAndQuitAlertCloseWindow" = "Zapri upravljalca tunelov";
 
 "macAppExitingWithActiveTunnelMessage" = "WGnext se končuje z aktivnim tunelom";

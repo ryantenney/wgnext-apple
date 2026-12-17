@@ -334,7 +334,7 @@
 "macAppVersion (%@)" = "Sovelluksen versio: %@";
 "macGoBackendVersion (%@)" = "Go -moottorin versio: %@";
 "iosViewPrivateData" = "Todenna nähdäksesi tunnelin yksityiset avaimet.";
-"macConfirmAndQuitAlertQuitWGnext" = "Sulje WGnext";
+"macConfirmAndQuitAlertQuitWireGuard" = "Sulje WGnext";
 "macConfirmAndQuitAlertCloseWindow" = "Sulje tunneleiden hallinta";
 
 // Mac tooltip

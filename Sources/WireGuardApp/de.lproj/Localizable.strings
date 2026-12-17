@@ -408,7 +408,7 @@
 "macConfirmAndQuitAlertMessage" = "Möchten Sie den Tunnelmanager schließen oder WGnext ganz beenden?";
 "macConfirmAndQuitAlertInfo" = "Wenn Sie den Tunnelmanager schließen, wird WGnext weiterhin über das Symbol in der Menüleiste zur Verfügung stehen.";
 "macConfirmAndQuitInfoWithActiveTunnel (%@)" = "Wenn Sie den Tunnelmanager schließen, wird WGnext weiterhin über das Symbol in der Menüleiste zur Verfügung stehen.\n\nBeachten Sie, dass der derzeit aktive Tunnel ('%@') weiterhin aktiv bleibt (auch wenn Sie WGnext ganz beenden), bis Sie ihn von dieser Anwendung oder über das Netzwerk-Panel in den Systemeinstellungen deaktivieren.";
-"macConfirmAndQuitAlertQuitWGnext" = "WGnext beenden";
+"macConfirmAndQuitAlertQuitWireGuard" = "WGnext beenden";
 "macConfirmAndQuitAlertCloseWindow" = "Tunnelverwaltung schließen";
 
 "macAppExitingWithActiveTunnelMessage" = "WGnext wird beendet, mit einem aktiven Tunnel";

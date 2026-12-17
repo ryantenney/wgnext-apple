@@ -1147,7 +1147,6 @@
 
 // MARK: - SwiftUI settings
 
-"settingsViewTitle" = "Settings";
 "settingsViewTheme" = "Theme";
 "settingsViewAccentColor" = "Accent color";
 "settingsViewLivePreview" = "live preview";
