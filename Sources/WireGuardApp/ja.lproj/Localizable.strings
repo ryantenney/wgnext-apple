@@ -793,7 +793,7 @@
 "warmSpareSectionStatus" = "状態";
 "warmSpareSectionNatTest" = "キャリアのNAT";
 "warmSpareSectionDebug" = "デバッグ";
-"warmSpareFooterUnsupported" = "ウォームスペアを使用するには、オンデマンド有効化で「Wi-Fi または モバイル回線」を選択する必要があります。ほかのオンデマンド設定ではWi-Fi接続中にVPNが動作していないため、ウォーム状態に保つ接続がありません。";
+"warmSpareFooterUnsupported" = "ウォームスペアを使用するには、オンデマンド有効化で「Wi-Fi」と「モバイル回線」の両方をオンにし、「すべてのSSID」を選択する必要があります。ほかのオンデマンド設定ではWi-Fi接続中にVPNが動作していないため、ウォーム状態に保つ接続がありません。";
 "warmSpareFooterEnable" = "Wi-Fiの使用中もモバイル回線側にすぐ使える接続を用意しておくため、Wi-Fiが切れても再接続せずに1秒未満で経路が切り替わります。このモードでは、Wi-Fiのトラフィックも常にトンネルを通ります。変更は次回のトンネル開始時に適用されます。";
 "warmSpareFooterAdaptiveOn" = "Wi-Fiの品質が低下し始めたときだけ、モバイル回線をウォーム状態に保ちます。バッテリーの消費を抑えられます。";
 "warmSpareFooterAdaptiveOff" = "トンネルがWi-Fiを使用している間は常に、モバイル回線をウォーム状態に保ちます。フェイルオーバーは最も速くなりますが、キープアライブのたびにモバイル通信の無線が起動することがあります。";
@@ -848,8 +848,8 @@
 
 // MARK: - Failover group edit (iOS)
 
-"failoverGroupNewTitle" = "新規フェイルオーバーグループ";
-"failoverGroupEditTitle" = "フェイルオーバーグループの編集";
+"failoverGroupNewTitle" = "新規グループ";
+"failoverGroupEditTitle" = "グループの編集";
 "failoverGroupErrorTitle" = "エラー";
 "failoverGroupSectionName" = "名前";
 "failoverGroupSectionConnections" = "接続（優先順）";

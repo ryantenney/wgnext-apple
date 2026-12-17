@@ -772,7 +772,7 @@
 "warmSpareSectionStatus" = "Estado";
 "warmSpareSectionNatTest" = "NAT del operador";
 "warmSpareSectionDebug" = "Depuración";
-"warmSpareFooterUnsupported" = "El respaldo celular requiere la activación bajo demanda con las opciones “Wi-Fi o celular” y “Cualquier SSID”. En los demás modos bajo demanda, la VPN no funciona en Wi-Fi, así que no hay ninguna conexión que mantener lista.";
+"warmSpareFooterUnsupported" = "El respaldo celular requiere la activación bajo demanda con “Wi-Fi” y “Celular” activados, para cualquier SSID. En los demás modos bajo demanda, la VPN no funciona en Wi-Fi, así que no hay ninguna conexión que mantener lista.";
 "warmSpareFooterEnable" = "Mientras usas Wi-Fi, mantiene lista una conexión celular para que, si se pierde la red Wi-Fi, se cambie de ruta en menos de un segundo y sin reconectar. Ten en cuenta que, en este modo, el tráfico por Wi-Fi siempre pasa por el túnel. Los cambios se aplican la próxima vez que se inicie el túnel.";
 "warmSpareFooterAdaptiveOn" = "La conexión celular solo se mantiene lista cuando la calidad de la red Wi-Fi empieza a empeorar. Consume menos batería.";
 "warmSpareFooterAdaptiveOff" = "La conexión celular se mantiene lista siempre que el túnel usa Wi-Fi. Es el failover más rápido, pero cada keepalive puede activar la radio celular.";
@@ -827,8 +827,8 @@
 
 // MARK: - Failover group edit (iOS)
 
-"failoverGroupNewTitle" = "Nuevo grupo de failover";
-"failoverGroupEditTitle" = "Editar grupo de failover";
+"failoverGroupNewTitle" = "Nuevo grupo";
+"failoverGroupEditTitle" = "Editar grupo";
 "failoverGroupErrorTitle" = "Error";
 "failoverGroupSectionName" = "Nombre";
 "failoverGroupSectionConnections" = "Conexiones (por orden de prioridad)";

@@ -793,7 +793,7 @@
 "warmSpareSectionStatus" = "Statut";
 "warmSpareSectionNatTest" = "NAT de l'opérateur";
 "warmSpareSectionDebug" = "Débogage";
-"warmSpareFooterUnsupported" = "Le secours cellulaire nécessite l'activation à la demande sur toutes les interfaces (option « Wi-Fi ou cellulaire »). Avec les autres modes, le VPN ne fonctionne pas en Wi-Fi : il n'y a donc rien à garder prêt.";
+"warmSpareFooterUnsupported" = "Le secours cellulaire nécessite l'activation à la demande avec « Wi-Fi » et « Cellulaire » activés, pour n'importe quel SSID. Avec les autres modes, le VPN ne fonctionne pas en Wi-Fi : il n'y a donc rien à garder prêt.";
 "warmSpareFooterEnable" = "Garde une connexion cellulaire prête à l'emploi pendant que vous êtes en Wi-Fi : si le Wi-Fi est perdu, le trafic change de chemin en moins d'une seconde, sans reconnexion. Dans ce mode, le trafic Wi-Fi passe toujours par le tunnel. Les modifications s'appliquent au prochain démarrage du tunnel.";
 "warmSpareFooterAdaptiveOn" = "La connexion cellulaire n'est gardée prête que lorsque la qualité du Wi-Fi commence à se dégrader. Consomme moins de batterie.";
 "warmSpareFooterAdaptiveOff" = "La connexion cellulaire est gardée prête dès que le tunnel passe par le Wi-Fi. Basculement le plus rapide, mais chaque keepalive peut réveiller la radio cellulaire.";
@@ -848,8 +848,8 @@
 
 // MARK: - Failover group edit (iOS)
 
-"failoverGroupNewTitle" = "Nouveau groupe de basculement";
-"failoverGroupEditTitle" = "Modifier le groupe de basculement";
+"failoverGroupNewTitle" = "Nouveau groupe";
+"failoverGroupEditTitle" = "Modifier le groupe";
 "failoverGroupErrorTitle" = "Erreur";
 "failoverGroupSectionName" = "Nom";
 "failoverGroupSectionConnections" = "Connexions (par ordre de priorité)";
@@ -937,8 +937,8 @@
 
 // MARK: - Tunnel-in-tunnel edit (iOS)
 
-"titGroupNewTitle" = "Nouveaux tunnels imbriqués";
-"titGroupEditTitle" = "Modifier les tunnels imbriqués";
+"titGroupNewTitle" = "Tunnels imbriqués";
+"titGroupEditTitle" = "Tunnels imbriqués";
 "titGroupSectionName" = "Nom";
 "titGroupSectionOuter" = "Tunnel externe (serveur A)";
 "titGroupSectionInner" = "Tunnel interne (serveur B)";

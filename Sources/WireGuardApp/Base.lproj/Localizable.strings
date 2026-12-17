@@ -779,7 +779,7 @@
 "warmSpareSectionNatTest" = "Carrier NAT";
 "warmSpareSectionDebug" = "Debug";
 
-"warmSpareFooterUnsupported" = "Warm spare requires on-demand activation set to “Wi-Fi or cellular” with any SSID. With other on-demand modes the VPN isn't running while on Wi-Fi, so there is nothing to keep warm.";
+"warmSpareFooterUnsupported" = "Warm spare requires on-demand activation with both “Wi-Fi” and “Cellular” turned on, for any SSID. With other on-demand modes the VPN isn't running while on Wi-Fi, so there is nothing to keep warm.";
 "warmSpareFooterEnable" = "Keeps a ready-to-use connection on cellular while on Wi-Fi, so losing Wi-Fi switches paths in under a second without reconnecting. Note that Wi-Fi traffic always rides the tunnel in this mode. Changes apply the next time the tunnel starts.";
 "warmSpareFooterAdaptiveOn" = "Cellular is kept warm only when Wi-Fi quality starts degrading. Uses less battery.";
 "warmSpareFooterAdaptiveOff" = "Cellular is kept warm whenever the tunnel is on Wi-Fi. Fastest failover, but each keepalive can wake the cellular radio.";

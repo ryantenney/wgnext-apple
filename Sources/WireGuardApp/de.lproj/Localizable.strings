@@ -88,7 +88,7 @@
 "tunnelPeerLastHandshakeTime" = "Letzter Handshake";
 "tunnelPeerExcludePrivateIPs" = "Private IPs ausschließen";
 
-"tunnelSectionTitleOnDemand" = "Aktivierung auf Wunsch";
+"tunnelSectionTitleOnDemand" = "On-Demand-Aktivierung";
 
 "tunnelOnDemandCellular" = "Mobil";
 "tunnelOnDemandEthernet" = "LAN";
@@ -793,7 +793,7 @@
 "warmSpareSectionStatus" = "Status";
 "warmSpareSectionNatTest" = "NAT des Mobilfunkanbieters";
 "warmSpareSectionDebug" = "Debug";
-"warmSpareFooterUnsupported" = "Warm-Spare erfordert die On-Demand-Einstellung „WLAN oder Mobil“ für alle SSIDs. In anderen On-Demand-Modi läuft das VPN im WLAN nicht, sodass es nichts warmzuhalten gibt.";
+"warmSpareFooterUnsupported" = "Warm-Spare erfordert die On-Demand-Aktivierung mit eingeschaltetem „WLAN“ und „Mobil“ für alle SSIDs. In anderen On-Demand-Modi läuft das VPN im WLAN nicht, sodass es nichts warmzuhalten gibt.";
 "warmSpareFooterEnable" = "Hält im WLAN eine sofort nutzbare Mobilfunkverbindung bereit, sodass beim Verlust des WLANs in weniger als einer Sekunde ohne Neuverbindung umgeschaltet wird. In diesem Modus läuft der WLAN-Datenverkehr immer durch den Tunnel. Änderungen gelten ab dem nächsten Start des Tunnels.";
 "warmSpareFooterAdaptiveOn" = "Die Mobilfunkverbindung wird nur warmgehalten, wenn die WLAN-Qualität nachlässt. Verbraucht weniger Akku.";
 "warmSpareFooterAdaptiveOff" = "Die Mobilfunkverbindung wird immer warmgehalten, solange der Tunnel über WLAN läuft. Schnellstes Failover, aber jedes Keepalive kann das Mobilfunkmodul aufwecken.";
@@ -848,13 +848,13 @@
 
 // MARK: - Failover group edit (iOS)
 
-"failoverGroupNewTitle" = "Neue Failover-Gruppe";
-"failoverGroupEditTitle" = "Failover-Gruppe bearbeiten";
+"failoverGroupNewTitle" = "Neue Gruppe";
+"failoverGroupEditTitle" = "Gruppe bearbeiten";
 "failoverGroupErrorTitle" = "Fehler";
 "failoverGroupSectionName" = "Name";
 "failoverGroupSectionConnections" = "Verbindungen (nach Priorität)";
 "failoverGroupSectionSettings" = "Failover-Einstellungen";
-"failoverGroupSectionOnDemand" = "Aktivierung auf Wunsch";
+"failoverGroupSectionOnDemand" = "On-Demand-Aktivierung";
 "failoverGroupFooterConnections" = "Der erste Tunnel ist der primäre. Ziehen, um die Reihenfolge zu ändern.";
 "failoverGroupFooterSettings" = "Ein Failover wird ausgelöst, wenn der Tunnel für die eingestellte Zeit Daten sendet, aber keine empfängt. Mit Bestätigung muss der nächste Server zuerst einen Handshake beantworten. Antwortet kein Server, gilt Ihre eigene Verbindung als ausgefallen und das Failover wird zurückgehalten (höchstens für die Haltezeit bei Ausfall). Die adaptive Empfindlichkeit verlängert das Timeout nach solchen Fehlalarmen.";
 "failoverGroupNamePlaceholder" = "Gruppenname";
@@ -938,11 +938,11 @@
 // MARK: - Tunnel-in-tunnel edit (iOS)
 
 "titGroupNewTitle" = "Neuer Tunnel-in-Tunnel";
-"titGroupEditTitle" = "Tunnel-in-Tunnel bearbeiten";
+"titGroupEditTitle" = "Tunnel-in-Tunnel";
 "titGroupSectionName" = "Name";
 "titGroupSectionOuter" = "Äußerer Tunnel (Server A)";
 "titGroupSectionInner" = "Innerer Tunnel (Server B)";
-"titGroupSectionOnDemand" = "Aktivierung auf Wunsch";
+"titGroupSectionOnDemand" = "On-Demand-Aktivierung";
 "titGroupFooter" = "Der Datenverkehr wird zuerst vom inneren und dann vom äußeren Tunnel verschlüsselt, bevor er ins Netzwerk gelangt.";
 "titGroupNamePlaceholder" = "Gruppenname";
 "titGroupSelectTunnelPlaceholder" = "Tunnel auswählen…";
