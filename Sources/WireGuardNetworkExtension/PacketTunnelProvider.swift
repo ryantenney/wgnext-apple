@@ -729,9 +729,9 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         if let configNames = proto?.providerConfiguration?[ProviderConfigurationKeys.failoverConfigNames] as? [String], let firstName = configNames.first {
             return firstName
         } else if let config = proto?.asTunnelConfiguration() {
-            return config.name ?? "WireGuard"
+            return config.name ?? "WGnext"
         }
-        return "WireGuard"
+        return "WGnext"
     }
 
     /// Append a failover event to the in-progress session and persist it.

@@ -298,6 +298,7 @@ The fork is GPL-3.0-or-later over MIT upstream code; `SUBLICENSING` has the full
 
 ## Important Notes
 
+- The logo is temporary. App, document and menu bar icons are all generated from `Artwork/python-teal.png`: run `swift scripts/generate-icons.swift` instead of editing the PNGs. The WireGuard logo must not be used; "WireGuard" in UI text refers to the protocol, never to the app
 - Only one VPN tunnel can be active at a time (iOS/macOS system constraint enforced by `TunnelsManager`)
 - Tunnel configs are stored in the system Keychain, not in app-local storage
 - The Network Extension runs as a separate process from the main app
