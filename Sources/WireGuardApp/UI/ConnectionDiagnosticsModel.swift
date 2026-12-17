@@ -86,19 +86,19 @@ final class ConnectionDiagnosticsModel {
             let mode = Self.string(diagnostics["mode"]) ?? "single"
             if mode == "tunnelInTunnel" {
                 sections.append(tunnelChainSection(diagnostics))
-                sections.append(trafficSection(diagnostics, runtimeKey: "outerRuntime", title: "Outer Tunnel Traffic"))
-                sections.append(trafficSection(diagnostics, runtimeKey: "innerRuntime", title: "Inner Tunnel Traffic"))
+                sections.append(trafficSection(diagnostics, runtimeKey: "outerRuntime", title: tr("diagnosticsSectionOuterTunnelTraffic")))
+                sections.append(trafficSection(diagnostics, runtimeKey: "innerRuntime", title: tr("diagnosticsSectionInnerTunnelTraffic")))
             } else {
-                sections.append(trafficSection(diagnostics, runtimeKey: "runtime", title: "Traffic"))
+                sections.append(trafficSection(diagnostics, runtimeKey: "runtime", title: tr("diagnosticsSectionTraffic")))
             }
             sections.append(interfaceSection(diagnostics))
             sections.append(dnsSection(diagnostics))
             sections.append(tunnelRoutesSection(diagnostics))
             if mode == "tunnelInTunnel" {
-                sections.append(contentsOf: peerSections(diagnostics, runtimeKey: "outerRuntime", endpointsKey: "outerEndpoints", titlePrefix: "Outer Peer"))
-                sections.append(contentsOf: peerSections(diagnostics, runtimeKey: "innerRuntime", endpointsKey: "endpoints", titlePrefix: "Inner Peer"))
+                sections.append(contentsOf: peerSections(diagnostics, runtimeKey: "outerRuntime", endpointsKey: "outerEndpoints", titlePrefix: tr("diagnosticsSectionOuterPeer")))
+                sections.append(contentsOf: peerSections(diagnostics, runtimeKey: "innerRuntime", endpointsKey: "endpoints", titlePrefix: tr("diagnosticsSectionInnerPeer")))
             } else {
-                sections.append(contentsOf: peerSections(diagnostics, runtimeKey: "runtime", endpointsKey: "endpoints", titlePrefix: "Peer"))
+                sections.append(contentsOf: peerSections(diagnostics, runtimeKey: "runtime", endpointsKey: "endpoints", titlePrefix: tr("diagnosticsSectionPeer")))
             }
             if mode == "failover" || Self.dict(diagnostics["failover"]) != nil {
                 sections.append(contentsOf: failoverSections(diagnostics))
@@ -119,53 +119,53 @@ final class ConnectionDiagnosticsModel {
 
     private func overviewSection() -> DiagnosticsSection {
         var rows: [DiagnosticsRow] = [
-            DiagnosticsRow(key: "Name", value: tunnel.name),
-            DiagnosticsRow(key: "Type", value: kindDescription),
-            DiagnosticsRow(key: "Status", value: Self.statusDescription(for: tunnel)),
-            DiagnosticsRow(key: "On-Demand", value: onDemandDescription)
+            DiagnosticsRow(key: tr("diagnosticsKeyName"), value: tunnel.name),
+            DiagnosticsRow(key: tr("diagnosticsKeyType"), value: kindDescription),
+            DiagnosticsRow(key: tr("diagnosticsKeyStatus"), value: Self.statusDescription(for: tunnel)),
+            DiagnosticsRow(key: tr("diagnosticsKeyOnDemand"), value: onDemandDescription)
         ]
 
         if let diagnostics = diagnostics {
-            rows.append(DiagnosticsRow(key: "Extension Mode", value: Self.modeDescription(Self.string(diagnostics["mode"]))))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyExtensionMode"), value: Self.modeDescription(Self.string(diagnostics["mode"]))))
             if let state = Self.string(diagnostics["adapterState"]) {
-                rows.append(DiagnosticsRow(key: "Adapter State", value: Self.adapterStateDescription(state)))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyAdapterState"), value: Self.adapterStateDescription(state)))
             }
             if let connectedSince = Self.date(diagnostics["connectedSince"]) {
-                rows.append(DiagnosticsRow(key: "Connected Since", value: FormattingHelpers.prettyDateTime(connectedSince)))
-                rows.append(DiagnosticsRow(key: "Uptime", value: FormattingHelpers.prettyDuration(Date().timeIntervalSince(connectedSince))))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyConnectedSince"), value: FormattingHelpers.prettyDateTime(connectedSince)))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyUptime"), value: FormattingHelpers.prettyDuration(Date().timeIntervalSince(connectedSince))))
             }
             if let reason = Self.string(diagnostics["activationReason"]) {
-                rows.append(DiagnosticsRow(key: "Activated By", value: reason == "onDemand" ? "On-Demand rule" : "App"))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyActivatedBy"), value: reason == "onDemand" ? tr("diagnosticsActivatedByOnDemand") : tr("diagnosticsActivatedByApp")))
             }
             if let failover = Self.dict(diagnostics["failover"]), let active = Self.string(failover["activeConfig"]) {
                 let index = Self.int(failover["activeIndex"]) ?? 0
-                rows.append(DiagnosticsRow(key: "Active Config", value: "\(active) (#\(index))"))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyActiveConfig"), value: tr(format: "diagnosticsConfigWithIndex (%1$@ and %2$d)", active, index)))
             }
             if let version = Self.string(diagnostics["backendVersion"]) {
-                rows.append(DiagnosticsRow(key: "Backend", value: "wireguard-go \(version)"))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyBackend"), value: "wireguard-go \(version)"))
             }
             if let receivedAt = receivedAt {
-                rows.append(DiagnosticsRow(key: "Snapshot", value: FormattingHelpers.prettyTime(receivedAt)))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeySnapshot"), value: FormattingHelpers.prettyTime(receivedAt)))
             }
         } else if tunnel.status == .inactive {
-            rows.append(DiagnosticsRow(key: "Live Data", value: "Connect to see runtime details"))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyLiveData"), value: tr("diagnosticsConnectForDetails")))
         }
 
-        return DiagnosticsSection(title: "Overview", rows: rows)
+        return DiagnosticsSection(title: tr("diagnosticsSectionOverview"), rows: rows)
     }
 
     private var kindDescription: String {
         switch tunnel.groupKind {
-        case .some(.failover): return "Failover Group"
-        case .some(.tunnelInTunnel): return "Tunnel-in-Tunnel"
-        case .none: return "Tunnel"
+        case .some(.failover): return tr("tunnelsHomeSectionFailoverGroup")
+        case .some(.tunnelInTunnel): return tr("tunnelsListSectionTiTGroups")
+        case .none: return tr("diagnosticsKindTunnel")
         }
     }
 
     private var onDemandDescription: String {
-        guard tunnel.hasOnDemandRules else { return "Not configured" }
-        if tunnel.isOnDemandSuspended { return "Suspended" }
-        return tunnel.isActivateOnDemandEnabled ? "Enabled" : "Disabled"
+        guard tunnel.hasOnDemandRules else { return tr("diagnosticsOnDemandNotConfigured") }
+        if tunnel.isOnDemandSuspended { return tr("diagnosticsOnDemandSuspended") }
+        return tunnel.isActivateOnDemandEnabled ? tr("diagnosticsOnDemandEnabled") : tr("diagnosticsOnDemandDisabled")
     }
 
     static func statusDescription(for tunnel: TunnelContainer) -> String {
@@ -182,19 +182,19 @@ final class ConnectionDiagnosticsModel {
 
     private static func modeDescription(_ mode: String?) -> String {
         switch mode {
-        case "failover": return "Failover group"
-        case "tunnelInTunnel": return "Tunnel-in-tunnel"
-        default: return "Single tunnel"
+        case "failover": return tr("diagnosticsModeFailover")
+        case "tunnelInTunnel": return tr("diagnosticsModeTiT")
+        default: return tr("diagnosticsModeSingle")
         }
     }
 
     private static func adapterStateDescription(_ state: String) -> String {
         switch state {
-        case "started": return "Running"
-        case "startedTiT": return "Running (tunnel-in-tunnel)"
-        case "temporaryShutdown": return "Paused (offline)"
-        case "temporaryShutdownTiT": return "Paused (offline, tunnel-in-tunnel)"
-        case "stopped": return "Stopped"
+        case "started": return tr("diagnosticsStateRunning")
+        case "startedTiT": return tr("diagnosticsStateRunningTiT")
+        case "temporaryShutdown": return tr("diagnosticsStatePaused")
+        case "temporaryShutdownTiT": return tr("diagnosticsStatePausedTiT")
+        case "stopped": return tr("diagnosticsStateStopped")
         default: return state
         }
     }
@@ -205,51 +205,51 @@ final class ConnectionDiagnosticsModel {
         var rows: [DiagnosticsRow] = []
         let chain = Self.dict(diagnostics["tunnelInTunnel"]) ?? [:]
         if let outer = Self.dict(chain["outer"]) {
-            rows.append(DiagnosticsRow(key: "Outer (Server A)", value: Self.string(outer["name"]) ?? "—"))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyOuterServerA"), value: Self.string(outer["name"]) ?? "—"))
             let endpoints = Self.dicts(outer["peers"]).compactMap { Self.string($0["endpoint"]) }
             if !endpoints.isEmpty {
-                rows.append(DiagnosticsRow(key: "Outer Endpoint", value: endpoints.joined(separator: ", ")))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyOuterEndpoint"), value: endpoints.joined(separator: ", ")))
             }
         }
         if let inner = Self.dict(chain["inner"]) {
-            rows.append(DiagnosticsRow(key: "Inner (Server B)", value: Self.string(inner["name"]) ?? "—"))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyInnerServerB"), value: Self.string(inner["name"]) ?? "—"))
             let endpoints = Self.dicts(inner["peers"]).compactMap { Self.string($0["endpoint"]) }
             if !endpoints.isEmpty {
-                rows.append(DiagnosticsRow(key: "Inner Endpoint", value: endpoints.joined(separator: ", ") + " (via outer)"))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyInnerEndpoint"), value: tr(format: "diagnosticsViaOuter (%@)", endpoints.joined(separator: ", "))))
             }
         }
         if let outerIP = Self.string(diagnostics["titOuterInterfaceIP"]) {
-            rows.append(DiagnosticsRow(key: "Outer Interface IP", value: outerIP))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyOuterInterfaceIP"), value: outerIP))
         }
-        rows.append(DiagnosticsRow(key: "Packet Path", value: "utun → inner → outer → network"))
-        return DiagnosticsSection(title: "Tunnel Chain", rows: rows)
+        rows.append(DiagnosticsRow(key: tr("diagnosticsKeyPacketPath"), value: tr("diagnosticsPacketPath")))
+        return DiagnosticsSection(title: tr("diagnosticsSectionTunnelChain"), rows: rows)
     }
 
     // MARK: Traffic
 
     private func trafficSection(_ diagnostics: [String: Any], runtimeKey: String, title: String) -> DiagnosticsSection {
         guard let runtime = Self.dict(diagnostics[runtimeKey]) else {
-            return DiagnosticsSection(title: title, rows: [DiagnosticsRow(key: "Runtime Stats", value: "Unavailable")])
+            return DiagnosticsSection(title: title, rows: [DiagnosticsRow(key: tr("diagnosticsKeyRuntimeStats"), value: tr("diagnosticsUnavailable"))])
         }
         var rows: [DiagnosticsRow] = []
         let rx = Self.uint64(runtime["rxBytes"]) ?? 0
         let tx = Self.uint64(runtime["txBytes"]) ?? 0
-        rows.append(DiagnosticsRow(key: "Received", value: FormattingHelpers.prettyBytes(rx)))
-        rows.append(DiagnosticsRow(key: "Sent", value: FormattingHelpers.prettyBytes(tx)))
+        rows.append(DiagnosticsRow(key: tr("diagnosticsKeyReceived"), value: FormattingHelpers.prettyBytes(rx)))
+        rows.append(DiagnosticsRow(key: tr("diagnosticsKeySent"), value: FormattingHelpers.prettyBytes(tx)))
         if let rate = rates[runtimeKey] {
-            rows.append(DiagnosticsRow(key: "Receive Rate", value: FormattingHelpers.prettyRate(rate.rx)))
-            rows.append(DiagnosticsRow(key: "Send Rate", value: FormattingHelpers.prettyRate(rate.tx)))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyReceiveRate"), value: FormattingHelpers.prettyRate(rate.rx)))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeySendRate"), value: FormattingHelpers.prettyRate(rate.tx)))
         } else {
-            rows.append(DiagnosticsRow(key: "Throughput", value: "Sampling…"))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyThroughput"), value: tr("diagnosticsSampling")))
         }
         if let handshake = Self.date(runtime["lastHandshakeTime"]) {
-            rows.append(DiagnosticsRow(key: "Latest Handshake", value: FormattingHelpers.prettyTimeAgo(since: handshake)))
-            rows.append(DiagnosticsRow(key: "Handshake Time", value: FormattingHelpers.prettyDateTime(handshake)))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyLatestHandshake"), value: FormattingHelpers.prettyTimeAgo(since: handshake)))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyHandshakeTime"), value: FormattingHelpers.prettyDateTime(handshake)))
         } else {
-            rows.append(DiagnosticsRow(key: "Latest Handshake", value: "None yet"))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyLatestHandshake"), value: tr("diagnosticsNoneYet")))
         }
         let peers = Self.dicts(runtime["peers"])
-        rows.append(DiagnosticsRow(key: "Peers", value: "\(peers.count)"))
+        rows.append(DiagnosticsRow(key: tr("diagnosticsKeyPeers"), value: "\(peers.count)"))
         return DiagnosticsSection(title: title, rows: rows)
     }
 
@@ -262,37 +262,37 @@ final class ConnectionDiagnosticsModel {
         let runtime = Self.dict(diagnostics[mode == "tunnelInTunnel" ? "innerRuntime" : "runtime"]) ?? [:]
         let interface = Self.dict(runtime["interface"]) ?? [:]
 
-        rows.append(DiagnosticsRow(key: "Interface", value: Self.string(diagnostics["interfaceName"]) ?? "Unknown"))
+        rows.append(DiagnosticsRow(key: tr("diagnosticsKeyInterface"), value: Self.string(diagnostics["interfaceName"]) ?? tr("diagnosticsUnknown")))
         if let handle = Self.int(diagnostics["tunnelHandle"]) {
-            rows.append(DiagnosticsRow(key: "Backend Handle", value: "\(handle)"))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyBackendHandle"), value: "\(handle)"))
         }
         if let mtu = Self.int(diagnostics["interfaceMTU"]) {
-            rows.append(DiagnosticsRow(key: "Interface MTU", value: "\(mtu)"))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyInterfaceMTU"), value: "\(mtu)"))
         }
         if let mtu = Self.int(settings["mtu"]) {
-            rows.append(DiagnosticsRow(key: "Requested MTU", value: "\(mtu)"))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyRequestedMTU"), value: "\(mtu)"))
         } else if let overhead = Self.int(settings["tunnelOverheadBytes"]) {
-            rows.append(DiagnosticsRow(key: "Requested MTU", value: "Automatic (overhead \(overhead) bytes)"))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyRequestedMTU"), value: tr(format: "diagnosticsMTUAutomaticOverhead (%d)", overhead)))
         }
         if let configured = Self.int(diagnostics["configuredMTU"]) {
-            rows.append(DiagnosticsRow(key: "Configured MTU", value: configured == 0 ? "Automatic" : "\(configured)"))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyConfiguredMTU"), value: configured == 0 ? tr("diagnosticsAutomatic") : "\(configured)"))
         }
         if let publicKey = Self.string(interface["publicKey"]) {
-            rows.append(DiagnosticsRow(key: "Public Key", value: publicKey))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyPublicKey"), value: publicKey))
         }
         if let listenPort = Self.int(interface["listenPort"]) {
-            rows.append(DiagnosticsRow(key: "Listen Port", value: listenPort == 0 ? "Ephemeral" : "\(listenPort)"))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyListenPort"), value: listenPort == 0 ? tr("diagnosticsEphemeral") : "\(listenPort)"))
         }
         if let fwmark = Self.int(interface["fwmark"]), fwmark != 0 {
-            rows.append(DiagnosticsRow(key: "Fwmark", value: "\(fwmark)"))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyFwmark"), value: "\(fwmark)"))
         }
         let ipv4 = Self.strings(settings["ipv4Addresses"])
         if !ipv4.isEmpty {
-            rows.append(DiagnosticsRow(key: "IPv4 Addresses", value: ipv4.joined(separator: ", ")))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyIPv4Addresses"), value: ipv4.joined(separator: ", ")))
         }
         let ipv6 = Self.strings(settings["ipv6Addresses"])
         if !ipv6.isEmpty {
-            rows.append(DiagnosticsRow(key: "IPv6 Addresses", value: ipv6.joined(separator: ", ")))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyIPv6Addresses"), value: ipv6.joined(separator: ", ")))
         }
         // Addresses the kernel actually has on the utun, which can differ from what was requested.
         if let name = Self.string(diagnostics["interfaceName"]) {
@@ -300,13 +300,13 @@ final class ConnectionDiagnosticsModel {
                 .filter { Self.string($0["name"]) == name }
                 .compactMap { Self.describeInterfaceAddress($0) }
             if !kernelAddresses.isEmpty {
-                rows.append(DiagnosticsRow(key: "Kernel Addresses", value: kernelAddresses.joined(separator: ", ")))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyKernelAddresses"), value: kernelAddresses.joined(separator: ", ")))
             }
         }
         if let remote = Self.string(settings["tunnelRemoteAddress"]) {
-            rows.append(DiagnosticsRow(key: "Tunnel Remote Address", value: remote + (remote == "127.0.0.1" ? " (placeholder)" : "")))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyTunnelRemoteAddress"), value: remote == "127.0.0.1" ? tr(format: "diagnosticsPlaceholder (%@)", remote) : remote))
         }
-        return DiagnosticsSection(title: "Tunnel Interface", rows: rows)
+        return DiagnosticsSection(title: tr("diagnosticsSectionTunnelInterface"), rows: rows)
     }
 
     // MARK: DNS
@@ -316,25 +316,25 @@ final class ConnectionDiagnosticsModel {
         var rows: [DiagnosticsRow] = []
         let servers = Self.strings(settings["dnsServers"])
         if servers.isEmpty {
-            rows.append(DiagnosticsRow(key: "Servers", value: "System default (tunnel sets none)"))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyServers"), value: tr("diagnosticsDNSSystemDefault")))
         } else {
-            rows.append(DiagnosticsRow(key: "Servers", value: servers.joined(separator: ", ")))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyServers"), value: servers.joined(separator: ", ")))
             let search = Self.strings(settings["dnsSearchDomains"])
-            rows.append(DiagnosticsRow(key: "Search Domains", value: search.isEmpty ? "None" : search.joined(separator: ", ")))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeySearchDomains"), value: search.isEmpty ? tr("diagnosticsNone") : search.joined(separator: ", ")))
             let match = Self.strings(settings["dnsMatchDomains"])
             if match == [""] {
-                rows.append(DiagnosticsRow(key: "Match Domains", value: "All queries"))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyMatchDomains"), value: tr("diagnosticsAllQueries")))
             } else if !match.isEmpty {
-                rows.append(DiagnosticsRow(key: "Match Domains", value: match.joined(separator: ", ")))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyMatchDomains"), value: match.joined(separator: ", ")))
             }
             if let noSearch = Self.bool(settings["dnsMatchDomainsNoSearch"]) {
-                rows.append(DiagnosticsRow(key: "Match Without Search", value: noSearch ? "Yes" : "No"))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyMatchWithoutSearch"), value: noSearch ? tr("actionYes") : tr("actionNo")))
             }
         }
         if let path = Self.dict(diagnostics["networkPath"]), let supportsDNS = Self.bool(path["supportsDNS"]) {
-            rows.append(DiagnosticsRow(key: "Path Supports DNS", value: supportsDNS ? "Yes" : "No"))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyPathSupportsDNS"), value: supportsDNS ? tr("actionYes") : tr("actionNo")))
         }
-        return DiagnosticsSection(title: "DNS", rows: rows)
+        return DiagnosticsSection(title: tr("diagnosticsSectionDNS"), rows: rows)
     }
 
     // MARK: Tunnel routes
@@ -348,39 +348,42 @@ final class ConnectionDiagnosticsModel {
         let excluded4 = Self.strings(settings["ipv4ExcludedRoutes"])
         let excluded6 = Self.strings(settings["ipv6ExcludedRoutes"])
 
-        rows.append(DiagnosticsRow(key: "Included Routes", value: "\(included4.count) IPv4, \(included6.count) IPv6"))
-        rows.append(DiagnosticsRow(key: "Excluded Routes", value: "\(excluded4.count) IPv4, \(excluded6.count) IPv6"))
+        rows.append(DiagnosticsRow(key: tr("diagnosticsKeyIncludedRoutes"), value: "\(included4.count) IPv4, \(included6.count) IPv6"))
+        rows.append(DiagnosticsRow(key: tr("diagnosticsKeyExcludedRoutes"), value: "\(excluded4.count) IPv4, \(excluded6.count) IPv6"))
         for route in included4 {
-            rows.append(DiagnosticsRow(key: "Include", value: route))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyInclude"), value: route))
         }
         for route in included6 {
-            rows.append(DiagnosticsRow(key: "Include", value: route))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyInclude"), value: route))
         }
         for route in excluded4 {
-            rows.append(DiagnosticsRow(key: "Exclude", value: route))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyExclude"), value: route))
         }
         for route in excluded6 {
-            rows.append(DiagnosticsRow(key: "Exclude", value: route))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyExclude"), value: route))
         }
 
         let excludedIPs = Self.strings(diagnostics["excludedIPs"])
         if !excludedIPs.isEmpty {
-            rows.append(DiagnosticsRow(key: "Excluded IPs", value: excludedIPs.joined(separator: ", ")))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyExcludedIPs"), value: excludedIPs.joined(separator: ", ")))
         }
         if Self.bool(diagnostics["excludeLocalNetwork"]) == true {
             let localRoutes = Self.strings(diagnostics["localNetworkRoutes"])
-            let interface = Self.string(diagnostics["localNetworkInterface"]).map { " via \($0)" } ?? ""
-            rows.append(DiagnosticsRow(key: "Local Network Bypass", value: localRoutes.isEmpty ? "On (no local network found)" : localRoutes.joined(separator: ", ") + interface))
+            var value = localRoutes.isEmpty ? tr("diagnosticsLocalNetworkNotFound") : localRoutes.joined(separator: ", ")
+            if !localRoutes.isEmpty, let interface = Self.string(diagnostics["localNetworkInterface"]) {
+                value = tr(format: "diagnosticsRoutesVia (%1$@ via %2$@)", value, interface)
+            }
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyLocalNetworkBypass"), value: value))
         }
         let siblingExclusions = Self.strings(diagnostics["excludedEndpoints"])
         if !siblingExclusions.isEmpty {
-            rows.append(DiagnosticsRow(key: "Sibling Bypass", value: siblingExclusions.joined(separator: ", ")))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeySiblingBypass"), value: siblingExclusions.joined(separator: ", ")))
         }
         let configuredExclusions = Self.strings(diagnostics["configuredExcludedEndpoints"])
         if !configuredExclusions.isEmpty && configuredExclusions != siblingExclusions {
-            rows.append(DiagnosticsRow(key: "Sibling Bypass (configured)", value: configuredExclusions.joined(separator: ", ")))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeySiblingBypassConfigured"), value: configuredExclusions.joined(separator: ", ")))
         }
-        return DiagnosticsSection(title: "Tunnel Routes", rows: rows)
+        return DiagnosticsSection(title: tr("diagnosticsSectionTunnelRoutes"), rows: rows)
     }
 
     // MARK: Peers
@@ -394,39 +397,39 @@ final class ConnectionDiagnosticsModel {
         return peers.enumerated().map { index, peer -> DiagnosticsSection in
             var rows: [DiagnosticsRow] = []
             let publicKey = Self.string(peer["publicKey"]) ?? "?"
-            rows.append(DiagnosticsRow(key: "Public Key", value: publicKey))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyPublicKey"), value: publicKey))
 
             let resolution = resolutions.first { Self.string($0["publicKey"]) == publicKey }
             if let configured = Self.string(resolution?["configured"]) {
-                rows.append(DiagnosticsRow(key: "Configured Endpoint", value: configured))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyConfiguredEndpoint"), value: configured))
             }
             if let resolved = Self.string(resolution?["resolved"]), resolved != Self.string(resolution?["configured"]) {
-                rows.append(DiagnosticsRow(key: "Resolved Endpoint", value: resolved))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyResolvedEndpoint"), value: resolved))
             }
             if let current = Self.string(peer["endpoint"]) {
-                rows.append(DiagnosticsRow(key: "Current Endpoint", value: current))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyCurrentEndpoint"), value: current))
             } else {
-                rows.append(DiagnosticsRow(key: "Current Endpoint", value: "None (waiting for peer)"))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyCurrentEndpoint"), value: tr("diagnosticsWaitingForPeer")))
             }
             let allowedIPs = Self.strings(peer["allowedIPs"])
-            rows.append(DiagnosticsRow(key: "Allowed IPs", value: allowedIPs.isEmpty ? "None" : allowedIPs.joined(separator: ", ")))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyAllowedIPs"), value: allowedIPs.isEmpty ? tr("diagnosticsNone") : allowedIPs.joined(separator: ", ")))
             if let keepalive = Self.int(peer["persistentKeepalive"]) {
-                rows.append(DiagnosticsRow(key: "Persistent Keepalive", value: keepalive == 0 ? "Off" : "Every \(keepalive)s"))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyPersistentKeepalive"), value: keepalive == 0 ? tr("diagnosticsOff") : tr(format: "diagnosticsKeepaliveEvery (%d)", keepalive)))
             }
             if let psk = Self.bool(peer["presharedKey"]) {
-                rows.append(DiagnosticsRow(key: "Preshared Key", value: psk ? "Yes" : "No"))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyPresharedKey"), value: psk ? tr("actionYes") : tr("actionNo")))
             }
             if let handshake = Self.date(peer["lastHandshakeTime"]) {
-                rows.append(DiagnosticsRow(key: "Latest Handshake", value: FormattingHelpers.prettyTimeAgo(since: handshake)))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyLatestHandshake"), value: FormattingHelpers.prettyTimeAgo(since: handshake)))
             } else {
-                rows.append(DiagnosticsRow(key: "Latest Handshake", value: "None yet"))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyLatestHandshake"), value: tr("diagnosticsNoneYet")))
             }
-            rows.append(DiagnosticsRow(key: "Received", value: FormattingHelpers.prettyBytes(Self.uint64(peer["rxBytes"]) ?? 0)))
-            rows.append(DiagnosticsRow(key: "Sent", value: FormattingHelpers.prettyBytes(Self.uint64(peer["txBytes"]) ?? 0)))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyReceived"), value: FormattingHelpers.prettyBytes(Self.uint64(peer["rxBytes"]) ?? 0)))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeySent"), value: FormattingHelpers.prettyBytes(Self.uint64(peer["txBytes"]) ?? 0)))
             if let version = Self.int(peer["protocolVersion"]) {
-                rows.append(DiagnosticsRow(key: "Protocol Version", value: "\(version)"))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyProtocolVersion"), value: "\(version)"))
             }
-            let title = peers.count == 1 ? titlePrefix : "\(titlePrefix) \(index + 1)"
+            let title = peers.count == 1 ? titlePrefix : tr(format: "diagnosticsSectionNumbered (%1$@ and %2$d)", titlePrefix, index + 1)
             return DiagnosticsSection(title: title, rows: rows)
         }
     }
@@ -443,99 +446,103 @@ final class ConnectionDiagnosticsModel {
         // State
         var stateRows: [DiagnosticsRow] = []
         if let active = Self.string(failover["activeConfig"]) {
-            stateRows.append(DiagnosticsRow(key: "Active Config", value: "\(active) (#\(activeIndex))"))
+            stateRows.append(DiagnosticsRow(key: tr("diagnosticsKeyActiveConfig"), value: tr(format: "diagnosticsConfigWithIndex (%1$@ and %2$d)", active, activeIndex)))
         }
         if let since = Self.date(monitor["txWithoutRxSince"]) {
             let seconds = Int(Date().timeIntervalSince(since))
-            stateRows.append(DiagnosticsRow(key: "Health", value: "Unhealthy (tx without rx for \(seconds)s)"))
+            stateRows.append(DiagnosticsRow(key: tr("failoverGroupFieldHealthStatus"), value: tr(format: "diagnosticsUnhealthy (%d)", seconds)))
         } else {
-            stateRows.append(DiagnosticsRow(key: "Health", value: "Healthy"))
+            stateRows.append(DiagnosticsRow(key: tr("failoverGroupFieldHealthStatus"), value: tr("diagnosticsHealthy")))
         }
         if let running = Self.bool(monitor["monitorRunning"]) {
-            stateRows.append(DiagnosticsRow(key: "Health Monitor", value: running ? "Running" : "Stopped"))
+            stateRows.append(DiagnosticsRow(key: tr("diagnosticsKeyHealthMonitor"), value: running ? tr("diagnosticsStateRunning") : tr("diagnosticsStateStopped")))
         } else {
-            stateRows.append(DiagnosticsRow(key: "Health Monitor", value: "Not started"))
+            stateRows.append(DiagnosticsRow(key: tr("diagnosticsKeyHealthMonitor"), value: tr("diagnosticsNotStarted")))
         }
         if let rx = Self.uint64(monitor["monitorLastRxBytes"]), let tx = Self.uint64(monitor["monitorLastTxBytes"]) {
-            stateRows.append(DiagnosticsRow(key: "Last Poll Counters", value: "rx \(FormattingHelpers.prettyBytes(rx)), tx \(FormattingHelpers.prettyBytes(tx))"))
+            stateRows.append(DiagnosticsRow(key: tr("diagnosticsKeyLastPollCounters"), value: "rx \(FormattingHelpers.prettyBytes(rx)), tx \(FormattingHelpers.prettyBytes(tx))"))
         }
         if let effective = Self.double(monitor["effectiveTrafficTimeout"]) {
             let base = Self.double(Self.dict(failover["settings"])?["trafficTimeout"]) ?? effective
-            let note = effective > base + 0.5 ? " (base \(Int(base))s, raised after false alarms)" : ""
-            stateRows.append(DiagnosticsRow(key: "Effective Timeout", value: "\(Int(effective))s" + note))
+            let value = effective > base + 0.5
+                ? tr(format: "diagnosticsTimeoutRaised (%1$d from %2$d)", Int(effective), Int(base))
+                : tr(format: "failoverGroupValueSeconds (%d)", Int(effective))
+            stateRows.append(DiagnosticsRow(key: tr("diagnosticsKeyEffectiveTimeout"), value: value))
         }
         if let falseAlarms = Self.int(monitor["falseAlarmCount"]) {
-            stateRows.append(DiagnosticsRow(key: "False Alarms", value: "\(falseAlarms)"))
+            stateRows.append(DiagnosticsRow(key: tr("diagnosticsKeyFalseAlarms"), value: "\(falseAlarms)"))
         }
         switch Self.string(monitor["confirmationState"]) {
         case "suppressed":
             let held = Self.date(monitor["suppressedSince"]).map { FormattingHelpers.prettyTimeAgo(since: $0) } ?? "?"
-            stateRows.append(DiagnosticsRow(key: "Confirmation", value: "Holding failover, no server reachable (since \(held))"))
+            stateRows.append(DiagnosticsRow(key: tr("diagnosticsKeyConfirmation"), value: tr(format: "diagnosticsConfirmationHeld (%@)", held)))
         case "probing":
             let index = Self.int(monitor["confirmationProbeIndex"]) ?? -1
-            let target = names.indices.contains(index) ? names[index] : "next config"
-            stateRows.append(DiagnosticsRow(key: "Confirmation", value: "Probing \(target)"))
+            let target = names.indices.contains(index) ? names[index] : tr("diagnosticsNextConfig")
+            stateRows.append(DiagnosticsRow(key: tr("diagnosticsKeyConfirmation"), value: tr(format: "diagnosticsConfirmationProbing (%@)", target)))
         case "idle":
-            stateRows.append(DiagnosticsRow(key: "Confirmation", value: "Idle"))
+            stateRows.append(DiagnosticsRow(key: tr("diagnosticsKeyConfirmation"), value: tr("diagnosticsIdle")))
         default:
             break
         }
         if let pathSatisfied = Self.bool(monitor["pathSatisfied"]) {
-            stateRows.append(DiagnosticsRow(key: "Path Usable", value: pathSatisfied ? "Yes" : "No (evaluation paused)"))
+            stateRows.append(DiagnosticsRow(key: tr("diagnosticsKeyPathUsable"), value: pathSatisfied ? tr("actionYes") : tr("diagnosticsNoEvaluationPaused")))
         }
         let cycles = Self.int(monitor["consecutiveCycles"]) ?? 0
-        stateRows.append(DiagnosticsRow(key: "Failover Cycles", value: "\(cycles)"))
+        stateRows.append(DiagnosticsRow(key: tr("diagnosticsKeyFailoverCycles"), value: "\(cycles)"))
         if let maxCycles = Self.int(monitor["maxCyclesBeforeCooldown"]), let cooldown = Self.double(monitor["cooldownDuration"]) {
-            stateRows.append(DiagnosticsRow(key: "Cooldown", value: "After \(maxCycles) cycles, \(Int(cooldown))s"))
+            stateRows.append(DiagnosticsRow(key: tr("diagnosticsKeyCooldown"), value: tr(format: "diagnosticsCooldownAfter (%1$d cycles, %2$d seconds)", maxCycles, Int(cooldown))))
         }
         if let lastSwitch = Self.date(monitor["lastSwitchTime"]) {
-            stateRows.append(DiagnosticsRow(key: "Last Switch", value: FormattingHelpers.prettyTimeAgo(since: lastSwitch)))
+            stateRows.append(DiagnosticsRow(key: tr("diagnosticsKeyLastSwitch"), value: FormattingHelpers.prettyTimeAgo(since: lastSwitch)))
         } else {
-            stateRows.append(DiagnosticsRow(key: "Last Switch", value: "Never this session"))
+            stateRows.append(DiagnosticsRow(key: tr("diagnosticsKeyLastSwitch"), value: tr("diagnosticsNeverThisSession")))
         }
         if let hold = Self.double(monitor["minimumHoldTime"]) {
-            stateRows.append(DiagnosticsRow(key: "Minimum Hold", value: "\(Int(hold))s"))
+            stateRows.append(DiagnosticsRow(key: tr("diagnosticsKeyMinimumHold"), value: tr(format: "failoverGroupValueSeconds (%d)", Int(hold))))
         }
         if let failbackTimer = Self.bool(monitor["failbackTimerActive"]) {
-            stateRows.append(DiagnosticsRow(key: "Failback Timer", value: failbackTimer ? "Armed" : "Off"))
+            stateRows.append(DiagnosticsRow(key: tr("diagnosticsKeyFailbackTimer"), value: failbackTimer ? tr("diagnosticsArmed") : tr("diagnosticsOff")))
         }
         let probing = Self.bool(monitor["isProbing"]) ?? false
         if probing {
             if let handle = Self.int(monitor["failbackProbeHandle"]) {
-                stateRows.append(DiagnosticsRow(key: "Failback Probe", value: "Background probe running (handle \(handle))"))
+                stateRows.append(DiagnosticsRow(key: tr("failoverGroupFieldFailbackProbe"), value: tr(format: "diagnosticsBackgroundProbeHandle (%d)", handle)))
             } else if Self.bool(monitor["backgroundProbeActive"]) == true {
-                stateRows.append(DiagnosticsRow(key: "Failback Probe", value: "Background probe running"))
+                stateRows.append(DiagnosticsRow(key: tr("failoverGroupFieldFailbackProbe"), value: tr("diagnosticsBackgroundProbeRunning")))
             } else {
-                stateRows.append(DiagnosticsRow(key: "Failback Probe", value: "Legacy probe in progress"))
+                stateRows.append(DiagnosticsRow(key: tr("failoverGroupFieldFailbackProbe"), value: tr("diagnosticsLegacyProbeRunning")))
             }
         } else {
-            stateRows.append(DiagnosticsRow(key: "Failback Probe", value: "Idle"))
+            stateRows.append(DiagnosticsRow(key: tr("failoverGroupFieldFailbackProbe"), value: tr("diagnosticsIdle")))
         }
         if let hotSpareIndex = Self.int(monitor["hotSpareConfigIndex"]) {
-            let name = names.indices.contains(hotSpareIndex) ? names[hotSpareIndex] : "config #\(hotSpareIndex)"
+            let name = names.indices.contains(hotSpareIndex) ? names[hotSpareIndex] : tr(format: "diagnosticsUnnamedConfig (%d)", hotSpareIndex)
             var value = name
             if let handle = Self.int(monitor["hotSpareHandle"]) {
-                value += " (handle \(handle))"
+                value = tr(format: "diagnosticsNameWithHandle (%1$@ and %2$d)", value, handle)
             }
             if let age = Self.double(monitor["hotSpareHandshakeAge"]) {
-                value += age < 180 ? ", handshake \(Int(age))s ago" : ", stale handshake \(Int(age))s ago"
+                value = age < 180
+                    ? tr(format: "diagnosticsSpareHandshake (%1$@ and %2$d)", value, Int(age))
+                    : tr(format: "diagnosticsSpareStaleHandshake (%1$@ and %2$d)", value, Int(age))
             } else if Self.bool(monitor["hotSpareActive"]) == true {
-                value += ", waiting for handshake"
+                value = tr(format: "diagnosticsSpareWaiting (%@)", value)
             } else {
-                value += ", starting"
+                value = tr(format: "diagnosticsSpareStarting (%@)", value)
             }
-            stateRows.append(DiagnosticsRow(key: "Hot Spare", value: value))
+            stateRows.append(DiagnosticsRow(key: tr("failoverGroupFieldHotSpare"), value: value))
         }
         let probeHandles = Self.ints(diagnostics["probeHandles"])
-        stateRows.append(DiagnosticsRow(key: "Background Probes", value: probeHandles.isEmpty ? "None" : probeHandles.map(String.init).joined(separator: ", ")))
-        sections.append(DiagnosticsSection(title: "Failover", rows: stateRows))
+        stateRows.append(DiagnosticsRow(key: tr("diagnosticsKeyBackgroundProbes"), value: probeHandles.isEmpty ? tr("diagnosticsNone") : probeHandles.map(String.init).joined(separator: ", ")))
+        sections.append(DiagnosticsSection(title: tr("diagnosticsSectionFailover"), rows: stateRows))
 
         // Configs
         let configs = Self.dicts(failover["configs"])
         var configRows: [DiagnosticsRow] = []
         for (index, config) in configs.enumerated() {
-            let name = Self.string(config["name"]) ?? (names.indices.contains(index) ? names[index] : "config #\(index)")
-            let role = index == 0 ? "Primary" : "Failover #\(index)"
+            let name = Self.string(config["name"]) ?? (names.indices.contains(index) ? names[index] : tr(format: "diagnosticsUnnamedConfig (%d)", index))
+            let role = index == 0 ? tr("failoverGroupRolePrimary") : tr(format: "diagnosticsRoleFailover (%d)", index)
             let status = failoverConfigStatus(index: index, activeIndex: activeIndex, monitor: monitor)
             var details = [status]
             let endpoints = Self.strings(config["endpoints"])
@@ -543,54 +550,54 @@ final class ConnectionDiagnosticsModel {
                 details.append(endpoints.joined(separator: ", "))
             }
             if let keepalive = Self.int(config["persistentKeepalive"]) {
-                details.append("keepalive \(keepalive)s")
+                details.append(tr(format: "diagnosticsConfigKeepalive (%d)", keepalive))
             }
             configRows.append(DiagnosticsRow(key: "\(role): \(name)", value: details.joined(separator: " · ")))
         }
-        sections.append(DiagnosticsSection(title: "Failover Configs", rows: configRows))
+        sections.append(DiagnosticsSection(title: tr("diagnosticsSectionFailoverConfigs"), rows: configRows))
 
         // Settings
         if let settings = Self.dict(failover["settings"]) {
             var settingRows: [DiagnosticsRow] = []
             if let timeout = Self.double(settings["trafficTimeout"]) {
-                settingRows.append(DiagnosticsRow(key: "Traffic Timeout", value: "\(Int(timeout))s"))
+                settingRows.append(DiagnosticsRow(key: tr("failoverGroupFieldTrafficTimeout"), value: tr(format: "failoverGroupValueSeconds (%d)", Int(timeout))))
             }
             if let interval = Self.double(settings["healthCheckInterval"]) {
-                settingRows.append(DiagnosticsRow(key: "Health Check Interval", value: "\(Int(interval))s"))
+                settingRows.append(DiagnosticsRow(key: tr("failoverGroupFieldHealthCheckInterval"), value: tr(format: "failoverGroupValueSeconds (%d)", Int(interval))))
             }
             if let interval = Self.double(settings["failbackProbeInterval"]) {
-                settingRows.append(DiagnosticsRow(key: "Failback Probe Interval", value: "\(Int(interval))s"))
+                settingRows.append(DiagnosticsRow(key: tr("failoverGroupFieldFailbackProbeInterval"), value: tr(format: "failoverGroupValueSeconds (%d)", Int(interval))))
             }
             if let autoFailback = Self.bool(settings["autoFailback"]) {
-                settingRows.append(DiagnosticsRow(key: "Auto Failback", value: autoFailback ? "Yes" : "No"))
+                settingRows.append(DiagnosticsRow(key: tr("diagnosticsKeyAutoFailback"), value: autoFailback ? tr("actionYes") : tr("actionNo")))
             }
             if let background = Self.bool(settings["useBackgroundProbes"]) {
-                settingRows.append(DiagnosticsRow(key: "Background Probes", value: background ? "Yes" : "No (legacy probe)"))
+                settingRows.append(DiagnosticsRow(key: tr("diagnosticsKeyBackgroundProbes"), value: background ? tr("actionYes") : tr("diagnosticsNoLegacyProbe")))
             }
             if let hotSpare = Self.bool(settings["hotSpare"]) {
-                settingRows.append(DiagnosticsRow(key: "Hot Spare", value: hotSpare ? "Yes" : "No"))
+                settingRows.append(DiagnosticsRow(key: tr("failoverGroupFieldHotSpare"), value: hotSpare ? tr("actionYes") : tr("actionNo")))
             }
             if let override = Self.int(settings["persistentKeepaliveOverride"]) {
-                settingRows.append(DiagnosticsRow(key: "Keepalive Override", value: override == 0 ? "Disabled on all peers" : "\(override)s on all peers"))
+                settingRows.append(DiagnosticsRow(key: tr("diagnosticsKeyKeepaliveOverride"), value: override == 0 ? tr("diagnosticsKeepaliveDisabled") : tr(format: "diagnosticsKeepaliveAllPeers (%d)", override)))
             } else {
-                settingRows.append(DiagnosticsRow(key: "Keepalive Override", value: "None"))
+                settingRows.append(DiagnosticsRow(key: tr("diagnosticsKeyKeepaliveOverride"), value: tr("diagnosticsNone")))
             }
             if let confirm = Self.bool(settings["confirmBeforeFailover"]) {
-                settingRows.append(DiagnosticsRow(key: "Confirm Before Failover", value: confirm ? "Yes" : "No"))
+                settingRows.append(DiagnosticsRow(key: tr("diagnosticsKeyConfirmBeforeFailover"), value: confirm ? tr("actionYes") : tr("actionNo")))
             }
             if let timeout = Self.double(settings["confirmationTimeout"]) {
-                settingRows.append(DiagnosticsRow(key: "Confirmation Timeout", value: "\(Int(timeout))s"))
+                settingRows.append(DiagnosticsRow(key: tr("failoverGroupFieldConfirmationTimeout"), value: tr(format: "failoverGroupValueSeconds (%d)", Int(timeout))))
             }
             if let hold = Self.double(settings["linkDownHoldTime"]) {
-                settingRows.append(DiagnosticsRow(key: "Link-Down Hold", value: hold > 0 ? "\(Int(hold))s" : "Forever"))
+                settingRows.append(DiagnosticsRow(key: tr("failoverGroupFieldLinkDownHold"), value: hold > 0 ? tr(format: "failoverGroupValueSeconds (%d)", Int(hold)) : tr("diagnosticsForever")))
             }
             if let adaptive = Self.bool(settings["adaptiveSensitivity"]) {
-                settingRows.append(DiagnosticsRow(key: "Adaptive Sensitivity", value: adaptive ? "Yes" : "No"))
+                settingRows.append(DiagnosticsRow(key: tr("diagnosticsKeyAdaptiveSensitivity"), value: adaptive ? tr("actionYes") : tr("actionNo")))
             }
             if let grace = Self.double(settings["pathChangeGrace"]) {
-                settingRows.append(DiagnosticsRow(key: "Path Change Grace", value: "\(Int(grace))s"))
+                settingRows.append(DiagnosticsRow(key: tr("failoverGroupFieldPathChangeGrace"), value: tr(format: "failoverGroupValueSeconds (%d)", Int(grace))))
             }
-            sections.append(DiagnosticsSection(title: "Failover Settings", rows: settingRows))
+            sections.append(DiagnosticsSection(title: tr("diagnosticsSectionFailoverSettings"), rows: settingRows))
         }
 
         return sections
@@ -598,71 +605,71 @@ final class ConnectionDiagnosticsModel {
 
     private func failoverConfigStatus(index: Int, activeIndex: Int, monitor: [String: Any]) -> String {
         if index == activeIndex {
-            return monitor["txWithoutRxSince"] != nil ? "Active, unhealthy" : "Active"
+            return monitor["txWithoutRxSince"] != nil ? tr("diagnosticsConfigActiveUnhealthy") : tr("diagnosticsConfigActive")
         }
         if let hotSpareIndex = Self.int(monitor["hotSpareConfigIndex"]), hotSpareIndex == index {
             if let age = Self.double(monitor["hotSpareHandshakeAge"]), age < 180 {
-                return "Hot spare, standby"
+                return tr("diagnosticsConfigSpareStandby")
             }
-            return Self.bool(monitor["hotSpareActive"]) == true ? "Hot spare, connecting" : "Hot spare, starting"
+            return Self.bool(monitor["hotSpareActive"]) == true ? tr("diagnosticsConfigSpareConnecting") : tr("diagnosticsConfigSpareStarting")
         }
         if index == 0, Self.bool(monitor["isProbing"]) == true {
-            return "Probing"
+            return tr("diagnosticsProbing")
         }
-        return "Idle"
+        return tr("diagnosticsIdle")
     }
 
     // MARK: Network path
 
     private func networkPathSection(_ diagnostics: [String: Any]) -> DiagnosticsSection {
         guard let path = Self.dict(diagnostics["networkPath"]) else {
-            return DiagnosticsSection(title: "Network Path", rows: [])
+            return DiagnosticsSection(title: tr("diagnosticsSectionNetworkPath"), rows: [])
         }
         var rows: [DiagnosticsRow] = []
         let status = Self.string(path["status"]) ?? "unknown"
         var statusText: String
         switch status {
-        case "satisfied": statusText = "Satisfied"
-        case "unsatisfied": statusText = "Unsatisfied"
-        case "requiresConnection": statusText = "Requires connection"
+        case "satisfied": statusText = tr("diagnosticsPathSatisfied")
+        case "unsatisfied": statusText = tr("diagnosticsPathUnsatisfied")
+        case "requiresConnection": statusText = tr("diagnosticsPathRequiresConnection")
         default: statusText = status
         }
         if let reason = Self.string(path["unsatisfiedReason"]) {
             statusText += " (\(reason))"
         }
-        rows.append(DiagnosticsRow(key: "Status", value: statusText))
+        rows.append(DiagnosticsRow(key: tr("diagnosticsKeyStatus"), value: statusText))
 
         let interfaces = Self.dicts(path["interfaces"])
         if let primary = interfaces.first {
-            rows.append(DiagnosticsRow(key: "Primary Interface", value: Self.describePathInterface(primary)))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyPrimaryInterface"), value: Self.describePathInterface(primary)))
         }
         for interface in interfaces.dropFirst() {
-            rows.append(DiagnosticsRow(key: "Fallback Interface", value: Self.describePathInterface(interface)))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyFallbackInterface"), value: Self.describePathInterface(interface)))
         }
         let gateways = Self.strings(path["gateways"])
-        rows.append(DiagnosticsRow(key: "Gateways", value: gateways.isEmpty ? "None reported" : gateways.joined(separator: ", ")))
+        rows.append(DiagnosticsRow(key: tr("diagnosticsKeyGateways"), value: gateways.isEmpty ? tr("diagnosticsNoneReported") : gateways.joined(separator: ", ")))
         if let expensive = Self.bool(path["isExpensive"]) {
-            rows.append(DiagnosticsRow(key: "Expensive", value: expensive ? "Yes (cellular or hotspot)" : "No"))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyExpensive"), value: expensive ? tr("diagnosticsYesExpensive") : tr("actionNo")))
         }
         if let constrained = Self.bool(path["isConstrained"]) {
-            rows.append(DiagnosticsRow(key: "Constrained", value: constrained ? "Yes (Low Data Mode)" : "No"))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyConstrained"), value: constrained ? tr("diagnosticsYesLowDataMode") : tr("actionNo")))
         }
         var families: [String] = []
         if Self.bool(path["supportsIPv4"]) == true { families.append("IPv4") }
         if Self.bool(path["supportsIPv6"]) == true { families.append("IPv6") }
-        rows.append(DiagnosticsRow(key: "Address Families", value: families.isEmpty ? "None" : families.joined(separator: ", ")))
-        return DiagnosticsSection(title: "Network Path", rows: rows)
+        rows.append(DiagnosticsRow(key: tr("diagnosticsKeyAddressFamilies"), value: families.isEmpty ? tr("diagnosticsNone") : families.joined(separator: ", ")))
+        return DiagnosticsSection(title: tr("diagnosticsSectionNetworkPath"), rows: rows)
     }
 
     private static func describePathInterface(_ interface: [String: Any]) -> String {
         let name = string(interface["name"]) ?? "?"
         let type: String
         switch string(interface["type"]) {
-        case "wifi": type = "Wi-Fi"
-        case "cellular": type = "Cellular"
-        case "wiredEthernet": type = "Ethernet"
-        case "loopback": type = "Loopback"
-        default: type = "Other"
+        case "wifi": type = tr("tunnelOnDemandWiFi")
+        case "cellular": type = tr("tunnelOnDemandCellular")
+        case "wiredEthernet": type = tr("diagnosticsInterfaceEthernet")
+        case "loopback": type = tr("diagnosticsInterfaceLoopback")
+        default: type = tr("diagnosticsInterfaceOther")
         }
         return "\(name) (\(type))"
     }
@@ -701,17 +708,17 @@ final class ConnectionDiagnosticsModel {
             let addresses = byName[name]?.compactMap { Self.describeInterfaceAddress($0) } ?? []
             var flags: [String] = []
             if let first = byName[name]?.first {
-                if Self.bool(first["isRunning"]) != true { flags.append("not running") }
+                if Self.bool(first["isRunning"]) != true { flags.append(tr("diagnosticsInterfaceNotRunning")) }
                 if Self.bool(first["isPointToPoint"]) == true { flags.append("p2p") }
             }
             var value = addresses.joined(separator: ", ")
             if !flags.isEmpty {
                 value += " (" + flags.joined(separator: ", ") + ")"
             }
-            let key = name == tunnelName ? "\(name) (tunnel)" : name
+            let key = name == tunnelName ? tr(format: "diagnosticsInterfaceIsTunnel (%@)", name) : name
             return DiagnosticsRow(key: key, value: value)
         }
-        return DiagnosticsSection(title: "Local Interfaces", rows: rows)
+        return DiagnosticsSection(title: tr("diagnosticsSectionLocalInterfaces"), rows: rows)
     }
 
     private static func describeInterfaceAddress(_ entry: [String: Any]) -> String? {
@@ -730,28 +737,28 @@ final class ConnectionDiagnosticsModel {
 
     private func sessionSection(_ diagnostics: [String: Any]) -> DiagnosticsSection {
         guard let session = Self.dict(diagnostics["session"]) else {
-            return DiagnosticsSection(title: "Session", rows: [])
+            return DiagnosticsSection(title: tr("diagnosticsSectionSession"), rows: [])
         }
         var rows: [DiagnosticsRow] = []
         if let started = Self.date(session["startedAt"]) {
-            rows.append(DiagnosticsRow(key: "Started", value: FormattingHelpers.prettyDateTime(started)))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyStarted"), value: FormattingHelpers.prettyDateTime(started)))
         }
         if let reason = Self.string(session["activationReason"]) {
-            rows.append(DiagnosticsRow(key: "Activated By", value: reason == "onDemand" ? "On-Demand rule" : (reason == "manual" ? "App" : reason)))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyActivatedBy"), value: reason == "onDemand" ? tr("diagnosticsActivatedByOnDemand") : (reason == "manual" ? tr("diagnosticsActivatedByApp") : reason)))
         }
         if let initial = Self.string(session["initialActiveConfigName"]) {
-            rows.append(DiagnosticsRow(key: "Initial Config", value: initial))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyInitialConfig"), value: initial))
         }
         let rx = Self.uint64(session["rxBytes"]) ?? 0
         let tx = Self.uint64(session["txBytes"]) ?? 0
-        rows.append(DiagnosticsRow(key: "Recorded Traffic", value: "rx \(FormattingHelpers.prettyBytes(rx)), tx \(FormattingHelpers.prettyBytes(tx)) (30s resolution)"))
+        rows.append(DiagnosticsRow(key: tr("diagnosticsKeyRecordedTraffic"), value: tr(format: "diagnosticsRecordedTraffic (%1$@ and %2$@)", FormattingHelpers.prettyBytes(rx), FormattingHelpers.prettyBytes(tx))))
         let events = Self.dicts(session["failoverEvents"])
-        rows.append(DiagnosticsRow(key: "Failover Events", value: "\(events.count)"))
+        rows.append(DiagnosticsRow(key: tr("diagnosticsKeyFailoverEvents"), value: "\(events.count)"))
         for event in events {
             let time = Self.date(event["timestamp"]).map { FormattingHelpers.prettyTime($0) } ?? "?"
             rows.append(DiagnosticsRow(key: time, value: Self.describeFailoverEvent(event)))
         }
-        return DiagnosticsSection(title: "Session", rows: rows)
+        return DiagnosticsSection(title: tr("diagnosticsSectionSession"), rows: rows)
     }
 
     private static func describeFailoverEvent(_ event: [String: Any]) -> String {
@@ -759,19 +766,19 @@ final class ConnectionDiagnosticsModel {
         let to = string(event["to"]) ?? "?"
         switch string(event["kind"]) {
         case "switched":
-            return "Switched \(from) → \(to)"
+            return tr(format: "diagnosticsEventSwitched (%1$@ to %2$@)", from, to)
         case "unhealthy":
-            let seconds = double(event["txWithoutRxDuration"]).map { "\(Int($0))s" } ?? "?"
-            return "\(from) unhealthy (tx without rx for \(seconds))"
+            let seconds = double(event["txWithoutRxDuration"]).map { tr(format: "failoverGroupValueSeconds (%d)", Int($0)) } ?? "?"
+            return tr(format: "diagnosticsEventUnhealthy (%1$@ for %2$@)", from, seconds)
         case "failedBack":
-            return "Failed back to \(to)"
+            return tr(format: "diagnosticsEventFailedBack (%@)", to)
         case "suppressed":
-            let seconds = double(event["txWithoutRxDuration"]).map { "\(Int($0))s" } ?? "?"
-            return "Held on \(from): no server reachable (\(seconds) tx without rx)"
+            let seconds = double(event["txWithoutRxDuration"]).map { tr(format: "failoverGroupValueSeconds (%d)", Int($0)) } ?? "?"
+            return tr(format: "diagnosticsEventHeld (%1$@ for %2$@)", from, seconds)
         case "configReloaded":
-            return "Configuration reloaded in place"
+            return tr("diagnosticsEventConfigReloaded")
         default:
-            return string(event["kind"]) ?? "Event"
+            return string(event["kind"]) ?? tr("diagnosticsEventOther")
         }
     }
 
@@ -779,45 +786,55 @@ final class ConnectionDiagnosticsModel {
 
     private func processSection(_ diagnostics: [String: Any]) -> DiagnosticsSection {
         guard let process = Self.dict(diagnostics["process"]) else {
-            return DiagnosticsSection(title: "Extension Process", rows: [])
+            return DiagnosticsSection(title: tr("diagnosticsSectionExtensionProcess"), rows: [])
         }
         var rows: [DiagnosticsRow] = []
         if let version = Self.string(process["version"]) {
             let build = Self.string(process["build"]).map { " (\($0))" } ?? ""
-            rows.append(DiagnosticsRow(key: "Version", value: version + build))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyVersion"), value: version + build))
         }
         if let bundle = Self.string(process["bundleIdentifier"]) {
-            rows.append(DiagnosticsRow(key: "Bundle", value: bundle))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyBundle"), value: bundle))
         }
         if let pid = Self.int(process["pid"]) {
-            rows.append(DiagnosticsRow(key: "PID", value: "\(pid)"))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyPID"), value: "\(pid)"))
         }
         if let uptime = Self.double(process["uptime"]) {
-            rows.append(DiagnosticsRow(key: "Process Uptime", value: FormattingHelpers.prettyDuration(uptime)))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyProcessUptime"), value: FormattingHelpers.prettyDuration(uptime)))
         }
         if let footprint = Self.uint64(process["memoryFootprint"]) {
-            rows.append(DiagnosticsRow(key: "Memory Footprint", value: FormattingHelpers.prettyBytes(footprint)))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyMemoryFootprint"), value: FormattingHelpers.prettyBytes(footprint)))
         }
         if let os = Self.string(process["osVersion"]) {
-            rows.append(DiagnosticsRow(key: "OS", value: os))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyOS"), value: os))
         }
         if let thermal = Self.string(process["thermalState"]) {
-            rows.append(DiagnosticsRow(key: "Thermal State", value: thermal.capitalized))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyThermalState"), value: Self.thermalStateDescription(thermal)))
         }
         if let lowPower = Self.bool(process["isLowPowerModeEnabled"]) {
-            rows.append(DiagnosticsRow(key: "Low Power Mode", value: lowPower ? "On" : "Off"))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyLowPowerMode"), value: lowPower ? tr("diagnosticsOn") : tr("diagnosticsOff")))
         }
         if let cores = Self.int(process["activeProcessorCount"]) {
-            rows.append(DiagnosticsRow(key: "Active CPUs", value: "\(cores)"))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyActiveCPUs"), value: "\(cores)"))
         }
-        return DiagnosticsSection(title: "Extension Process", rows: rows)
+        return DiagnosticsSection(title: tr("diagnosticsSectionExtensionProcess"), rows: rows)
+    }
+
+    private static func thermalStateDescription(_ state: String) -> String {
+        switch state {
+        case "nominal": return tr("diagnosticsThermalNominal")
+        case "fair": return tr("diagnosticsThermalFair")
+        case "serious": return tr("diagnosticsThermalSerious")
+        case "critical": return tr("diagnosticsThermalCritical")
+        default: return state.capitalized
+        }
     }
 
     // MARK: Routing table
 
     private func routingTableSection(_ diagnostics: [String: Any]) -> DiagnosticsSection {
         guard let routes = diagnostics["routes"] as? [[String: Any]] else {
-            return DiagnosticsSection(title: "System Routing Table", rows: [DiagnosticsRow(key: "Routing Table", value: "Unavailable")])
+            return DiagnosticsSection(title: tr("diagnosticsSectionSystemRoutingTable"), rows: [DiagnosticsRow(key: tr("diagnosticsKeyRoutingTable"), value: tr("diagnosticsUnavailable"))])
         }
         let tunnelName = Self.string(diagnostics["interfaceName"])
         var rows: [DiagnosticsRow] = []
@@ -835,7 +852,7 @@ final class ConnectionDiagnosticsModel {
             }
             var parts: [String] = []
             let gateway = Self.string(route["gateway"]) ?? ""
-            parts.append(gateway.isEmpty ? "direct" : "via \(gateway)")
+            parts.append(gateway.isEmpty ? tr("diagnosticsRouteDirect") : tr(format: "diagnosticsRouteVia (%@)", gateway))
             if let flags = Self.string(route["flags"]), !flags.isEmpty {
                 parts.append(flags)
             }
@@ -849,12 +866,12 @@ final class ConnectionDiagnosticsModel {
             shown += 1
         }
         if hidden > 0 {
-            rows.append(DiagnosticsRow(key: "…", value: "\(hidden) more routes not shown"))
+            rows.append(DiagnosticsRow(key: "…", value: tr(format: "diagnosticsRoutesHidden (%d)", hidden)))
         }
         if rows.isEmpty {
-            rows.append(DiagnosticsRow(key: "Routing Table", value: "Empty"))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyRoutingTable"), value: tr("diagnosticsEmpty")))
         }
-        return DiagnosticsSection(title: "System Routing Table (★ = tunnel)", rows: rows)
+        return DiagnosticsSection(title: tr("diagnosticsSectionSystemRoutingTableTunnel"), rows: rows)
     }
 
     // MARK: Static configuration (tunnel not running)
@@ -868,24 +885,24 @@ final class ConnectionDiagnosticsModel {
         case .some(.failover):
             let names = providerConfig[ProviderConfigurationKeys.failoverConfigNames] as? [String] ?? []
             var rows = names.enumerated().map { index, name in
-                DiagnosticsRow(key: index == 0 ? "Primary" : "Failover #\(index)", value: name)
+                DiagnosticsRow(key: index == 0 ? tr("failoverGroupRolePrimary") : tr(format: "diagnosticsRoleFailover (%d)", index), value: name)
             }
             if let data = providerConfig[ProviderConfigurationKeys.failoverSettings] as? Data,
                let settings = try? JSONDecoder().decode(FailoverSettings.self, from: data) {
-                rows.append(DiagnosticsRow(key: "Traffic Timeout", value: "\(Int(settings.trafficTimeout))s"))
-                rows.append(DiagnosticsRow(key: "Health Check Interval", value: "\(Int(settings.healthCheckInterval))s"))
-                rows.append(DiagnosticsRow(key: "Failback Probe Interval", value: "\(Int(settings.failbackProbeInterval))s"))
-                rows.append(DiagnosticsRow(key: "Auto Failback", value: settings.autoFailback ? "Yes" : "No"))
-                rows.append(DiagnosticsRow(key: "Background Probes", value: settings.useBackgroundProbes ? "Yes" : "No"))
-                rows.append(DiagnosticsRow(key: "Hot Spare", value: settings.hotSpare ? "Yes" : "No"))
+                rows.append(DiagnosticsRow(key: tr("failoverGroupFieldTrafficTimeout"), value: tr(format: "failoverGroupValueSeconds (%d)", Int(settings.trafficTimeout))))
+                rows.append(DiagnosticsRow(key: tr("failoverGroupFieldHealthCheckInterval"), value: tr(format: "failoverGroupValueSeconds (%d)", Int(settings.healthCheckInterval))))
+                rows.append(DiagnosticsRow(key: tr("failoverGroupFieldFailbackProbeInterval"), value: tr(format: "failoverGroupValueSeconds (%d)", Int(settings.failbackProbeInterval))))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyAutoFailback"), value: settings.autoFailback ? tr("actionYes") : tr("actionNo")))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyBackgroundProbes"), value: settings.useBackgroundProbes ? tr("actionYes") : tr("actionNo")))
+                rows.append(DiagnosticsRow(key: tr("failoverGroupFieldHotSpare"), value: settings.hotSpare ? tr("actionYes") : tr("actionNo")))
             }
-            sections.append(DiagnosticsSection(title: "Failover Configuration", rows: rows))
+            sections.append(DiagnosticsSection(title: tr("diagnosticsSectionFailoverConfiguration"), rows: rows))
         case .some(.tunnelInTunnel):
             let rows = [
-                DiagnosticsRow(key: "Outer (Server A)", value: providerConfig[ProviderConfigurationKeys.titOuterName] as? String ?? "—"),
-                DiagnosticsRow(key: "Inner (Server B)", value: providerConfig[ProviderConfigurationKeys.titInnerName] as? String ?? "—")
+                DiagnosticsRow(key: tr("diagnosticsKeyOuterServerA"), value: providerConfig[ProviderConfigurationKeys.titOuterName] as? String ?? "—"),
+                DiagnosticsRow(key: tr("diagnosticsKeyInnerServerB"), value: providerConfig[ProviderConfigurationKeys.titInnerName] as? String ?? "—")
             ]
-            sections.append(DiagnosticsSection(title: "Tunnel Chain", rows: rows))
+            sections.append(DiagnosticsSection(title: tr("diagnosticsSectionTunnelChain"), rows: rows))
         case .none:
             break
         }
@@ -893,30 +910,30 @@ final class ConnectionDiagnosticsModel {
         guard let config = tunnel.tunnelConfiguration else { return sections }
         let interface = config.interface
         var interfaceRows: [DiagnosticsRow] = [
-            DiagnosticsRow(key: "Public Key", value: interface.privateKey.publicKey.base64Key)
+            DiagnosticsRow(key: tr("diagnosticsKeyPublicKey"), value: interface.privateKey.publicKey.base64Key)
         ]
         if !interface.addresses.isEmpty {
-            interfaceRows.append(DiagnosticsRow(key: "Addresses", value: interface.addresses.map { $0.stringRepresentation }.joined(separator: ", ")))
+            interfaceRows.append(DiagnosticsRow(key: tr("diagnosticsKeyAddresses"), value: interface.addresses.map { $0.stringRepresentation }.joined(separator: ", ")))
         }
-        interfaceRows.append(DiagnosticsRow(key: "Listen Port", value: interface.listenPort.map { "\($0)" } ?? "Ephemeral"))
-        interfaceRows.append(DiagnosticsRow(key: "MTU", value: interface.mtu.map { "\($0)" } ?? "Automatic"))
+        interfaceRows.append(DiagnosticsRow(key: tr("diagnosticsKeyListenPort"), value: interface.listenPort.map { "\($0)" } ?? tr("diagnosticsEphemeral")))
+        interfaceRows.append(DiagnosticsRow(key: tr("diagnosticsKeyMTU"), value: interface.mtu.map { "\($0)" } ?? tr("diagnosticsAutomatic")))
         if !interface.dns.isEmpty {
-            interfaceRows.append(DiagnosticsRow(key: "DNS Servers", value: interface.dns.map { $0.stringRepresentation }.joined(separator: ", ")))
+            interfaceRows.append(DiagnosticsRow(key: tr("diagnosticsKeyDNSServers"), value: interface.dns.map { $0.stringRepresentation }.joined(separator: ", ")))
         }
         if !interface.dnsSearch.isEmpty {
-            interfaceRows.append(DiagnosticsRow(key: "DNS Search", value: interface.dnsSearch.joined(separator: ", ")))
+            interfaceRows.append(DiagnosticsRow(key: tr("diagnosticsKeyDNSSearch"), value: interface.dnsSearch.joined(separator: ", ")))
         }
-        sections.append(DiagnosticsSection(title: tunnel.groupKind == .failover ? "Primary Interface (configured)" : "Interface (configured)", rows: interfaceRows))
+        sections.append(DiagnosticsSection(title: tunnel.groupKind == .failover ? tr("diagnosticsSectionPrimaryInterfaceConfigured") : tr("diagnosticsSectionInterfaceConfigured"), rows: interfaceRows))
 
         for (index, peer) in config.peers.enumerated() {
-            var rows: [DiagnosticsRow] = [DiagnosticsRow(key: "Public Key", value: peer.publicKey.base64Key)]
+            var rows: [DiagnosticsRow] = [DiagnosticsRow(key: tr("diagnosticsKeyPublicKey"), value: peer.publicKey.base64Key)]
             if let endpoint = peer.endpoint {
-                rows.append(DiagnosticsRow(key: "Endpoint", value: endpoint.stringRepresentation))
+                rows.append(DiagnosticsRow(key: tr("diagnosticsKeyEndpoint"), value: endpoint.stringRepresentation))
             }
-            rows.append(DiagnosticsRow(key: "Allowed IPs", value: peer.allowedIPs.map { $0.stringRepresentation }.joined(separator: ", ")))
-            rows.append(DiagnosticsRow(key: "Persistent Keepalive", value: peer.persistentKeepAlive.map { "Every \($0)s" } ?? "Off"))
-            rows.append(DiagnosticsRow(key: "Preshared Key", value: peer.preSharedKey != nil ? "Yes" : "No"))
-            let title = config.peers.count == 1 ? "Peer (configured)" : "Peer \(index + 1) (configured)"
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyAllowedIPs"), value: peer.allowedIPs.map { $0.stringRepresentation }.joined(separator: ", ")))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyPersistentKeepalive"), value: peer.persistentKeepAlive.map { tr(format: "diagnosticsKeepaliveEvery (%d)", Int($0)) } ?? tr("diagnosticsOff")))
+            rows.append(DiagnosticsRow(key: tr("diagnosticsKeyPresharedKey"), value: peer.preSharedKey != nil ? tr("actionYes") : tr("actionNo")))
+            let title = config.peers.count == 1 ? tr("diagnosticsSectionPeerConfigured") : tr(format: "diagnosticsSectionPeerNumberedConfigured (%d)", index + 1)
             sections.append(DiagnosticsSection(title: title, rows: rows))
         }
         return sections
@@ -925,7 +942,12 @@ final class ConnectionDiagnosticsModel {
     // MARK: - Plain-text export
 
     /// A copy/paste friendly rendering of every section plus the redacted UAPI dumps.
+    /// Always in English, whatever the app's language: it is meant to be sent to whoever is helping.
     func plainTextReport() -> String {
+        return withEnglishText { englishReport() }
+    }
+
+    private func englishReport() -> String {
         var lines: [String] = []
         lines.append("WGnext Connection Details")
         lines.append("Generated: \(FormattingHelpers.prettyDateTime(Date()))")
