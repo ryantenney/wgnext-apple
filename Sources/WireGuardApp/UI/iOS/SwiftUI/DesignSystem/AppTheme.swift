@@ -64,10 +64,10 @@ enum AppAccent: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .purple: return "Purple"
-        case .blue: return "Blue"
-        case .green: return "Green"
-        case .orange: return "Orange"
+        case .purple: return tr("accentColorPurple")
+        case .blue: return tr("accentColorBlue")
+        case .green: return tr("accentColorGreen")
+        case .orange: return tr("accentColorOrange")
         }
     }
 }
@@ -100,9 +100,9 @@ enum AppAppearance: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .system: return "System"
-        case .light: return "Light"
-        case .dark: return "Dark"
+        case .system: return tr("appearanceSystem")
+        case .light: return tr("appearanceLight")
+        case .dark: return tr("appearanceDark")
         }
     }
 }

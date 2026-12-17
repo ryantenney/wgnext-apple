@@ -93,19 +93,19 @@ class FailoverGroupEditViewController: NSViewController {
 
     let trafficTimeoutRow: EditableKeyValueRow = {
         let row = EditableKeyValueRow()
-        row.key = tr(format: "macFieldKey (%@)", "Traffic Timeout (s)")
+        row.key = tr(format: "macFieldKey (%@)", tr("macFailoverGroupFieldTrafficTimeoutSeconds"))
         return row
     }()
 
     let healthCheckIntervalRow: EditableKeyValueRow = {
         let row = EditableKeyValueRow()
-        row.key = tr(format: "macFieldKey (%@)", "Health Check (s)")
+        row.key = tr(format: "macFieldKey (%@)", tr("macFailoverGroupFieldHealthCheckSeconds"))
         return row
     }()
 
     let failbackProbeIntervalRow: EditableKeyValueRow = {
         let row = EditableKeyValueRow()
-        row.key = tr(format: "macFieldKey (%@)", "Failback Probe (s)")
+        row.key = tr(format: "macFieldKey (%@)", tr("macFailoverGroupFieldFailbackProbeSeconds"))
         return row
     }()
 
@@ -172,13 +172,13 @@ class FailoverGroupEditViewController: NSViewController {
 
     let confirmationTimeoutRow: EditableKeyValueRow = {
         let row = EditableKeyValueRow()
-        row.key = tr(format: "macFieldKey (%@)", "Confirm Timeout (s)")
+        row.key = tr(format: "macFieldKey (%@)", tr("macFailoverGroupFieldConfirmationTimeoutSeconds"))
         return row
     }()
 
     let linkDownHoldTimeRow: EditableKeyValueRow = {
         let row = EditableKeyValueRow()
-        row.key = tr(format: "macFieldKey (%@)", "Link-Down Hold (s)")
+        row.key = tr(format: "macFieldKey (%@)", tr("macFailoverGroupFieldLinkDownHoldSeconds"))
         row.valueLabel.toolTip = tr("macFailoverGroupLinkDownHoldTooltip")
         return row
     }()
@@ -199,7 +199,7 @@ class FailoverGroupEditViewController: NSViewController {
 
     let pathChangeGraceRow: EditableKeyValueRow = {
         let row = EditableKeyValueRow()
-        row.key = tr(format: "macFieldKey (%@)", "Path Change Grace (s)")
+        row.key = tr(format: "macFieldKey (%@)", tr("macFailoverGroupFieldPathChangeGraceSeconds"))
         return row
     }()
 
@@ -210,7 +210,7 @@ class FailoverGroupEditViewController: NSViewController {
 
     let persistentKeepaliveValueRow: EditableKeyValueRow = {
         let row = EditableKeyValueRow()
-        row.key = tr(format: "macFieldKey (%@)", "Keepalive (s)")
+        row.key = tr(format: "macFieldKey (%@)", tr("macFailoverGroupFieldKeepaliveSeconds"))
         return row
     }()
 

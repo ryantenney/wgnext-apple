@@ -55,7 +55,7 @@ struct TunnelDetailView: View {
         .onReceive(node.$runtimeConfiguration) { _ in
             discoveredIP = IPDiscoverySettings.discoveredIP
         }
-        .alert("Delete \(node.name)?", isPresented: $showDeleteConfirmation) {
+        .alert(tr(format: "tunnelDetailDeleteTitle (%@)", node.name), isPresented: $showDeleteConfirmation) {
             Button(tr("actionCancel"), role: .cancel) {}
             Button(tr("actionDelete"), role: .destructive) { router.delete(node) }
         } message: {

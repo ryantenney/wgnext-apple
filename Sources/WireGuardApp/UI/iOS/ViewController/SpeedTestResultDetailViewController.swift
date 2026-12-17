@@ -68,7 +68,7 @@ class SpeedTestResultDetailViewController: UITableViewController {
         if let serverCongestionControl = result.serverCongestionControl {
             rows.append((tr("speedTestResultFieldCongestionControl"), serverCongestionControl))
         }
-        rows.append((tr("speedTestResultFieldNetworkType"), result.networkType ?? tr("speedTestResultValueUnknown")))
+        rows.append((tr("speedTestResultFieldNetworkType"), result.networkTypeDescription ?? tr("speedTestResultValueUnknown")))
         if let ssid = result.wifiSSID {
             rows.append((tr("speedTestResultFieldWifiSSID"), ssid))
         }

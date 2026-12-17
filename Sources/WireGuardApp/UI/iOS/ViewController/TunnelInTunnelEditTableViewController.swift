@@ -80,19 +80,19 @@ class TunnelInTunnelEditTableViewController: UITableViewController {
     @objc private func saveTapped() {
         let trimmedName = groupName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else {
-            showError("Please enter a name for the tunnel-in-tunnel group.")
+            showError(tr("titGroupErrorNameRequired"))
             return
         }
         guard !outerTunnelName.isEmpty else {
-            showError("Please select an outer tunnel.")
+            showError(tr("titGroupErrorOuterRequired"))
             return
         }
         guard !innerTunnelName.isEmpty else {
-            showError("Please select an inner tunnel.")
+            showError(tr("titGroupErrorInnerRequired"))
             return
         }
         guard outerTunnelName != innerTunnelName else {
-            showError("Outer and inner tunnels must be different.")
+            showError(tr("macTiTGroupErrorSameTunnel"))
             return
         }
 
@@ -286,7 +286,7 @@ class TunnelInTunnelEditTableViewController: UITableViewController {
     private func presentTunnelPicker(excluding: String, onSelection: @escaping (String) -> Void) {
         let tunnels = availableTunnelNames.filter { $0 != excluding }
         guard !tunnels.isEmpty else {
-            showError("No available tunnels.")
+            showError(tr("titGroupErrorNoTunnels"))
             return
         }
 

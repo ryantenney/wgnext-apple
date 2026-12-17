@@ -46,8 +46,8 @@ class TunnelsListTableViewController: NSViewController {
         let menu = NSMenu()
         menu.addItem(imageItem)
         menu.addItem(withTitle: tr("macMenuAddEmptyTunnel"), action: #selector(handleAddEmptyTunnelAction), keyEquivalent: "n")
-        menu.addItem(withTitle: "Create Failover Group", action: #selector(handleAddFailoverGroupAction), keyEquivalent: "")
-        menu.addItem(withTitle: "Create Tunnel-in-Tunnel", action: #selector(handleAddTiTGroupAction), keyEquivalent: "")
+        menu.addItem(withTitle: tr("tunnelsListCreateFailoverGroup"), action: #selector(handleAddFailoverGroupAction), keyEquivalent: "")
+        menu.addItem(withTitle: tr("tunnelsListCreateTiTGroup"), action: #selector(handleAddTiTGroupAction), keyEquivalent: "")
         menu.addItem(withTitle: tr("macMenuImportTunnels"), action: #selector(handleImportTunnelAction), keyEquivalent: "o")
         menu.autoenablesItems = false
 
@@ -215,8 +215,8 @@ class TunnelsListTableViewController: NSViewController {
             let groupIndex = failoverIndices.first!
             let groupTunnel = tunnelsManager.failoverGroup(at: groupIndex)
             let alert = DeleteTunnelsConfirmationAlert()
-            alert.messageText = "Are you sure you want to delete the failover group '\(groupTunnel.name)'?"
-            alert.informativeText = "This won't delete the individual tunnels."
+            alert.messageText = tr(format: "macDeleteFailoverGroupAlertMessage (%@)", groupTunnel.name)
+            alert.informativeText = tr("macDeleteGroupAlertInfo")
             alert.onDeleteClicked = { [weak self] completion in
                 guard let self = self else { return }
                 self.tunnelsManager.removeFailoverGroup(tunnel: groupTunnel) { error in
@@ -235,8 +235,8 @@ class TunnelsListTableViewController: NSViewController {
             let titIndex = titIndices.first!
             let groupTunnel = tunnelsManager.titGroup(at: titIndex)
             let alert = DeleteTunnelsConfirmationAlert()
-            alert.messageText = "Are you sure you want to delete the tunnel-in-tunnel group '\(groupTunnel.name)'?"
-            alert.informativeText = "This won't delete the individual tunnels."
+            alert.messageText = tr(format: "macDeleteTiTGroupAlertMessage (%@)", groupTunnel.name)
+            alert.informativeText = tr("macDeleteGroupAlertInfo")
             alert.onDeleteClicked = { [weak self] completion in
                 guard let self = self else { return }
                 self.tunnelsManager.removeTiTGroup(tunnel: groupTunnel) { error in

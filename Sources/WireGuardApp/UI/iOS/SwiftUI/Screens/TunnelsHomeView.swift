@@ -84,16 +84,16 @@ struct TunnelsHomeView: View {
     @ViewBuilder private var groupSection: some View {
         if let group = group {
             if isManualOverride {
-                section("Failover Group") { PausedGroupCard(group: group) }
+                section(tr("tunnelsHomeSectionFailoverGroup")) { PausedGroupCard(group: group) }
             } else {
-                section("Priority Order") { PriorityOrderCard(group: group) }
+                section(tr("failoverViewSectionPriorityOrder")) { PriorityOrderCard(group: group) }
             }
         }
     }
 
     @ViewBuilder private var titSection: some View {
         if !store.titGroups.isEmpty {
-            section("Tunnel-in-Tunnel") {
+            section(tr("tunnelsListSectionTiTGroups")) {
                 GroupedCard {
                     ForEach(Array(store.titGroups.enumerated()), id: \.element.id) { index, node in
                         if index > 0 { RowDivider() }

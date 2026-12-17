@@ -62,7 +62,7 @@ struct SettingsView: View {
     // MARK: - Appearance
 
     private var appearanceSection: some View {
-        section("Appearance") {
+        section(tr("settingsViewSectionAppearance")) {
             GroupedCard {
                 Menu {
                     ForEach(AppAppearance.allCases) { option in
@@ -95,7 +95,7 @@ struct SettingsView: View {
     // MARK: - Failover defaults
 
     private var failoverDefaultsSection: some View {
-        section("Failover Defaults") {
+        section(tr("settingsViewSectionFailoverDefaults")) {
             GroupedCard {
                 ToggleRow(title: tr("failoverViewToggleBackgroundProbes"),
                           isOn: Binding(
@@ -120,7 +120,7 @@ struct SettingsView: View {
     // MARK: - Notifications
 
     private var notificationsSection: some View {
-        section("Notifications") {
+        section(tr("settingsSectionTitleNotifications")) {
             GroupedCard {
                 ToggleRow(title: tr("settingsViewNotifyOnDisconnect"),
                           isOn: Binding(
@@ -205,7 +205,7 @@ struct SettingsView: View {
     // MARK: - Data & logs
 
     private var dataAndLogsSection: some View {
-        section("Data & Logs") {
+        section(tr("settingsViewSectionDataAndLogs")) {
             GroupedCard {
                 DisclosureRow(title: tr("settingsViewExportTunnels"), value: ".zip") { router.exportAllConfigurations() }
                 RowDivider()
@@ -225,7 +225,7 @@ struct SettingsView: View {
     // MARK: - About
 
     private var aboutSection: some View {
-        section("About") {
+        section(tr("settingsSectionTitleAbout")) {
             GroupedCard {
                 KeyValueRow(key: tr("settingsViewVersion"), value: appVersion)
                 RowDivider()

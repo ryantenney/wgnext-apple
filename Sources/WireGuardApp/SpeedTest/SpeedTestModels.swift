@@ -166,6 +166,16 @@ struct SpeedTestResult: Codable {
         return "\(downloadRetransmits) (\(rate))"
     }
 
+    /// `networkType` is saved as English text; this is the version to show.
+    var networkTypeDescription: String? {
+        switch networkType {
+        case "Wi-Fi": return tr("tunnelOnDemandWiFi")
+        case "Cellular": return tr("tunnelOnDemandCellular")
+        case "Wired": return tr("speedTestNetworkTypeWired")
+        default: return networkType
+        }
+    }
+
     var summaryLine: String {
         var parts = [String]()
         if let downloadMbps = downloadMbps {
@@ -180,7 +190,7 @@ struct SpeedTestResult: Codable {
     /// Date, server, network and tunnel on one line, for list rows.
     func detailLine(dateFormatter: DateFormatter) -> String {
         var parts = [dateFormatter.string(from: date), serverName]
-        if let networkType = networkType {
+        if let networkType = networkTypeDescription {
             parts.append(networkType)
         }
         if let activeTunnelName = activeTunnelName {

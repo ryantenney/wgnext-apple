@@ -16,9 +16,9 @@ enum FailoverSensitivity: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .patient: return "Patient"
-        case .balanced: return "Balanced"
-        case .fast: return "Fast"
+        case .patient: return tr("failoverSensitivityPatient")
+        case .balanced: return tr("failoverSensitivityBalanced")
+        case .fast: return tr("failoverSensitivityFast")
         }
     }
 

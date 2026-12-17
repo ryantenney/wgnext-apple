@@ -34,10 +34,10 @@ enum TunnelsManagerError: WireGuardAppError {
             return (tr("alertCannotRemoveTunnelInFailoverGroupTitle"),
                     tr(format: "alertCannotRemoveTunnelInFailoverGroupMessage (%@)", groupNames))
         case .tunnelIsPartOfTiTGroup(let groupNames):
-            return ("Cannot delete tunnel",
-                    "This tunnel is used by the tunnel-in-tunnel group(s): \(groupNames). Remove it from the group(s) first.")
+            return (tr("alertCannotRemoveTunnelInTiTGroupTitle"),
+                    tr(format: "alertCannotRemoveTunnelInTiTGroupMessage (%@)", groupNames))
         case .groupConfigurationInvalid(let groupName):
-            return ("Cannot save group", "The group '\(groupName)' references tunnels that no longer exist or could not be loaded.")
+            return (tr("alertGroupConfigurationInvalidTitle"), tr(format: "alertGroupConfigurationInvalidMessage (%@)", groupName))
         case .proFeatureLocked(let feature):
             return (tr("alertProRequiredTitle"), tr(format: "alertProRequiredMessage (%@)", feature.title))
         }

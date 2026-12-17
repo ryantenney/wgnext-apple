@@ -64,7 +64,7 @@ class EndpointLocationsViewController: UITableViewController {
         case .myLocation:
             return tr("mapHomeMyLocationTitle")
         case .tunnels:
-            return tunnelsManager.numberOfTunnels() > 0 ? "Tunnel Endpoints" : nil
+            return tunnelsManager.numberOfTunnels() > 0 ? tr("mapHomeEndpointsTitle") : nil
         case nil:
             return nil
         }
@@ -76,7 +76,7 @@ class EndpointLocationsViewController: UITableViewController {
             return tr("mapHomeMyLocationFooter")
         case .tunnels:
             return tunnelsManager.numberOfTunnels() > 0
-                ? "Assign each tunnel the city of its WireGuard endpoint to place it on the map."
+                ? tr("mapHomeEndpointsFooter")
                 : nil
         case nil:
             return nil

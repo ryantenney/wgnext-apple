@@ -25,13 +25,13 @@ struct TunnelInTunnelGroupConfig {
         var alertText: AlertText {
             switch self {
             case .invalidLine(let line):
-                return ("Invalid line", "Could not parse line: \(line)")
+                return (tr("groupConfigErrorInvalidLineTitle"), tr(format: "groupConfigErrorInvalidLineMessage (%@)", line))
             case .noGroupSection:
-                return ("Missing section", "Tunnel-in-tunnel config must contain a [TunnelInTunnel] section.")
+                return (tr("groupConfigErrorMissingSectionTitle"), tr("groupConfigErrorMissingTiTSectionMessage"))
             case .missingOuterTunnel:
-                return ("Missing outer tunnel", "Tunnel-in-tunnel config must specify an OuterTunnel.")
+                return (tr("groupConfigErrorMissingOuterTitle"), tr("groupConfigErrorMissingOuterMessage"))
             case .missingInnerTunnel:
-                return ("Missing inner tunnel", "Tunnel-in-tunnel config must specify an InnerTunnel.")
+                return (tr("groupConfigErrorMissingInnerTitle"), tr("groupConfigErrorMissingInnerMessage"))
             }
         }
     }

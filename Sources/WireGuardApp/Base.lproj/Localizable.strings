@@ -1307,3 +1307,97 @@
 "onboardingAddTunnelLater" = "I’ll Do This Later";
 
 "settingsViewSetupGuide" = "Setup guide";
+
+// Errors
+
+"alertCannotRemoveTunnelInTiTGroupTitle" = "Cannot delete tunnel";
+"alertCannotRemoveTunnelInTiTGroupMessage (%@)" = "This tunnel is used by the tunnel-in-tunnel group(s): %@. Remove it from the group(s) first.";
+"alertGroupConfigurationInvalidTitle" = "Cannot save group";
+"alertGroupConfigurationInvalidMessage (%@)" = "The group '%@' references tunnels that no longer exist or could not be loaded.";
+
+// Group configuration text: parse errors. Words in [brackets], OuterTunnel and InnerTunnel are literal syntax
+
+"groupConfigErrorInvalidLineTitle" = "Invalid line";
+"groupConfigErrorInvalidLineMessage (%@)" = "Could not parse line: %@";
+"groupConfigErrorMissingSectionTitle" = "Missing section";
+"groupConfigErrorNoConnectionsTitle" = "No connections";
+"groupConfigErrorNoConnectionsMessage" = "Failover group must contain at least two [Connection] sections.";
+"groupConfigErrorMissingFailoverSectionMessage" = "Failover group config must contain a [FailoverGroup] section.";
+"groupConfigErrorInvalidValueTitle" = "Invalid value";
+"groupConfigErrorInvalidValueMessage (%1$@ for %2$@)" = "Invalid value '%1$@' for key '%2$@'.";
+"groupConfigErrorMissingTiTSectionMessage" = "Tunnel-in-tunnel config must contain a [TunnelInTunnel] section.";
+"groupConfigErrorMissingOuterTitle" = "Missing outer tunnel";
+"groupConfigErrorMissingOuterMessage" = "Tunnel-in-tunnel config must specify an OuterTunnel.";
+"groupConfigErrorMissingInnerTitle" = "Missing inner tunnel";
+"groupConfigErrorMissingInnerMessage" = "Tunnel-in-tunnel config must specify an InnerTunnel.";
+
+// Group editors (iOS)
+
+"failoverGroupErrorNameRequired" = "Please enter a name for the failover group.";
+"titGroupErrorNameRequired" = "Please enter a name for the tunnel-in-tunnel group.";
+"titGroupErrorOuterRequired" = "Please select an outer tunnel.";
+"titGroupErrorInnerRequired" = "Please select an inner tunnel.";
+"titGroupErrorNoTunnels" = "No available tunnels.";
+
+// Speed test: error details, inserted into the speedTestError… messages above
+
+"speedTestErrorDetailNoData" = "The test ended before any data was measured";
+"speedTestErrorDetailHTTPStatus (%d)" = "Server returned HTTP %d";
+"speedTestErrorDetailHostNotFound" = "The server's hostname could not be resolved";
+"speedTestErrorDetailServerClosed" = "The server closed the connection";
+"speedTestErrorDetailServerError" = "Server reported an error";
+"speedTestErrorDetailEncodeParameters" = "Could not encode parameters";
+"speedTestErrorDetailEncodeResults" = "Could not encode results";
+"speedTestErrorDetailReadResults" = "Failed to read results length";
+
+// Speed test: network type of a saved result
+
+"speedTestNetworkTypeWired" = "Wired";
+
+// Map Home: card
+
+"mapHomeActionConnect" = "Connect";
+"mapHomeActionDisconnect" = "Disconnect";
+"mapHomeActionDisconnecting" = "Disconnecting…";
+"mapHomeDetailVia (%@)" = "via %@";
+"mapHomeDetailSpareReady" = "spare ready";
+"mapHomeDetailFailoverConnections (%d)" = "Failover · %d connections";
+"mapHomeDetailViaChain (%1$@ to %2$@)" = "via %1$@ → %2$@";
+"mapHomeDetailNoLocation" = "No location set";
+"mapHomeEndpointsTitle" = "Tunnel Endpoints";
+"mapHomeEndpointsFooter" = "Assign each tunnel the city of its WireGuard endpoint to place it on the map.";
+
+// Settings and tunnels home
+
+"settingsViewSectionAppearance" = "Appearance";
+"settingsViewSectionFailoverDefaults" = "Failover Defaults";
+"settingsViewSectionDataAndLogs" = "Data & Logs";
+"tunnelsHomeSectionFailoverGroup" = "Failover Group";
+"tunnelDetailDeleteTitle (%@)" = "Delete %@?";
+
+// Accent colors, themes and failover sensitivity
+
+"accentColorPurple" = "Purple";
+"accentColorBlue" = "Blue";
+"accentColorGreen" = "Green";
+"accentColorOrange" = "Orange";
+"appearanceSystem" = "System";
+"appearanceLight" = "Light";
+"appearanceDark" = "Dark";
+"failoverSensitivityPatient" = "Patient";
+"failoverSensitivityBalanced" = "Balanced";
+"failoverSensitivityFast" = "Fast";
+
+// macOS
+
+"macFailoverGroupFieldTrafficTimeoutSeconds" = "Traffic Timeout (s)";
+"macFailoverGroupFieldHealthCheckSeconds" = "Health Check (s)";
+"macFailoverGroupFieldFailbackProbeSeconds" = "Failback Probe (s)";
+"macFailoverGroupFieldConfirmationTimeoutSeconds" = "Confirm Timeout (s)";
+"macFailoverGroupFieldLinkDownHoldSeconds" = "Link-Down Hold (s)";
+"macFailoverGroupFieldPathChangeGraceSeconds" = "Path Change Grace (s)";
+"macFailoverGroupFieldKeepaliveSeconds" = "Keepalive (s)";
+"macDeleteFailoverGroupAlertMessage (%@)" = "Are you sure you want to delete the failover group '%@'?";
+"macDeleteTiTGroupAlertMessage (%@)" = "Are you sure you want to delete the tunnel-in-tunnel group '%@'?";
+"macDeleteGroupAlertInfo" = "This won't delete the individual tunnels.";
+"macMenuTunnelOnDemand (%@)" = "%@ (On-Demand)";
