@@ -367,7 +367,7 @@
 "macAlertNameIsEmpty" = "名称必填";
 "macAlertDuplicateName (%@)" = "另一个同名的隧道 \"%@\" 已存在。";
 
-"macAlertInvalidLine (%@)" = "无效的行: \"%s\"\n";
+"macAlertInvalidLine (%@)" = "无效的行: \"%@\"";
 
 "macAlertNoInterface" = "配置必须有一个“接口”段落。";
 "macAlertMultipleInterfaces" = "配置只能有一个“接口”段落。";
@@ -408,7 +408,7 @@
 "macConfirmAndQuitAlertMessage" = "您想要关闭隧道管理器还是完全退出 WGnext？";
 "macConfirmAndQuitAlertInfo" = "如果您关闭了隧道管理器，可继续从菜单栏图标使用 WGnext 。";
 "macConfirmAndQuitInfoWithActiveTunnel (%@)" = "如果您关闭了隧道管理器，可继续从菜单栏图标使用 WGnext 。\n\n请注意，如果您完全退出 WGnext ，当前活动的隧道('%@')将仍然有效，直到您从此应用程序或通过系统偏好设置中的网络面板停用。";
-"macConfirmAndQuitAlertQuitWGnext" = "退出 WGnext";
+"macConfirmAndQuitAlertQuitWireGuard" = "退出 WGnext";
 "macConfirmAndQuitAlertCloseWindow" = "关闭隧道管理器";
 
 "macAppExitingWithActiveTunnelMessage" = "WGnext 正在退出，且还有一个激活的隧道。";
