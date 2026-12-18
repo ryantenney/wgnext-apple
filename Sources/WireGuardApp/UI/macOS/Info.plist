@@ -31,7 +31,7 @@
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2018-2023 WireGuard LLC. All Rights Reserved. Portions Copyright © 2026 Ryan Tenney.</string>
 	<key>NSPrincipalClass</key>
-	<string>WireGuard.Application</string>
+	<string>$(PRODUCT_MODULE_NAME).Application</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
 	<key>app.wgnext.macos.app_group_id</key>
