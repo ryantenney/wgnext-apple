@@ -1,5 +1,6 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND GPL-3.0-or-later
 // Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
+// Portions Copyright © 2026 Ryan Tenney.
 
 import UIKit
 
@@ -36,6 +37,13 @@ class KeyValueCell: UITableViewCell {
     }()
 
     var copyableGesture = true
+
+    /// The value is a private or preshared key: copying it keeps it on this
+    /// device and lets it expire (`SecretPasteboard`).
+    var isValueSecret: Bool {
+        get { return (valueTextField as? KeyValueCellTextField)?.isSecret ?? false }
+        set { (valueTextField as? KeyValueCellTextField)?.isSecret = newValue }
+    }
 
     var key: String {
         get { return keyLabel.text ?? "" }
@@ -176,12 +184,17 @@ class KeyValueCell: UITableViewCell {
     }
 
     override func copy(_ sender: Any?) {
-        UIPasteboard.general.string = valueTextField.text
+        if isValueSecret {
+            SecretPasteboard.copy(valueTextField.text ?? "")
+        } else {
+            UIPasteboard.general.string = valueTextField.text
+        }
     }
 
     override func prepareForReuse() {
         super.prepareForReuse()
         copyableGesture = true
+        isValueSecret = false
         placeholderText = ""
         isValueValid = true
         keyboardType = .default
@@ -218,6 +231,32 @@ extension KeyValueCell: UITextFieldDelegate {
 }
 
 class KeyValueCellTextField: UITextField {
+    var isSecret = false
+
+    override func copy(_ sender: Any?) {
+        guard isSecret, let range = selectedTextRange, let selected = text(in: range), !selected.isEmpty else {
+            super.copy(sender)
+            return
+        }
+        SecretPasteboard.copy(selected)
+    }
+
+    override func cut(_ sender: Any?) {
+        guard isSecret, let range = selectedTextRange, let selected = text(in: range), !selected.isEmpty else {
+            super.cut(sender)
+            return
+        }
+        SecretPasteboard.copy(selected)
+        // Ask the delegate as typing would, so live previews (the public key
+        // worked out from a private key) see the change.
+        let location = offset(from: beginningOfDocument, to: range.start)
+        let length = offset(from: range.start, to: range.end)
+        let nsRange = NSRange(location: location, length: length)
+        if delegate?.textField?(self, shouldChangeCharactersIn: nsRange, replacementString: "") ?? true {
+            replace(range, withText: "")
+        }
+    }
+
     override func placeholderRect(forBounds bounds: CGRect) -> CGRect {
         // UIKit renders the placeholder label 0.5pt higher
         return super.placeholderRect(forBounds: bounds).integral.offsetBy(dx: 0, dy: -0.5)

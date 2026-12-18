@@ -84,10 +84,8 @@ class SettingsTableViewController: UITableViewController {
         PrivateDataConfirmation.confirmAccess(to: tr("iosExportPrivateData")) { [weak self] in
             guard let self = self else { return }
             guard let tunnelsManager = self.tunnelsManager else { return }
-            guard let destinationDir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
-
-            let destinationURL = destinationDir.appendingPathComponent("wireguard-export.zip")
-            _ = FileManager.deleteFile(at: destinationURL)
+            guard let folder = SensitiveExport.makeFolder() else { return }
+            let destinationURL = folder.appendingPathComponent("wireguard-export.zip")
 
             let count = tunnelsManager.numberOfTunnels()
             let tunnelConfigurations = (0 ..< count).compactMap { tunnelsManager.tunnel(at: $0).tunnelConfiguration }
@@ -118,12 +116,12 @@ class SettingsTableViewController: UITableViewController {
 
             ZipExporter.exportConfigFiles(tunnelConfigurations: tunnelConfigurations, failoverGroups: failoverGroups, tunnelInTunnelGroups: tunnelInTunnelGroups, to: destinationURL) { [weak self] error in
                 if let error = error {
+                    try? FileManager.default.removeItem(at: folder)
                     ErrorPresenter.showErrorAlert(error: error, from: self)
                     return
                 }
 
-                let fileExportVC = UIDocumentPickerViewController(url: destinationURL, in: .exportToService)
-                self?.present(fileExportVC, animated: true, completion: nil)
+                self?.present(SensitiveExport.picker(exporting: destinationURL, in: folder), animated: true, completion: nil)
             }
         }
     }

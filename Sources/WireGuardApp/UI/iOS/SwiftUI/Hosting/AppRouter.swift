@@ -193,6 +193,7 @@ final class AppRouter: NSObject, ObservableObject {
 
     func pasteFromClipboard() {
         guard let manager = manager else { return }
+        let changeCount = UIPasteboard.general.changeCount
         guard let text = UIPasteboard.general.string, !text.isEmpty else {
             showSimpleError(title: tr("alertBadConfigImportTitle"),
                             message: tr("addTunnelClipboardInvalidMessage"))
@@ -202,7 +203,11 @@ final class AppRouter: NSObject, ObservableObject {
             let config = try TunnelConfiguration(fromWgQuickConfig: text, called: "Imported")
             dismissPresented {
                 manager.add(tunnelConfiguration: config) { [weak self] result in
-                    if case .failure(let error) = result {
+                    switch result {
+                    case .success:
+                        // The text holds a private key, and it is saved now.
+                        SecretPasteboard.clear(ifUnchangedSince: changeCount)
+                    case .failure(let error):
                         self?.showError(error)
                     }
                 }
@@ -401,12 +406,16 @@ final class AppRouter: NSObject, ObservableObject {
 
     // MARK: - Detail actions
 
+    /// The editor shows the private key and any preshared keys, so it asks
+    /// for Face ID, Touch ID or the passcode first.
     func editTunnel(_ node: TunnelNode) {
         guard let manager = manager else { return }
-        let editVC = TunnelEditTableViewController(tunnelsManager: manager, tunnel: node.container)
-        let editNC = UINavigationController(rootViewController: editVC)
-        editNC.modalPresentationStyle = .fullScreen
-        present(editNC)
+        PrivateDataConfirmation.confirmAccess(to: tr("iosViewPrivateData")) { [weak self] in
+            let editVC = TunnelEditTableViewController(tunnelsManager: manager, tunnel: node.container)
+            let editNC = UINavigationController(rootViewController: editVC)
+            editNC.modalPresentationStyle = .fullScreen
+            self?.present(editNC)
+        }
     }
 
     func editFailoverGroup(_ node: TunnelNode) {
@@ -435,15 +444,16 @@ final class AppRouter: NSObject, ObservableObject {
         guard let configuration = node.container.tunnelConfiguration else { return }
         PrivateDataConfirmation.confirmAccess(to: tr("iosExportPrivateData")) { [weak self] in
             let contents = configuration.asWgQuickConfig()
-            let fileName = "\(node.name).conf"
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
+            guard let folder = SensitiveExport.makeFolder() else { return }
+            let url = folder.appendingPathComponent("\(node.name).conf")
             do {
                 try contents.write(to: url, atomically: true, encoding: .utf8)
             } catch {
+                wg_log(.error, message: "Export: could not write the configuration: \(error)")
+                try? FileManager.default.removeItem(at: folder)
                 return
             }
-            let exportVC = UIDocumentPickerViewController(forExporting: [url])
-            self?.present(exportVC)
+            self?.present(SensitiveExport.picker(exporting: url, in: folder))
         }
     }
 
@@ -469,9 +479,8 @@ final class AppRouter: NSObject, ObservableObject {
         guard let manager = manager else { return }
         PrivateDataConfirmation.confirmAccess(to: tr("iosExportPrivateData")) { [weak self] in
             guard let self = self else { return }
-            guard let destinationDir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
-            let destinationURL = destinationDir.appendingPathComponent("wireguard-export.zip")
-            _ = FileManager.deleteFile(at: destinationURL)
+            guard let folder = SensitiveExport.makeFolder() else { return }
+            let destinationURL = folder.appendingPathComponent("wireguard-export.zip")
 
             let count = manager.numberOfTunnels()
             let tunnelConfigurations = (0 ..< count).compactMap { manager.tunnel(at: $0).tunnelConfiguration }
@@ -494,11 +503,11 @@ final class AppRouter: NSObject, ObservableObject {
                                           tunnelInTunnelGroups: tunnelInTunnelGroups,
                                           to: destinationURL) { [weak self] error in
                 if let error = error {
+                    try? FileManager.default.removeItem(at: folder)
                     self?.showError(error)
                     return
                 }
-                let exportVC = UIDocumentPickerViewController(url: destinationURL, in: .exportToService)
-                self?.present(exportVC)
+                self?.present(SensitiveExport.picker(exporting: destinationURL, in: folder))
             }
         }
     }

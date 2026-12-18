@@ -330,6 +330,7 @@ The fork is GPL-3.0-or-later over MIT upstream code; `SUBLICENSING` has the full
 - The logo is temporary. App, document and menu bar icons are all generated from `Artwork/python-teal.png`: run `swift scripts/generate-icons.swift` instead of editing the PNGs. The WireGuard logo must not be used; "WireGuard" in UI text refers to the protocol, never to the app
 - Only one VPN tunnel can be active at a time (iOS/macOS system constraint enforced by `TunnelsManager`)
 - Tunnel configs are stored in the system Keychain, not in app-local storage
+- iOS: a file holding keys (an exported .conf or .zip) is written only through `SensitiveExport` (a folder under tmp, removed when the Files picker finishes; leftovers removed at launch), never to Documents, which is backed up. Copying a private or preshared key goes through `SecretPasteboard` (this device only, expires after two minutes); set `isValueSecret` on a `KeyValueCell` that shows one. The editor shows keys, so it is opened behind `PrivateDataConfirmation`
 - The Network Extension runs as a separate process from the main app
 - IPC between app and extension uses `NETunnelProviderSession.sendProviderMessage()`
 - On iOS, adding a new tunnel config can cause the system to deactivate the current tunnel (worked around with reactivation hack in `TunnelsManager.add()`)

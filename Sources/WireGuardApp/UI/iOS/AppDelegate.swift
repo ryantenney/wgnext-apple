@@ -23,6 +23,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         Logger.configureGlobal(tagged: "APP", withFilePath: FileManager.logFileURL?.path)
 
         SpotlightIndexer.indexAppIfNeeded()
+        SensitiveExport.removeLeftovers()
 
         // Store builds only; a no-op without the STORE_GATING condition.
         ProEntitlement.shared.start()
