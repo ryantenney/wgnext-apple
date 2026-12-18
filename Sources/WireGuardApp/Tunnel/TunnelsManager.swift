@@ -403,6 +403,14 @@ class TunnelsManager {
             tunnel.onDeactivated = nil
         }
 
+        // Everything below changes the manager in memory before saving it, so a
+        // failed save puts it back. The old keychain item is deleted only once
+        // the system has saved the new one: deleting it first left the stored
+        // configuration pointing at nothing when the save failed.
+        let snapshot = tunnelProviderManager.snapshot()
+        var replacedReference: Data?
+        var createdReference: Data?
+
         let oldName = tunnelProviderManager.localizedDescription ?? ""
         let isNameChanged = tunnelName != oldName
         if isNameChanged {
@@ -418,7 +426,20 @@ class TunnelsManager {
         var isTunnelConfigurationChanged = false
         let savedTunnelConfiguration = tunnelProviderManager.tunnelConfiguration
         if savedTunnelConfiguration != tunnelConfiguration {
-            tunnelProviderManager.setTunnelConfiguration(tunnelConfiguration)
+            replacedReference = snapshot.protocolConfiguration?.passwordReference
+            tunnelProviderManager.setTunnelConfiguration(tunnelConfiguration, deletingPreviousReference: false)
+            createdReference = tunnelProviderManager.protocolConfiguration?.passwordReference
+            guard createdReference != nil else {
+                // The keychain refused the new item, which leaves no protocol
+                // to save. Fail here rather than save a tunnel without one.
+                wg_log(.error, staticMessage: "Modify: Could not store the configuration in the keychain")
+                tunnelProviderManager.restore(snapshot)
+                if isNameChanged {
+                    tunnel.name = oldName
+                }
+                completionHandler(TunnelsManagerError.systemErrorOnModifyTunnel(systemError: NEVPNError(.configurationReadWriteFailed)))
+                return
+            }
             isTunnelConfigurationChanged = !(savedTunnelConfiguration?.isEqualIgnoringOnDemandRules(tunnelConfiguration) ?? false)
         }
         tunnelProviderManager.isEnabled = true
@@ -435,10 +456,19 @@ class TunnelsManager {
 
         tunnelProviderManager.saveToPreferences { [weak self] error in
             if let error = error {
-                // TODO: the passwordReference for the old one has already been removed at this point and we can't easily roll back!
                 wg_log(.error, message: "Modify: Saving configuration failed: \(error)")
+                if let createdReference = createdReference {
+                    Keychain.deleteReference(called: createdReference)
+                }
+                tunnelProviderManager.restore(snapshot)
+                if isNameChanged {
+                    tunnel.name = oldName
+                }
                 completionHandler(TunnelsManagerError.systemErrorOnModifyTunnel(systemError: error))
                 return
+            }
+            if let replacedReference = replacedReference, replacedReference != createdReference {
+                Keychain.deleteReference(called: replacedReference)
             }
             guard let self = self else { return }
 
@@ -1221,10 +1251,38 @@ extension NETunnelProviderManager {
         return config
     }
 
-    func setTunnelConfiguration(_ tunnelConfiguration: TunnelConfiguration) {
-        protocolConfiguration = NETunnelProviderProtocol(tunnelConfiguration: tunnelConfiguration, previouslyFrom: protocolConfiguration)
+    func setTunnelConfiguration(_ tunnelConfiguration: TunnelConfiguration, deletingPreviousReference: Bool = true) {
+        protocolConfiguration = NETunnelProviderProtocol(tunnelConfiguration: tunnelConfiguration, previouslyFrom: protocolConfiguration,
+                                                         deletingPreviousReference: deletingPreviousReference)
         localizedDescription = tunnelConfiguration.name
         objc_setAssociatedObject(self, &NETunnelProviderManager.cachedConfigKey, tunnelConfiguration, objc_AssociationPolicy.OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+    }
+
+    /// What `TunnelsManager.modify` changes in memory before saving.
+    struct Snapshot {
+        let protocolConfiguration: NEVPNProtocol?
+        let localizedDescription: String?
+        let isEnabled: Bool
+        let onDemandRules: [NEOnDemandRule]?
+        let isOnDemandEnabled: Bool
+        let cachedConfiguration: TunnelConfiguration?
+    }
+
+    func snapshot() -> Snapshot {
+        return Snapshot(protocolConfiguration: protocolConfiguration, localizedDescription: localizedDescription,
+                        isEnabled: isEnabled, onDemandRules: onDemandRules, isOnDemandEnabled: isOnDemandEnabled,
+                        cachedConfiguration: objc_getAssociatedObject(self, &NETunnelProviderManager.cachedConfigKey) as? TunnelConfiguration)
+    }
+
+    /// Puts back what a failed save changed, so the app shows what the system
+    /// still has.
+    func restore(_ snapshot: Snapshot) {
+        protocolConfiguration = snapshot.protocolConfiguration
+        localizedDescription = snapshot.localizedDescription
+        isEnabled = snapshot.isEnabled
+        onDemandRules = snapshot.onDemandRules
+        isOnDemandEnabled = snapshot.isOnDemandEnabled
+        objc_setAssociatedObject(self, &NETunnelProviderManager.cachedConfigKey, snapshot.cachedConfiguration, objc_AssociationPolicy.OBJC_ASSOCIATION_RETAIN_NONATOMIC)
     }
 
     func isEquivalentTo(_ tunnel: TunnelContainer) -> Bool {

@@ -399,10 +399,13 @@ extension TunnelsManager {
         }
 
         let existingConfig = proto.providerConfiguration
-        guard let buildResult = spec.buildProviderConfiguration(tunnelsManager: self, existing: existingConfig) else {
+        guard var buildResult = spec.buildProviderConfiguration(tunnelsManager: self, existing: existingConfig) else {
             completionHandler(TunnelsManagerError.groupConfigurationInvalid(groupName: spec.name))
             return
         }
+
+        // Undone if the save fails; see modify().
+        let snapshot = tunnelProviderManager.snapshot()
 
         if isNameChanged {
             guard !tunnels.contains(where: { $0.name == spec.name })
@@ -432,9 +435,15 @@ extension TunnelsManager {
                 || (existingConfig?[ProviderConfigurationKeys.titInnerName] as? String) != (buildResult.providerConfiguration[ProviderConfigurationKeys.titInnerName] as? String)
         }
 
-        // Refresh the group's own keychain copy of the source config
+        // Refresh the group's own keychain copy of the source config. The old
+        // copy goes only once the save succeeds; a failed save puts it back.
+        let previousPasswordReference = proto.passwordReference
         if let sourceConfig = spec.sourceConfigString(from: self),
-           let passwordRef = Keychain.makeReference(containing: sourceConfig, called: spec.name, previouslyReferencedBy: proto.passwordReference) {
+           let passwordRef = Keychain.makeReference(containing: sourceConfig, called: spec.name) {
+            buildResult.createdReferences.append(passwordRef)
+            if let previousPasswordReference = previousPasswordReference {
+                buildResult.obsoleteReferences.append(previousPasswordReference)
+            }
             proto.passwordReference = passwordRef
         }
 
@@ -452,6 +461,12 @@ extension TunnelsManager {
             if let error = error {
                 wg_log(.error, message: "\(kind.displayName): failed to save group modification: \(error)")
                 buildResult.discardCreatedReferences()
+                proto.passwordReference = previousPasswordReference
+                proto.providerConfiguration = existingConfig
+                tunnelProviderManager.restore(snapshot)
+                if isNameChanged {
+                    tunnel.name = oldName
+                }
                 completionHandler(TunnelsManagerError.systemErrorOnModifyTunnel(systemError: error))
                 return
             }
@@ -684,14 +699,20 @@ extension TunnelsManager {
 
             // Rebuild member keychain refs through the spec so unresolvable
             // members keep their stored configs instead of going stale silently.
-            guard let buildResult = spec.buildProviderConfiguration(tunnelsManager: self, existing: providerConfig) else {
+            guard var buildResult = spec.buildProviderConfiguration(tunnelsManager: self, existing: providerConfig) else {
                 wg_log(.error, message: "\(kind.logPrefix): could not refresh group '\(groupTunnel.name)' after change to '\(changedTunnelName)'")
                 continue
             }
 
-            // Refresh the group's own keychain copy of the primary/outer config
+            // Refresh the group's own keychain copy of the primary/outer config.
+            // As in modifyGroup, the old copy goes only once the save succeeds.
+            let previousPasswordReference = proto.passwordReference
             if let sourceConfig = spec.sourceConfigString(from: self),
-               let passwordRef = Keychain.makeReference(containing: sourceConfig, called: groupTunnel.name, previouslyReferencedBy: proto.passwordReference) {
+               let passwordRef = Keychain.makeReference(containing: sourceConfig, called: groupTunnel.name) {
+                buildResult.createdReferences.append(passwordRef)
+                if let previousPasswordReference = previousPasswordReference {
+                    buildResult.obsoleteReferences.append(previousPasswordReference)
+                }
                 proto.passwordReference = passwordRef
             }
 
@@ -707,6 +728,8 @@ extension TunnelsManager {
                 if let error = error {
                     wg_log(.error, message: "\(kind.logPrefix): failed to save refreshed group '\(groupTunnel.name)': \(error)")
                     buildResult.discardCreatedReferences()
+                    proto.passwordReference = previousPasswordReference
+                    proto.providerConfiguration = providerConfig
                     return
                 }
                 buildResult.deleteObsoleteReferences()

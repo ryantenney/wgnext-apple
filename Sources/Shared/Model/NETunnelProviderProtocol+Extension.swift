@@ -13,13 +13,16 @@ enum PacketTunnelProviderError: String, Error {
 }
 
 extension NETunnelProviderProtocol {
-    convenience init?(tunnelConfiguration: TunnelConfiguration, previouslyFrom old: NEVPNProtocol? = nil) {
+    /// - Parameter deletingPreviousReference: false keeps `old`'s keychain item,
+    ///   for a caller that deletes it only once the system has saved this one.
+    convenience init?(tunnelConfiguration: TunnelConfiguration, previouslyFrom old: NEVPNProtocol? = nil, deletingPreviousReference: Bool = true) {
         self.init()
 
         guard let name = tunnelConfiguration.name else { return nil }
         guard let appId = Bundle.main.bundleIdentifier else { return nil }
         providerBundleIdentifier = "\(appId).network-extension"
-        passwordReference = Keychain.makeReference(containing: tunnelConfiguration.asWgQuickConfig(), called: name, previouslyReferencedBy: old?.passwordReference)
+        passwordReference = Keychain.makeReference(containing: tunnelConfiguration.asWgQuickConfig(), called: name,
+                                                   previouslyReferencedBy: deletingPreviousReference ? old?.passwordReference : nil)
         if passwordReference == nil {
             return nil
         }
