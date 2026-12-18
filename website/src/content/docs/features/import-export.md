@@ -60,7 +60,10 @@ MTU = 1420
 [Peer]
 PublicKey = <base64-encoded public key>
 PresharedKey = <base64-encoded pre-shared key>
+# PresharedKeyCreated = 2026-12-18
 Endpoint = vpn.example.com:51820
 AllowedIPs = 0.0.0.0/0, ::/0
 PersistentKeepalive = 25
 ```
+
+The `# PresharedKeyCreated` line records the day the pre-shared key was set, so WGnext can show how old it is. WGnext adds it when you add or change a key, and keeps the date from an imported file. It's a comment, so wg-quick and other WireGuard apps ignore it, and a config with one still works everywhere. A config without one works too: WGnext just doesn't know the key's age.

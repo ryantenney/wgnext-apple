@@ -161,6 +161,18 @@ See `DESIGN-on-demand-rules.md`. Repeated `[OnDemand]` sections in the wg-quick 
 - Groups: `OnDemandActivation.rules` (optional, so old payloads decode) replaces the simple settings when non-empty; `TunnelsManager.applyOnDemandActivation` applies it. custom group rules are also recorded under `ProviderConfigurationKeys.groupOnDemandRules`, since the system copy reads back lossily. iOS group editors push the same rule editor as tunnels (`GroupEditShared.swift`, `GroupOnDemandRow`); macOS group editors take `[OnDemand]` sections in a text area (`GroupOnDemandRulesEditor`, parsed by `OnDemandRule.rules(fromWgQuickSections:)`). Members' own sections are ignored inside a group, and the editors say so.
 - iOS rule editor: "Advanced Rules…" in `TunnelEditTableViewController` pushes `OnDemandRuleListEditTableViewController(rules:onChange:)` (tunnel-agnostic, reusable from group editors) and `OnDemandRuleEditTableViewController` (one rule; `EvaluateConnection` read-only). `ActivateOnDemandViewModel.setRules` switches between simple and custom mode using `ActivateOnDemandOption(exactlyMatching:)`; warnings come from `OnDemandRule.unreachableRuleIndices` / `coversEveryNetwork`.
 
+## Pre-Shared Keys
+
+See `DESIGN-preshared-keys.md`. Security features are never Pro: everything here is free, and nothing assumes a particular server.
+
+- `Sources/WireGuardKit/PreSharedKeyDate.swift` — `PeerConfiguration.preSharedKeyCreated`, the day a key was set, kept in wg-quick text as a comment under the key (`# PresharedKeyCreated = 2026-12-18`) so other clients ignore it. A malformed or misplaced comment is ignored, never an import error. Gregorian calendar, start of day in the current time zone
+- Dates are settled only in `TunnelsManager.add` and `modify`, via `PreSharedKeyDate.stamped`: a new or changed key gets today unless the text gives a new date; an unchanged key keeps its date even when an editor drops it; a removed key loses it. The iOS editor rebuilds peers without dates, so never stamp elsewhere
+- The date is left out of `PeerConfiguration`'s `==` and hash, so a date-only change doesn't restart the tunnel or reload a running group; `modify` saves it anyway via `hasSamePreSharedKeyDates(as:)`
+- Read dates from the saved configuration (`TunnelContainer.tunnelConfiguration`), never the runtime one, which comes from UAPI and has none
+- `Sources/WireGuardApp/Tunnel/PreSharedKeyRecords.swift` — app-group notes keyed by interface and peer public keys: "Someone else runs this server" (hides the suggestion) and the first day an undated key was shown (for the rotation reminder)
+- iOS: the tunnel detail always shows the key row, "Set <day>" or "Not set" + "Add", which opens `AddPreSharedKeyView` (`AppRouter.presentAddPreSharedKey`): a key made here with the `wg set` command for the server, or one made on the server, scanned (`QRScanViewController.preSharedKeyHandler`, bare key) or pasted. Saving goes through `modify` with the editor's on-demand handling. A copied key is local-only and expires after two minutes
+- macOS: the detail shows "Set <day>"; no add flow yet
+
 ## Connection Details View
 
 A "nerd view" reachable from every detail screen (tunnel, failover group, tunnel-in-tunnel): iOS pushes

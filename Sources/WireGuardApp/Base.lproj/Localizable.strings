@@ -260,6 +260,9 @@
 "tunnelHandshakeTimestampMinutes mm:ss (%@)" = "%@ minutes";
 
 "tunnelPeerPresharedKeyEnabled" = "enabled";
+"tunnelPeerPreSharedKeySetOn (%@)" = "Set %@";
+"tunnelPeerPreSharedKeyNotSet" = "Not set";
+"tunnelPeerPreSharedKeyAdd" = "Add";
 
 // Error alerts while creating / editing a tunnel configuration
 
@@ -301,6 +304,10 @@
 
 "alertScanQRCodeInvalidQRCodeTitle" = "Invalid QR Code";
 "alertScanQRCodeInvalidQRCodeMessage" = "The scanned QR code is not a valid WireGuard configuration";
+"scanPreSharedKeyViewTitle" = "Scan Preshared Key";
+"scanPreSharedKeyTipText" = "Tip: Show a key with `wg genpsk | qrencode -t ansiutf8`";
+"alertScanPreSharedKeyInvalidTitle" = "Not a Preshared Key";
+"alertScanPreSharedKeyInvalidMessage" = "The scanned QR code doesn’t contain a preshared key.";
 
 "alertScanQRCodeUnreadableQRCodeTitle" = "Invalid Code";
 "alertScanQRCodeUnreadableQRCodeMessage" = "The scanned code could not be read";
@@ -1643,3 +1650,34 @@
 // App version, when the bundle does not say
 
 "appVersionUnknown" = "Unknown";
+
+// Adding a preshared key (iOS)
+
+"preSharedKeySheetTitle" = "Add a Preshared Key";
+"preSharedKeySheetExplainer" = "A preshared key adds a second secret to this connection. It keeps your traffic private even if the public-key cryptography WireGuard uses is broken in future. The server needs the same key.";
+"preSharedKeySheetLimits" = "It doesn’t protect traffic sent before you add it, and it doesn’t hide which device is connecting.";
+"preSharedKeySheetSourceHere" = "Create Here";
+"preSharedKeySheetSourceServer" = "From the Server";
+"preSharedKeySheetNewKeyHeader" = "New key";
+"preSharedKeySheetCopyKey" = "Copy Key";
+"preSharedKeySheetRegenerate" = "New Key";
+"preSharedKeySheetCopied" = "Copied";
+"preSharedKeySheetCopyNote" = "Copying keeps the key on this device and clears it after two minutes.";
+"preSharedKeySheetServerHeader" = "On the server";
+"preSharedKeySheetHereStep" = "Run this on the server, paste the key, then press Control-D. Use the server’s WireGuard interface in place of wg0.";
+"preSharedKeySheetConfigFileStep" = "Also add the key to this device’s [Peer] section in the server’s config file, as PresharedKey, so it’s still set after a restart.";
+"preSharedKeySheetCopyCommand" = "Copy Command";
+"preSharedKeySheetRouterPasteNote" = "On a router or a VPN service’s website, paste the key into this device’s preshared key field instead.";
+"preSharedKeySheetServerCreateStep" = "Run this on the server to create a key and show it as a QR code:";
+"preSharedKeySheetServerApplyStep" = "Then set it for this device. Use the server’s WireGuard interface in place of wg0:";
+"preSharedKeySheetRouterCopyNote" = "On a router or a VPN service’s website, copy the preshared key it shows for this device.";
+"preSharedKeySheetReceivedHeader" = "The server’s key";
+"preSharedKeySheetScan" = "Scan QR Code";
+"preSharedKeySheetPastePlaceholder" = "Or paste the key here";
+"preSharedKeySheetInvalidKey" = "That isn’t a valid key. A key is 44 characters long and ends with “=”.";
+"preSharedKeySheetKeyReady" = "Key ready to save.";
+"preSharedKeySheetSaveNote" = "Set the key on the server before saving. If this tunnel is connected, saving restarts it, and it reconnects only once both ends have the same key.";
+"preSharedKeySheetSave" = "Save Key";
+"preSharedKeySheetSomeoneElse" = "Someone Else Runs This Server";
+"preSharedKeySheetSomeoneElseNote" = "Stops suggesting a key for this server. You can still add one here.";
+"preSharedKeySheetNotNow" = "Not Now";

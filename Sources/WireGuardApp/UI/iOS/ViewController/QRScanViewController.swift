@@ -1,5 +1,6 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND GPL-3.0-or-later
 // Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
+// Portions Copyright © 2026 Ryan Tenney.
 
 import AVFoundation
 import UIKit
@@ -10,6 +11,9 @@ protocol QRScanViewControllerDelegate: AnyObject {
 
 class QRScanViewController: UIViewController {
     weak var delegate: QRScanViewControllerDelegate?
+    /// When set, the scanner reads a bare pre-shared key, as `wg genpsk |
+    /// qrencode` shows it, and passes it here instead of to `delegate`.
+    var preSharedKeyHandler: ((PreSharedKey) -> Void)?
     var captureSession: AVCaptureSession? = AVCaptureSession()
     let metadataOutput = AVCaptureMetadataOutput()
     var previewLayer: AVCaptureVideoPreviewLayer?
@@ -17,11 +21,11 @@ class QRScanViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        title = tr("scanQRCodeViewTitle")
+        title = preSharedKeyHandler == nil ? tr("scanQRCodeViewTitle") : tr("scanPreSharedKeyViewTitle")
         navigationItem.rightBarButtonItem = UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(cancelTapped))
 
         let tipLabel = UILabel()
-        tipLabel.text = tr("scanQRCodeTipText")
+        tipLabel.text = preSharedKeyHandler == nil ? tr("scanQRCodeTipText") : tr("scanPreSharedKeyTipText")
         tipLabel.adjustsFontSizeToFitWidth = true
         tipLabel.textColor = .lightGray
         tipLabel.textAlignment = .center
@@ -101,6 +105,17 @@ class QRScanViewController: UIViewController {
     }
 
     func scanDidComplete(withCode code: String) {
+        if let preSharedKeyHandler = preSharedKeyHandler {
+            // qrencode keeps the trailing newline from wg genpsk.
+            let text = code.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard text.count == TunnelViewModel.keyLengthInBase64, let key = PreSharedKey(base64Key: text) else {
+                scanDidEncounterError(title: tr("alertScanPreSharedKeyInvalidTitle"), message: tr("alertScanPreSharedKeyInvalidMessage"))
+                return
+            }
+            dismiss(animated: true) { preSharedKeyHandler(key) }
+            return
+        }
+
         let scannedTunnelConfiguration = try? TunnelConfiguration(fromWgQuickConfig: code, called: "Scanned")
         guard let tunnelConfiguration = scannedTunnelConfiguration else {
             scanDidEncounterError(title: tr("alertScanQRCodeInvalidQRCodeTitle"), message: tr("alertScanQRCodeInvalidQRCodeMessage"))

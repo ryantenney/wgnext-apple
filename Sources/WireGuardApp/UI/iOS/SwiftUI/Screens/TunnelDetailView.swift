@@ -50,6 +50,7 @@ struct TunnelDetailView: View {
         .onAppear {
             store.startPolling(node)
             discoveredIP = IPDiscoverySettings.discoveredIP
+            recordUndatedPreSharedKeys()
         }
         .onDisappear { store.stopPolling(node) }
         .onReceive(node.$runtimeConfiguration) { _ in
@@ -194,6 +195,8 @@ struct TunnelDetailView: View {
                     if index > 0 { RowDivider() }
                     if row.isDataTransfer {
                         dataTransferRow(peer)
+                    } else if row.isPreSharedKey {
+                        preSharedKeyRow(peer)
                     } else {
                         KeyValueRow(key: row.key, value: row.value,
                                     copyAccent: row.copyable ? theme.accent.color : nil,
@@ -211,15 +214,15 @@ struct TunnelDetailView: View {
         var copyable = false
         var copyValue = ""
         var isDataTransfer = false
+        var isPreSharedKey = false
     }
 
     private func peerRows(_ peer: PeerConfiguration) -> [PeerRow] {
         var rows = [PeerRow]()
         let publicKey = peer.publicKey.base64Key
         rows.append(PeerRow(key: tr("tunnelDetailKeyPublicKey"), value: WGFormat.abbreviatedKey(publicKey), copyable: true, copyValue: publicKey))
-        if peer.preSharedKey != nil {
-            rows.append(PeerRow(key: tr("tunnelPeerPreSharedKey"), value: tr("tunnelPeerPresharedKeyEnabled")))
-        }
+        // Always shown: "Not set" is where the app suggests adding a key.
+        rows.append(PeerRow(key: tr("tunnelPeerPreSharedKey"), isPreSharedKey: true))
         if let endpoint = peer.endpoint?.stringRepresentation {
             rows.append(PeerRow(key: tr("tunnelDetailKeyEndpoint"), value: endpoint))
         }
@@ -234,6 +237,64 @@ struct TunnelDetailView: View {
             rows.append(PeerRow(key: tr("tunnelDetailKeyDataTransfer"), isDataTransfer: true))
         }
         return rows
+    }
+
+    // MARK: - Pre-shared key
+
+    /// The saved configuration's copy of `peer`. The runtime configuration,
+    /// read back from the running tunnel, has no key dates, and lags behind a
+    /// key saved while the tunnel is up.
+    private func savedPeer(matching peer: PeerConfiguration) -> PeerConfiguration? {
+        return node.container.tunnelConfiguration?.peers.first { $0.publicKey == peer.publicKey }
+    }
+
+    @ViewBuilder private func preSharedKeyRow(_ peer: PeerConfiguration) -> some View {
+        let saved = savedPeer(matching: peer)
+        if (saved ?? peer).preSharedKey != nil {
+            KeyValueRow(key: tr("tunnelPeerPreSharedKey"), value: preSharedKeyStatus(saved))
+        } else if let devicePublicKey = node.container.tunnelConfiguration?.interface.privateKey.publicKey {
+            let isSuggestionHidden = PreSharedKeyRecords.isSuggestionHidden(interface: devicePublicKey, peer: peer.publicKey)
+            Button {
+                router.presentAddPreSharedKey(for: node, peer: peer.publicKey)
+            } label: {
+                HStack(spacing: 12) {
+                    Text(tr("tunnelPeerPreSharedKey"))
+                        .font(.appSans(14))
+                        .foregroundColor(Palette.secondaryText)
+                    Spacer(minLength: 12)
+                    Text(tr("tunnelPeerPreSharedKeyNotSet"))
+                        .font(.appMono(12))
+                        .foregroundColor(Palette.mutedText)
+                    if !isSuggestionHidden {
+                        Text(tr("tunnelPeerPreSharedKeyAdd"))
+                            .font(.appMono(11))
+                            .foregroundColor(theme.accent.color)
+                    }
+                }
+                .padding(.horizontal, 15)
+                .padding(.vertical, 12)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        } else {
+            KeyValueRow(key: tr("tunnelPeerPreSharedKey"), value: tr("tunnelPeerPreSharedKeyNotSet"), valueColor: Palette.mutedText)
+        }
+    }
+
+    private func preSharedKeyStatus(_ saved: PeerConfiguration?) -> String {
+        guard let created = saved?.preSharedKeyCreated else { return tr("tunnelPeerPresharedKeyEnabled") }
+        return tr(format: "tunnelPeerPreSharedKeySetOn (%@)",
+                  DateFormatter.localizedString(from: created, dateStyle: .medium, timeStyle: .none))
+    }
+
+    /// Notes when the app first showed each key with no date, for the
+    /// rotation reminder to count from.
+    private func recordUndatedPreSharedKeys() {
+        guard let saved = node.container.tunnelConfiguration else { return }
+        let devicePublicKey = saved.interface.privateKey.publicKey
+        for peer in saved.peers where peer.preSharedKey != nil && peer.preSharedKeyCreated == nil {
+            PreSharedKeyRecords.firstSeen(interface: devicePublicKey, peer: peer.publicKey)
+        }
     }
 
     private func dataTransferRow(_ peer: PeerConfiguration) -> some View {

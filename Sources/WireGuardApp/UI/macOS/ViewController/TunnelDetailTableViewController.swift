@@ -295,6 +295,15 @@ class TunnelDetailTableViewController: NSViewController {
         stopUpdatingRuntimeConfiguration()
     }
 
+    /// "Set <day>" from the saved configuration, since the runtime one shown
+    /// while connected has no key dates.
+    private func preSharedKeyStatus(of peerData: TunnelViewModel.PeerData) -> String {
+        let created = tunnel.tunnelConfiguration?.peers.first { $0.publicKey.base64Key == peerData[.publicKey] }?.preSharedKeyCreated
+        guard let created = created else { return tr("tunnelPeerPresharedKeyEnabled") }
+        return tr(format: "tunnelPeerPreSharedKeySetOn (%@)",
+                  DateFormatter.localizedString(from: created, dateStyle: .medium, timeStyle: .none))
+    }
+
     func applyTunnelConfiguration(tunnelConfiguration: TunnelConfiguration) {
         // Incorporates changes from tunnelConfiguation. Ignores any changes in peer ordering.
 
@@ -462,7 +471,7 @@ extension TunnelDetailTableViewController: NSTableViewDelegate {
             if field == .persistentKeepAlive {
                 cell.value = tr(format: "tunnelPeerPersistentKeepaliveValue (%@)", peerData[field])
             } else if field == .preSharedKey {
-                cell.value = tr("tunnelPeerPresharedKeyEnabled")
+                cell.value = preSharedKeyStatus(of: peerData)
             } else {
                 cell.value = peerData[field]
             }

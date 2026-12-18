@@ -239,6 +239,74 @@ final class AppRouter: NSObject, ObservableObject {
         }
     }
 
+    // MARK: - Pre-shared keys
+
+    /// The sheet for adding a pre-shared key to one peer of a tunnel.
+    func presentAddPreSharedKey(for node: TunnelNode, peer: PublicKey) {
+        guard let saved = node.container.tunnelConfiguration else { return }
+        let devicePublicKey = saved.interface.privateKey.publicKey
+        weak var host: ThemedHostingController?
+        let sheet = AddPreSharedKeyView(
+            devicePublicKey: devicePublicKey.base64Key,
+            isSuggestionHidden: PreSharedKeyRecords.isSuggestionHidden(interface: devicePublicKey, peer: peer),
+            scan: { [weak self] completion in self?.scanPreSharedKey(then: completion) },
+            save: { [weak self, weak node] key, completion in
+                guard let self = self, let node = node else { return }
+                self.savePreSharedKey(key, peer: peer, of: node) { error in
+                    completion(error?.alertText)
+                    if error == nil {
+                        node.objectWillChange.send()
+                        host?.dismiss(animated: true)
+                    }
+                }
+            },
+            hideSuggestion: { [weak node] in
+                PreSharedKeyRecords.setSuggestionHidden(true, interface: devicePublicKey, peer: peer)
+                node?.objectWillChange.send()
+                host?.dismiss(animated: true)
+            },
+            close: { host?.dismiss(animated: true) })
+        let controller = ThemedHostingController(rootView: AnyView(wrap(sheet)))
+        controller.modalPresentationStyle = .formSheet
+        controller.sheetPresentationController?.prefersGrabberVisible = true
+        host = controller
+        present(controller)
+    }
+
+    /// The QR scanner, reading a bare pre-shared key rather than a config.
+    private func scanPreSharedKey(then completion: @escaping (PreSharedKey) -> Void) {
+        let scanVC = QRScanViewController()
+        scanVC.preSharedKeyHandler = completion
+        let scanNC = UINavigationController(rootViewController: scanVC)
+        scanNC.modalPresentationStyle = .fullScreen
+        present(scanNC)
+    }
+
+    /// Saves `key` for one peer through the same path as the tunnel editor,
+    /// so on-demand rules are kept and the key's date is recorded.
+    private func savePreSharedKey(_ key: PreSharedKey, peer: PublicKey, of node: TunnelNode, completion: @escaping (TunnelsManagerError?) -> Void) {
+        guard let manager = manager, let saved = node.container.tunnelConfiguration else { return }
+        let peers = saved.peers.map { configuration -> PeerConfiguration in
+            var configuration = configuration
+            if configuration.publicKey == peer {
+                configuration.preSharedKey = key
+                configuration.preSharedKeyCreated = nil
+            }
+            return configuration
+        }
+        let updated = TunnelConfiguration(name: saved.name, interface: saved.interface, peers: peers)
+        updated.onDemandRules = saved.onDemandRules
+        // As in TunnelEditTableViewController.saveTapped.
+        let onDemandViewModel = ActivateOnDemandViewModel(tunnel: node.container)
+        let onDemandOption = onDemandViewModel.toOnDemandOption()
+        if let customRules = onDemandViewModel.customRules {
+            updated.onDemandRules = customRules
+        } else if updated.onDemandRules != nil {
+            updated.onDemandRules = onDemandOption.expandedRules
+        }
+        manager.modify(tunnel: node.container, tunnelConfiguration: updated, onDemandOption: onDemandOption, completionHandler: completion)
+    }
+
     // MARK: - WGnext Pro
 
     /// The upgrade sheet, opened from Settings.
