@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ryan Tenney.
+
+// Localizable.strings. The "WGNEXT" wordmark is deliberately not localized.
+
+"widgetStatusConnected" = "Підʼєднано";
+"widgetStatusConnecting" = "Підʼєднання…";
+"widgetStatusDisconnected" = "Відʼєднано";
+"widgetStatusDisconnecting" = "Відʼєднання…";
+"widgetStatusArmed" = "Напоготові";
+"widgetOnDemandActive" = "За потреби: активне";
+"widgetOnDemandConfigured" = "За потреби: налаштовано";
+
+// Widget gallery
+
+"widgetGalleryTitle" = "Стан VPN";
+"widgetGalleryDescription" = "Показує, чи підʼєднано VPN, і його трафік.";
+"widgetPreviewTunnelName" = "Мій тунель";

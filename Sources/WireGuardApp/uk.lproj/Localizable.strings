@@ -1,0 +1,1517 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ryan Tenney.
+
+// Generic alert action names
+
+"actionOK" = "OK";
+"actionCancel" = "Скасувати";
+"actionSave" = "Зберегти";
+
+// Tunnels list UI
+
+"tunnelsListTitle" = "WGnext";
+"tunnelsListSettingsButtonTitle" = "Параметри";
+"tunnelsListCenteredAddTunnelButtonTitle" = "Додати тунель";
+"tunnelsListSwipeDeleteButtonTitle" = "Видалити";
+"tunnelsListSelectButtonTitle" = "Вибрати";
+"tunnelsListSelectAllButtonTitle" = "Вибрати всі";
+"tunnelsListDeleteButtonTitle" = "Видалити";
+"tunnelsListSelectedTitle (%d)" = "Вибрано: %d";
+"tunnelListCaptionOnDemand" = "За потреби";
+
+// Tunnels list menu
+
+"addTunnelMenuHeader" = "Додати новий тунель WireGuard";
+"addTunnelMenuImportFile" = "Створити з файлу чи архіву";
+"addTunnelMenuQRCode" = "Створити з QR-коду";
+"addTunnelMenuFromScratch" = "Створити з нуля";
+
+// Tunnels list alerts
+
+"alertImportedFromMultipleFilesTitle (%d)" = "Створено тунелів: %d";
+"alertImportedFromMultipleFilesMessage (%1$d of %2$d)" = "Створено тунелів з імпортованих файлів: %1$d із %2$d";
+"alertImportedFromZipTitle (%d)" = "Створено тунелів: %d";
+"alertImportedFromZipMessage (%1$d of %2$d)" = "Створено тунелів з архіву zip: %1$d із %2$d";
+"alertImportedFailoverGroupsMessage (%1$d of %2$d)" = "Створено груп резервування: %1$d із %2$d";
+"alertImportedTunnelInTunnelGroupsMessage (%1$d of %2$d)" = "Створено груп «тунель у тунелі»: %1$d із %2$d";
+"alertBadConfigImportTitle" = "Не вдалося імпортувати тунель";
+"alertBadConfigImportMessage (%@)" = "Файл «%@» не містить дійсної конфігурації WireGuard";
+"deleteTunnelsConfirmationAlertButtonTitle" = "Видалити";
+"deleteTunnelConfirmationAlertButtonMessage (%d)" = "Видалити %d тунель?";
+"deleteTunnelsConfirmationAlertButtonMessage (%d)" = "Видалити вибрані тунелі (%d)?";
+
+// Tunnel detail and edit UI
+
+"newTunnelViewTitle" = "Нова конфігурація";
+"editTunnelViewTitle" = "Змінити конфігурацію";
+"tunnelSectionTitleStatus" = "Стан";
+"tunnelStatusInactive" = "Неактивний";
+"tunnelStatusActivating" = "Активується";
+"tunnelStatusActive" = "Активний";
+"tunnelStatusDeactivating" = "Деактивується";
+"tunnelStatusReasserting" = "Повторна активація";
+"tunnelStatusRestarting" = "Перезапуск";
+"tunnelStatusWaiting" = "Очікування";
+"tunnelStatusAddendumOnDemand" = " (за потреби)";
+"tunnelStatusOnDemandDisabled" = "Підʼєднання за потреби вимкнено";
+"tunnelStatusAddendumOnDemandEnabled" = ", підʼєднання за потреби ввімкнено";
+"tunnelStatusAddendumOnDemandDisabled" = ", підʼєднання за потреби вимкнено";
+"macToggleStatusButtonActivate" = "Активувати";
+"macToggleStatusButtonActivating" = "Активація…";
+"macToggleStatusButtonDeactivate" = "Деактивувати";
+"macToggleStatusButtonDeactivating" = "Деактивація…";
+"macToggleStatusButtonReasserting" = "Повторна активація…";
+"macToggleStatusButtonRestarting" = "Перезапуск…";
+"macToggleStatusButtonWaiting" = "Очікування…";
+"macToggleStatusButtonEnableOnDemand" = "Увімкнути підʼєднання за потреби";
+"macToggleStatusButtonDisableOnDemand" = "Вимкнути підʼєднання за потреби";
+"macToggleStatusButtonDisableOnDemandDeactivate" = "Вимкнути підʼєднання за потреби й деактивувати";
+"tunnelSectionTitleInterface" = "Інтерфейс";
+"tunnelInterfaceName" = "Назва";
+"tunnelInterfacePrivateKey" = "Приватний ключ";
+"tunnelInterfacePublicKey" = "Публічний ключ";
+"tunnelInterfaceGenerateKeypair" = "Згенерувати пару ключів";
+"tunnelInterfaceAddresses" = "Адреси";
+"tunnelInterfaceListenPort" = "Порт прослуховування";
+"tunnelInterfaceMTU" = "MTU";
+"tunnelInterfaceDNS" = "DNS-сервери";
+"tunnelInterfaceExcludedIPs" = "Виключені IP";
+"tunnelInterfaceExcludeLocalNetwork" = "Виключити локальну мережу";
+"tunnelInterfaceExcludeLocalNetworkEnabled" = "Увімкнено";
+"tunnelSectionTitleBypass" = "Обхід тунелю";
+"tunnelSectionFooterBypass" = "Трафік до виключених IP іде в обхід тунелю. «Виключити локальну мережу» також пускає в обхід мережу, до якої ви підʼєднані безпосередньо, та її маршрутизатор і діє в кожній новій мережі, до якої ви переходите.";
+"tunnelInterfaceStatus" = "Стан";
+"tunnelDiscoveredIP" = "Публічна IP-адреса";
+"tunnelSectionTitlePeer" = "Пір";
+"tunnelPeerPublicKey" = "Публічний ключ";
+"tunnelPeerPreSharedKey" = "Спільний ключ";
+"tunnelPeerEndpoint" = "Кінцева точка";
+"tunnelPeerPersistentKeepalive" = "Постійний keepalive";
+"tunnelPeerAllowedIPs" = "Дозволені IP";
+"tunnelPeerRxBytes" = "Отримано даних";
+"tunnelPeerTxBytes" = "Надіслано даних";
+"tunnelPeerLastHandshakeTime" = "Останнє рукостискання";
+"tunnelPeerExcludePrivateIPs" = "Виключити приватні IP";
+"tunnelSectionTitleOnDemand" = "Підʼєднання за потреби";
+"tunnelOnDemandCellular" = "Стільникова мережа";
+"tunnelOnDemandEthernet" = "Ethernet";
+"tunnelOnDemandWiFi" = "Wi-Fi";
+"tunnelOnDemandSSIDsKey" = "SSID";
+"tunnelOnDemandAnySSID" = "Будь-який SSID";
+"tunnelOnDemandOnlyTheseSSIDs" = "Лише ці SSID";
+"tunnelOnDemandExceptTheseSSIDs" = "Усі, крім цих SSID";
+"tunnelOnDemandOnlySSID (%d)" = "Лише %d SSID";
+"tunnelOnDemandOnlySSIDs (%d)" = "Лише %d SSID";
+"tunnelOnDemandExceptSSID (%d)" = "Крім %d SSID";
+"tunnelOnDemandExceptSSIDs (%d)" = "Крім %d SSID";
+"tunnelOnDemandSSIDOptionDescriptionMac (%1$@: %2$@)" = "%1$@: %2$@";
+"tunnelOnDemandSSIDViewTitle" = "SSID";
+"tunnelOnDemandSectionTitleSelectedSSIDs" = "SSID";
+"tunnelOnDemandNoSSIDs" = "Немає SSID";
+"tunnelOnDemandSectionTitleAddSSIDs" = "Додати SSID";
+"tunnelOnDemandAddMessageAddConnectedSSID (%@)" = "Додати поточну: %@";
+"tunnelOnDemandAddMessageAddNewSSID" = "Додати нову";
+"tunnelOnDemandSSIDTextFieldPlaceholder" = "SSID";
+"tunnelOnDemandKey" = "За потреби";
+"tunnelOnDemandOptionOff" = "Вимкнено";
+"tunnelOnDemandOptionCustomRules" = "Власні правила";
+"tunnelOnDemandRuleKey (%d)" = "Правило %d";
+"tunnelOnDemandRuleSummary (%1$@ %2$@)" = "%1$@ → %2$@";
+"tunnelOnDemandRuleAnyNetwork" = "Будь-яка мережа";
+"tunnelOnDemandRuleSSIDs (%@)" = "SSID %@";
+"tunnelOnDemandRuleSearchDomains (%@)" = "пошуковий домен %@";
+"tunnelOnDemandRuleDNSServers (%@)" = "DNS-сервер %@";
+"tunnelOnDemandRuleProbe (%@)" = "доступний %@";
+"tunnelOnDemandRuleActionConnect" = "Підʼєднати";
+"tunnelOnDemandRuleActionDisconnect" = "Відʼєднати";
+"tunnelOnDemandRuleActionIgnore" = "Не змінювати";
+"tunnelOnDemandRuleActionEvaluate (%@)" = "За доменами: %@";
+"tunnelOnDemandRuleConnectDomains (%@)" = "підʼєднувати для %@";
+"tunnelOnDemandRuleNeverConnectDomains (%@)" = "ніколи для %@";
+"tunnelOnDemandCustomRulesFooter" = "Власні правила зберігаються у файлі конфігурації як розділи [OnDemand].";
+"tunnelOnDemandUseSimpleSettings" = "Замінити простими параметрами";
+"tunnelOnDemandOptionWiFiOnly" = "Лише Wi-Fi";
+"tunnelOnDemandOptionWiFiOrCellular" = "Wi-Fi або стільникова мережа";
+"tunnelOnDemandOptionCellularOnly" = "Лише стільникова мережа";
+"tunnelOnDemandOptionWiFiOrEthernet" = "Wi-Fi або Ethernet";
+"tunnelOnDemandOptionEthernetOnly" = "Лише Ethernet";
+
+// Group on-demand rules
+
+"groupOnDemandCustomRulesFooter" = "Ця група використовує власні правила підʼєднання за потреби. Змінити їх можна в розділі «Розширені правила».";
+"groupOnDemandMemberRulesIgnored (%@)" = "Розділи [OnDemand] у конфігураціях учасників (%@) у групі не діють: використовуються параметри підʼєднання за потреби самої групи.";
+"macGroupOnDemandRulesLabel" = "Розширені правила підʼєднання за потреби:";
+"macGroupOnDemandRulesHint" = "Необовʼязково. Розділи [OnDemand] у тому самому форматі, що й у конфігурації тунелю. Якщо вони є, то замінюють параметри підʼєднання за потреби вище; залиште поле порожнім, щоб діяли ці параметри.";
+"macGroupOnDemandRulesOnlySections" = "Тут можуть бути лише розділи [OnDemand], і кожен має починатися з рядка [OnDemand].";
+"macAlertGroupOnDemandUnexpectedSection (%@)" = "Неочікуваний розділ «%@»";
+
+// On-demand rule editor (iOS)
+
+"tunnelOnDemandAdvancedRules" = "Розширені правила…";
+"tunnelOnDemandRuleCount (%d)" = "%d правило";
+"tunnelOnDemandRuleCounts (%d)" = "Правил: %d";
+"tunnelOnDemandRuleListViewTitle" = "Правила підʼєднання";
+"tunnelOnDemandRuleListSectionTitle" = "Правила";
+"tunnelOnDemandRuleListAddRule" = "Додати правило";
+"tunnelOnDemandRuleListFooter" = "Після кожної зміни мережі рішення ухвалює перше правило, яке їй відповідає. Натисніть «Змінити», щоб змінити порядок правил або видалити їх.";
+"tunnelOnDemandRuleListEmptyFooter" = "Якщо правил немає, підʼєднання за потреби вимкнено.";
+"tunnelOnDemandRuleListNoCatchAllFooter" = "Деякі мережі не відповідають жодному з цих правил. Щоб точно знати, що в них відбуватиметься, завершіть список правилом для будь-якої мережі.";
+"tunnelOnDemandRuleWarningUnreachable" = "Ніколи не застосовується: попередні правила вже охоплюють усі мережі, які могло б охопити це.";
+"tunnelOnDemandRuleWarningUnsupportedInterface (%@)" = "Не застосовується на цьому пристрої: у нього немає інтерфейсу «%@».";
+"tunnelOnDemandRuleReadOnlyNote" = "Правило за доменами: його можна перемістити чи видалити, але змінити тут поки не можна.";
+"tunnelOnDemandRuleNewViewTitle" = "Нове правило";
+"tunnelOnDemandRuleEditViewTitle" = "Змінити правило";
+"tunnelOnDemandRuleViewTitle" = "Правило";
+"tunnelOnDemandRuleSectionAction" = "Дія";
+"tunnelOnDemandRuleSectionInterface" = "Інтерфейс";
+"tunnelOnDemandRuleSectionSearchDomains" = "Пошукові домени DNS";
+"tunnelOnDemandRuleSectionDNSServers" = "DNS-сервери";
+"tunnelOnDemandRuleSectionProbe" = "URL перевірки";
+"tunnelOnDemandRuleActionPerDomain" = "За доменами (EvaluateConnection)";
+"tunnelOnDemandRuleActionConnectFooter" = "Запускати тунель у мережах, що відповідають правилу.";
+"tunnelOnDemandRuleActionDisconnectFooter" = "Зупиняти тунель у мережах, що відповідають правилу, і не запускати його знову.";
+"tunnelOnDemandRuleActionIgnoreFooter" = "Не змінювати стан тунелю в мережах, що відповідають правилу, хай він підʼєднаний чи ні.";
+"tunnelOnDemandRuleInterfaceAny" = "Будь-який";
+"tunnelOnDemandRuleInterfaceNonWiFiFooter" = "Зберігається як NonWiFi, що в застосунку для macOS означає Ethernet.";
+"tunnelOnDemandRuleInterfaceCellularFooter" = "Зберігається як Cellular. Застосунок для macOS ігнорує це правило.";
+"tunnelOnDemandRuleInterfaceEthernetFooter" = "В iOS немає правил для Ethernet, тому тут це правило не застосовується. У застосунку для macOS воно діє.";
+"tunnelOnDemandRuleSSIDsFooter" = "Відповідає, коли пристрій підʼєднано до однієї з цих мереж Wi-Fi. Залиште порожнім для будь-якої мережі.";
+"tunnelOnDemandRuleSSIDsNotWiFiFooter" = "SSID збігаються лише в мережах Wi-Fi, тож із цим інтерфейсом правило ніколи не спрацює. Вилучіть їх або виберіть «Wi-Fi» чи «Будь-який».";
+"tunnelOnDemandRuleSearchDomainsFooter" = "Відповідає, коли серед пошукових доменів DNS мережі є один із цих. Префікс *. відповідає будь-якому піддомену.";
+"tunnelOnDemandRuleDNSServersFooter" = "Відповідає, коли мережа використовує один із цих DNS-серверів.";
+"tunnelOnDemandRuleAddSearchDomain" = "Додати пошуковий домен";
+"tunnelOnDemandRuleAddDNSServer" = "Додати DNS-сервер";
+"tunnelOnDemandRuleSearchDomainPlaceholder" = "example.com";
+"tunnelOnDemandRuleDNSServerPlaceholder" = "IP-адреса";
+"tunnelOnDemandRuleProbeAutomatic" = "Автоматично";
+"tunnelOnDemandRuleProbeNone" = "Немає";
+"tunnelOnDemandRuleProbeCustom" = "Власний URL";
+"tunnelOnDemandRuleProbeURLPlaceholder" = "https://example.com/";
+"tunnelOnDemandRuleProbeAutomaticConnectFooter" = "Перед підʼєднанням перевіряє, чи доступний captive.apple.com, щоб спершу могла відкритися сторінка входу Wi-Fi.";
+"tunnelOnDemandRuleProbeAutomaticFooter" = "Сторінку входу перевіряють лише правила «Підʼєднати»; це правило перевірки не виконує.";
+"tunnelOnDemandRuleProbeNoneConnectFooter" = "Підʼєднує, навіть коли заважає сторінка входу Wi-Fi, і через це ви можете не змогти увійти.";
+"tunnelOnDemandRuleProbeNoneFooter" = "Це правило перевірки не виконує.";
+"tunnelOnDemandRuleProbeCustomFooter" = "Правило спрацьовує лише тоді, коли цей URL повертає HTTP-статус 200.";
+"tunnelOnDemandRuleFieldConnectDomains" = "Підʼєднувати для доменів";
+"tunnelOnDemandRuleFieldNeverConnectDomains" = "Ніколи не підʼєднувати для доменів";
+"tunnelOnDemandRuleFieldDomainDNSServers" = "DNS-сервери для цих доменів";
+"tunnelOnDemandRuleFieldDomainProbeURL" = "URL перевірки для цих доменів";
+"tunnelOnDemandRuleReadOnlyFooter" = "Правила за доменами (EvaluateConnection) поки не можна змінювати в застосунку. Проте це правило можна перемістити чи видалити у списку.";
+"tunnelOnDemandRuleAlertInvalidTitle" = "Неправильне правило";
+"tunnelOnDemandRuleAlertInvalidSearchDomain (%@)" = "«%@» не є доменним іменем.";
+"tunnelOnDemandRuleAlertProbeURLEmpty" = "Введіть URL перевірки або виберіть «Автоматично» чи «Немає».";
+"addPeerButtonTitle" = "Додати пір";
+"allowedIPsPresetRouteAll" = "Спрямувати весь трафік (IPv4 + IPv6)";
+"allowedIPsPresetRouteIPv4Only" = "Спрямувати лише весь IPv4";
+"allowedIPsPresetCustom" = "Власні";
+"allowedIPsAddRange" = "Додати діапазон…";
+"allowedIPsAddRangeTitle" = "Додати діапазон дозволених IP";
+"allowedIPsAddRangePlaceholder" = "напр., 10.0.0.0/24";
+"allowedIPsAddRangeInvalid" = "Неправильний діапазон CIDR";
+"deletePeerButtonTitle" = "Видалити пір";
+"deletePeerConfirmationAlertButtonTitle" = "Видалити";
+"deletePeerConfirmationAlertMessage" = "Видалити цей пір?";
+"deleteTunnelButtonTitle" = "Видалити тунель";
+"deleteTunnelConfirmationAlertButtonTitle" = "Видалити";
+"deleteTunnelConfirmationAlertMessage" = "Видалити цей тунель?";
+"tunnelEditPlaceholderTextRequired" = "Обовʼязково";
+"tunnelEditPlaceholderTextOptional" = "Необовʼязково";
+"tunnelEditPlaceholderTextAutomatic" = "Автоматично";
+"tunnelEditPlaceholderTextStronglyRecommended" = "Наполегливо рекомендовано";
+"tunnelEditPlaceholderTextOff" = "Вимкнено";
+"tunnelPeerPersistentKeepaliveValue (%@)" = "кожні %@ с";
+"tunnelHandshakeTimestampNow" = "Щойно";
+"tunnelHandshakeTimestampSystemClockBackward" = "(Системний годинник переведено назад)";
+"tunnelHandshakeTimestampAgo (%@)" = "%@ тому";
+"tunnelHandshakeTimestampYear (%d)" = "%d р.";
+"tunnelHandshakeTimestampYears (%d)" = "%d р.";
+"tunnelHandshakeTimestampDay (%d)" = "%d дн.";
+"tunnelHandshakeTimestampDays (%d)" = "%d дн.";
+"tunnelHandshakeTimestampHour (%d)" = "%d год";
+"tunnelHandshakeTimestampHours (%d)" = "%d год";
+"tunnelHandshakeTimestampMinute (%d)" = "%d хв";
+"tunnelHandshakeTimestampMinutes (%d)" = "%d хв";
+"tunnelHandshakeTimestampSecond (%d)" = "%d с";
+"tunnelHandshakeTimestampSeconds (%d)" = "%d с";
+"tunnelHandshakeTimestampHours hh:mm:ss (%@)" = "%@ год";
+"tunnelHandshakeTimestampMinutes mm:ss (%@)" = "%@ хв";
+"tunnelPeerPresharedKeyEnabled" = "увімкнено";
+
+// Error alerts while creating / editing a tunnel configuration
+
+"alertInvalidInterfaceTitle" = "Неправильний інтерфейс";
+"alertInvalidInterfaceMessageNameRequired" = "Потрібна назва інтерфейсу";
+"alertInvalidInterfaceMessagePrivateKeyRequired" = "Потрібен приватний ключ інтерфейсу";
+"alertInvalidInterfaceMessagePrivateKeyInvalid" = "Приватний ключ інтерфейсу має бути 32-байтовим ключем у кодуванні base64";
+"alertInvalidInterfaceMessageAddressInvalid" = "Адреси інтерфейсу мають бути списком IP-адрес через кому, можна в нотації CIDR";
+"alertInvalidInterfaceMessageListenPortInvalid" = "Порт прослуховування інтерфейсу має бути від 0 до 65535 або не вказаний";
+"alertInvalidInterfaceMessageMTUInvalid" = "MTU інтерфейсу має бути від 576 до 65535 або не вказаний";
+"alertInvalidInterfaceMessageExcludedIPsInvalid" = "Виключені IP інтерфейсу мають бути списком IP-адрес через кому, можна в нотації CIDR";
+"alertInvalidInterfaceMessageExcludeLocalNetworkInvalid" = "ExcludeLocalNetwork інтерфейсу має бути true або false";
+"alertInvalidInterfaceMessageDNSInvalid" = "DNS-сервери інтерфейсу мають бути списком IP-адрес через кому";
+"alertInvalidPeerTitle" = "Неправильний пір";
+"alertInvalidPeerMessagePublicKeyRequired" = "Потрібен публічний ключ піра";
+"alertInvalidPeerMessagePublicKeyInvalid" = "Публічний ключ піра має бути 32-байтовим ключем у кодуванні base64";
+"alertInvalidPeerMessagePreSharedKeyInvalid" = "Спільний ключ піра має бути 32-байтовим ключем у кодуванні base64";
+"alertInvalidPeerMessageAllowedIPsInvalid" = "Дозволені IP піра мають бути списком IP-адрес через кому, можна в нотації CIDR";
+"alertInvalidPeerMessageEndpointInvalid" = "Кінцева точка піра має бути у форматі «host:port» або «[host]:port»";
+"alertInvalidPeerMessagePersistentKeepaliveInvalid" = "Постійний keepalive піра має бути від 0 до 65535 або не вказаний";
+"alertInvalidPeerMessagePublicKeyDuplicated" = "Кілька пірів не можуть мати однаковий публічний ключ";
+
+// Scanning QR code UI
+
+"scanQRCodeViewTitle" = "Сканувати QR-код";
+"scanQRCodeTipText" = "Порада: згенеруйте код командою `qrencode -t ansiutf8 < tunnel.conf`";
+
+// Scanning QR code alerts
+
+"alertScanQRCodeCameraUnsupportedTitle" = "Камера не підтримується";
+"alertScanQRCodeCameraUnsupportedMessage" = "Цей пристрій не може сканувати QR-коди";
+"alertScanQRCodeInvalidQRCodeTitle" = "Неправильний QR-код";
+"alertScanQRCodeInvalidQRCodeMessage" = "Відсканований QR-код не містить дійсної конфігурації WireGuard";
+"alertScanQRCodeUnreadableQRCodeTitle" = "Неправильний код";
+"alertScanQRCodeUnreadableQRCodeMessage" = "Не вдалося прочитати відсканований код";
+"alertScanQRCodeNamePromptTitle" = "Дайте назву відсканованому тунелю";
+
+// Settings UI
+
+"settingsViewTitle" = "Параметри";
+"settingsSectionTitleAbout" = "Про застосунок";
+"settingsVersionKeyWireGuardForIOS" = "WGnext для iOS";
+"settingsVersionKeyWireGuardGoBackend" = "Бекенд WireGuard Go";
+"settingsSectionTitleNotifications" = "Сповіщення";
+"settingsNotifyOnDisconnect" = "Сповіщення про відʼєднання";
+"settingsNotifyOnFailover" = "Сповіщення про перемикання";
+"settingsNotifyOnCaptivePortal" = "Сповіщення про вхід у Wi-Fi";
+"settingsNotificationPermissionDeniedTitle" = "Сповіщення вимкнено";
+"settingsNotificationPermissionDeniedMessage" = "Щоб отримувати сповіщення, дозвольте їх для WGnext у Параметрах.";
+"settingsSectionTitleIPDiscovery" = "Визначення IP";
+"settingsIPDiscovery" = "Показувати публічну IP-адресу (запит до icanhazip.com)";
+"settingsSectionTitleExportConfigurations" = "Експорт конфігурацій";
+"settingsExportZipButtonTitle" = "Експортувати архів zip";
+"settingsSectionTitleTunnelLog" = "Журнал";
+"settingsViewLogButtonTitle" = "Переглянути журнал";
+"settingsAcknowledgementsButtonTitle" = "Подяки";
+"acknowledgementsViewTitle" = "Подяки";
+"settingsSectionTitleSessionHistory" = "Історія сеансів";
+"settingsSessionHistoryButtonTitle" = "Переглянути історію сеансів";
+"settingsSessionHistoryRecording" = "Записувати історію сеансів";
+
+// Session history
+
+"sessionHistoryViewTitle" = "Історія сеансів";
+"sessionHistoryEmptyMessage" = "Завершених сеансів поки немає.";
+"sessionHistoryClearButtonTitle" = "Очистити";
+"sessionHistoryClearConfirmTitle" = "Очистити всю історію сеансів?";
+"sessionHistoryClearConfirmMessage" = "Цю дію не можна скасувати.";
+"sessionDetailLabelTunnel" = "Тунель";
+"sessionDetailLabelStarted" = "Початок";
+"sessionDetailLabelEnded" = "Кінець";
+"sessionDetailLabelDuration" = "Тривалість";
+"sessionDetailLabelActivation" = "Активація";
+"sessionDetailLabelDeactivation" = "Деактивація";
+"sessionDetailLabelInitialConfig" = "Початкова конфігурація";
+"sessionDetailLabelRxBytes" = "Отримано";
+"sessionDetailLabelTxBytes" = "Надіслано";
+"sessionDetailSectionSummary" = "Підсумок";
+"sessionDetailSectionTraffic" = "Трафік";
+"sessionDetailSectionFailoverEvents" = "Події перемикання";
+"sessionStatusInProgress" = "Триває";
+"sessionActivationManual" = "Вручну";
+"sessionActivationOnDemand" = "За потреби";
+"sessionActivationUnknown" = "Невідомо";
+"sessionDeactivationUserInitiated" = "Відʼєднано користувачем";
+"sessionDeactivationProviderFailed" = "Збій розширення VPN";
+"sessionDeactivationNoNetwork" = "Немає доступної мережі";
+"sessionDeactivationNetworkChange" = "Мережу змінено";
+"sessionDeactivationProviderDisabled" = "VPN вимкнено";
+"sessionDeactivationAuthCanceled" = "Автентифікацію скасовано";
+"sessionDeactivationConfigFailed" = "Збій конфігурації";
+"sessionDeactivationIdleTimeout" = "Тайм-аут бездіяльності";
+"sessionDeactivationConfigDisabled" = "Конфігурацію вимкнено";
+"sessionDeactivationConfigRemoved" = "Конфігурацію вилучено";
+"sessionDeactivationSuperceded" = "Замінено іншим VPN";
+"sessionDeactivationLogout" = "Вихід користувача";
+"sessionDeactivationUserSwitch" = "Зміна користувача";
+"sessionDeactivationConnectionFailed" = "Збій зʼєднання";
+"sessionDeactivationSleep" = "Режим сну";
+"sessionDeactivationAppUpdate" = "Оновлення застосунку";
+"sessionDeactivationInternalError" = "Внутрішня помилка";
+"sessionDeactivationEndedUnexpectedly" = "Неочікуване завершення";
+"sessionFailoverSwitched (%@: %@)" = "Перемкнуто: %@ → %@";
+"sessionFailoverUnhealthy (%@: %@)" = "Не працює: %@ (%@ tx без rx)";
+"sessionFailoverFailedBack (%@)" = "Повернення на %@";
+"sessionFailoverSuppressed (%@: %@)" = "Утримано на %@: немає доступного сервера (%@ tx без rx)";
+"sessionFailoverConfigReloaded" = "Конфігурацію перезавантажено";
+"tunnelListCaptionInGroup (%@)" = "У групі %@";
+"macMenuSessionHistory" = "Історія сеансів…";
+
+// Log view
+
+"logViewTitle" = "Журнал";
+
+// Log alerts
+
+"alertUnableToRemovePreviousLogTitle" = "Не вдалося експортувати журнал";
+"alertUnableToRemovePreviousLogMessage" = "Не вдалося очистити наявний журнал";
+"alertUnableToWriteLogTitle" = "Не вдалося експортувати журнал";
+"alertUnableToWriteLogMessage" = "Не вдалося записати журнал у файл";
+
+// Zip import / export error alerts
+
+"alertCantOpenInputZipFileTitle" = "Не вдалося прочитати архів zip";
+"alertCantOpenInputZipFileMessage" = "Не вдалося прочитати архів zip.";
+"alertCantOpenOutputZipFileForWritingTitle" = "Не вдалося створити архів zip";
+"alertCantOpenOutputZipFileForWritingMessage" = "Не вдалося відкрити файл zip для запису.";
+"alertBadArchiveTitle" = "Не вдалося прочитати архів zip";
+"alertBadArchiveMessage" = "Архів zip неправильний або пошкоджений.";
+"alertNoTunnelsToExportTitle" = "Нічого експортувати";
+"alertNoTunnelsToExportMessage" = "Немає тунелів для експорту";
+"alertNoTunnelsInImportedZipArchiveTitle" = "В архіві zip немає тунелів";
+"alertNoTunnelsInImportedZipArchiveMessage" = "В архіві zip не знайдено файлів тунелів .conf.";
+
+// Conf import error alerts
+
+"alertCantOpenInputConfFileTitle" = "Не вдалося імпортувати з файлу";
+"alertCantOpenInputConfFileMessage (%@)" = "Не вдалося прочитати файл «%@».";
+
+// Tunnel management error alerts
+
+"alertTunnelActivationFailureTitle" = "Збій активації";
+"alertTunnelActivationFailureMessage" = "Не вдалося активувати тунель. Переконайтеся, що ви підʼєднані до інтернету.";
+"alertTunnelActivationSavedConfigFailureMessage" = "Не вдалося отримати дані тунелю зі збереженої конфігурації.";
+"alertTunnelActivationBackendFailureMessage" = "Не вдалося запустити бібліотеку бекенда Go.";
+"alertTunnelActivationFileDescriptorFailureMessage" = "Не вдалося визначити дескриптор файлу пристрою TUN.";
+"alertTunnelActivationSetNetworkSettingsMessage" = "Не вдалося застосувати параметри мережі до обʼєкта тунелю.";
+"alertTunnelDNSFailureTitle" = "Збій DNS";
+"alertTunnelDNSFailureMessage" = "Не вдалося визначити IP-адресу для одного чи кількох доменів кінцевих точок.";
+"alertTunnelNameEmptyTitle" = "Не вказано назву";
+"alertTunnelNameEmptyMessage" = "Не можна створити тунель без назви";
+"alertTunnelAlreadyExistsWithThatNameTitle" = "Назва вже існує";
+"alertTunnelAlreadyExistsWithThatNameMessage" = "Тунель із такою назвою вже існує";
+"alertTunnelActivationErrorTunnelIsNotInactiveTitle" = "Триває активація";
+"alertTunnelActivationErrorTunnelIsNotInactiveMessage" = "Тунель уже активний або саме активується";
+
+// Tunnel management error alerts on system error
+
+"alertSystemErrorOnListingTunnelsTitle" = "Не вдалося отримати список тунелів";
+"alertSystemErrorOnAddTunnelTitle" = "Не вдалося створити тунель";
+"alertSystemErrorOnModifyTunnelTitle" = "Не вдалося змінити тунель";
+"alertSystemErrorOnRemoveTunnelTitle" = "Не вдалося вилучити тунель";
+"alertCannotRemoveTunnelInFailoverGroupTitle" = "Тунель використовується";
+"alertCannotRemoveTunnelInFailoverGroupMessage (%@)" = "Цей тунель використовують групи резервування: %@. Спершу вилучіть його з групи.";
+"alertTunnelActivationSystemErrorTitle" = "Збій активації";
+"alertTunnelActivationSystemErrorMessage (%@)" = "Не вдалося активувати тунель. %@";
+"alertSystemErrorMessageTunnelConfigurationInvalid" = "Конфігурація недійсна.";
+"alertSystemErrorMessageTunnelConfigurationDisabled" = "Конфігурацію вимкнено.";
+"alertSystemErrorMessageTunnelConnectionFailed" = "Збій зʼєднання.";
+"alertSystemErrorMessageTunnelConfigurationStale" = "Конфігурація застаріла.";
+"alertSystemErrorMessageTunnelConfigurationReadWriteFailed" = "Не вдалося прочитати або записати конфігурацію.";
+"alertSystemErrorMessageTunnelConfigurationUnknown" = "Невідома системна помилка.";
+
+// Mac status bar menu / pulldown menu / main menu
+
+"macMenuNetworks (%@)" = "Мережі: %@";
+"macMenuNetworksNone" = "Мережі: немає";
+"macMenuTitle" = "WGnext";
+"macTunnelsMenuTitle" = "Тунелі";
+"macMenuManageTunnels" = "Керувати тунелями";
+"macMenuImportTunnels" = "Імпортувати тунелі з файлу…";
+"macMenuAddEmptyTunnel" = "Додати порожній тунель…";
+"macMenuViewLog" = "Переглянути журнал";
+"macMenuExportTunnels" = "Експортувати тунелі в zip…";
+"macMenuAbout" = "Про WGnext";
+"macMenuAcknowledgements" = "Подяки…";
+"macWindowTitleAcknowledgements" = "Подяки";
+"macAboutLegalNotice" = "WGnext — вільне програмне забезпечення за ліцензією GNU General Public License версії 3 або новішої, яке постачається БЕЗ ЖОДНИХ ГАРАНТІЙ. Повний текст ліцензії та повідомлення третіх сторін — у пункті меню «Подяки…». Вихідний код:";
+"macMenuQuit" = "Завершити WGnext";
+"macMenuHideApp" = "Сховати WGnext";
+"macMenuHideOtherApps" = "Сховати інші";
+"macMenuShowAllApps" = "Показати всі";
+"macMenuFile" = "Файл";
+"macMenuCloseWindow" = "Закрити вікно";
+"macMenuEdit" = "Редагування";
+"macMenuCut" = "Вирізати";
+"macMenuCopy" = "Скопіювати";
+"macMenuPaste" = "Вставити";
+"macMenuSelectAll" = "Вибрати все";
+"macMenuTunnel" = "Тунель";
+"macMenuToggleStatus" = "Перемкнути стан";
+"macMenuEditTunnel" = "Змінити…";
+"macMenuDeleteSelected" = "Видалити вибрані";
+"macMenuWindow" = "Вікно";
+"macMenuMinimize" = "Згорнути";
+"macMenuZoom" = "Оптимізувати";
+
+// Mac manage tunnels window
+
+"macWindowTitleManageTunnels" = "Керування тунелями WGnext";
+"macDeleteTunnelConfirmationAlertMessage (%@)" = "Справді видалити «%@»?";
+"macDeleteMultipleTunnelsConfirmationAlertMessage (%d)" = "Справді видалити вибрані тунелі (%d)?";
+"macDeleteTunnelConfirmationAlertInfo" = "Цю дію не можна скасувати.";
+"macDeleteTunnelConfirmationAlertButtonTitleDelete" = "Видалити";
+"macDeleteTunnelConfirmationAlertButtonTitleCancel" = "Скасувати";
+"macDeleteTunnelConfirmationAlertButtonTitleDeleting" = "Видалення…";
+"macButtonImportTunnels" = "Імпортувати тунелі з файлу";
+"macSheetButtonImport" = "Імпортувати";
+"macNameFieldExportLog" = "Зберегти журнал у:";
+"macSheetButtonExportLog" = "Зберегти";
+"macNameFieldExportZip" = "Експортувати тунелі в:";
+"macSheetButtonExportZip" = "Зберегти";
+"macButtonDeleteTunnels (%d)" = "Видалити тунелі (%d)";
+"macButtonEdit" = "Змінити";
+
+// Mac detail/edit view fields
+
+"macFieldKey (%@)" = "%@:";
+"macButtonConnectionDetails" = "Докладніше…";
+"macToolTipConnectionDetails" = "Показати подробиці зʼєднання, мережі й маршрутизації в реальному часі";
+"macMenuConnectionDetails" = "Подробиці зʼєднання…";
+"macFieldOnDemand" = "За потреби:";
+"macFieldOnDemandSSIDs" = "SSID:";
+"macOnDemandSetByConfigSections" = "Задано розділами [OnDemand] нижче";
+
+// Mac status display
+
+"macStatus (%@)" = "Стан: %@";
+
+// Mac editing config
+
+"macEditDiscard" = "Відкинути";
+"macEditSave" = "Зберегти";
+"macAlertNameIsEmpty" = "Потрібна назва";
+"macAlertDuplicateName (%@)" = "Тунель із назвою «%@» уже існує.";
+"macAlertInvalidLine (%@)" = "Неправильний рядок: «%@».";
+"macAlertNoInterface" = "Конфігурація має містити розділ «Interface».";
+"macAlertMultipleInterfaces" = "Конфігурація має містити лише один розділ «Interface».";
+"macAlertPrivateKeyInvalid" = "Неправильний приватний ключ.";
+"macAlertListenPortInvalid (%@)" = "Неправильний порт прослуховування «%@».";
+"macAlertAddressInvalid (%@)" = "Неправильна адреса «%@».";
+"macAlertDNSInvalid (%@)" = "Неправильний DNS «%@».";
+"macAlertMTUInvalid (%@)" = "Неправильне значення MTU «%@».";
+"macAlertUnrecognizedInterfaceKey (%@)" = "Інтерфейс містить невідомий ключ «%@»";
+"macAlertExcludedIPInvalid (%@)" = "Неправильний виключений IP: «%@»";
+"macAlertExcludeLocalNetworkInvalid (%@)" = "Неправильне значення ExcludeLocalNetwork: «%@»";
+"macAlertInfoUnrecognizedInterfaceKey" = "Допустимі ключі: «PrivateKey», «ListenPort», «Address», «DNS», «MTU», «ExcludedIPs» і «ExcludeLocalNetwork».";
+"macAlertPublicKeyInvalid" = "Неправильний публічний ключ";
+"macAlertPreSharedKeyInvalid" = "Неправильний спільний ключ";
+"macAlertAllowedIPInvalid (%@)" = "Неправильний дозволений IP «%@»";
+"macAlertEndpointInvalid (%@)" = "Неправильна кінцева точка «%@»";
+"macAlertPersistentKeepliveInvalid (%@)" = "Неправильне значення постійного keepalive «%@»";
+"macAlertUnrecognizedPeerKey (%@)" = "Пір містить невідомий ключ «%@»";
+"macAlertInfoUnrecognizedPeerKey" = "Допустимі ключі: «PublicKey», «PresharedKey», «AllowedIPs», «Endpoint» і «PersistentKeepalive»";
+"macAlertMultipleEntriesForKey (%@)" = "У кожному розділі має бути лише один запис для ключа «%@»";
+"macAlertOnDemandRuleInvalid (%d)" = "Неправильний розділ [OnDemand] (правило %d)";
+"onDemandParseErrorNoAction" = "У розділі немає Action. Використовуйте Connect, Disconnect, Ignore або EvaluateConnection.";
+"onDemandParseErrorInvalidAction (%@)" = "«%@» не є значенням Action. Використовуйте Connect, Disconnect, Ignore або EvaluateConnection.";
+"onDemandParseErrorInvalidInterface (%@)" = "«%@» не є значенням Interface. Використовуйте Any, WiFi, Cellular, Ethernet або NonWiFi.";
+"onDemandParseErrorInvalidDNSServer (%@)" = "«%@» не є IP-адресою. DNS-сервери в правилах підʼєднання за потреби мають бути адресами.";
+"onDemandParseErrorInvalidProbeURL (%@)" = "«%@» не є URL з http чи https.";
+"onDemandParseErrorInvalidValue (%1$@ %2$@)" = "Неправильне значення для %1$@: %2$@";
+"onDemandParseErrorUnterminatedQuote (%@)" = "Значенню в лапках бракує закривної лапки: %@";
+"onDemandParseErrorDomainKeyWithoutEvaluate (%@)" = "%@ дозволено лише з Action = EvaluateConnection.";
+"onDemandParseErrorEvaluateWithoutDomains" = "Для EvaluateConnection потрібен ConnectDomains або NeverConnectDomains.";
+"onDemandParseErrorDomainOptionWithoutConnectDomains (%@)" = "%@ стосується ConnectDomains, якого в цьому розділі немає.";
+"onDemandParseErrorUnrecognizedKey (%@)" = "«%@» не є ключем, який приймає розділ [OnDemand].";
+
+// Mac about dialog
+
+"macAppVersion (%@)" = "Версія застосунку: %@";
+"macGoBackendVersion (%@)" = "Версія бекенда Go: %@";
+
+// Privacy
+
+"macExportPrivateData" = "експортувати приватні ключі тунелів";
+"macViewPrivateData" = "переглянути приватні ключі тунелів";
+"iosExportPrivateData" = "Пройдіть автентифікацію, щоб експортувати приватні ключі тунелів.";
+"iosViewPrivateData" = "Пройдіть автентифікацію, щоб переглянути приватні ключі тунелів.";
+
+// Mac alert
+
+"macConfirmAndQuitAlertMessage" = "Закрити менеджер тунелів чи повністю завершити WGnext?";
+"macConfirmAndQuitAlertInfo" = "Якщо закрити менеджер тунелів, WGnext і далі буде доступний через значок у рядку меню.";
+"macConfirmAndQuitInfoWithActiveTunnel (%@)" = "Якщо закрити менеджер тунелів, WGnext і далі буде доступний через значок у рядку меню.\n\nЗверніть увагу: якщо повністю завершити WGnext, поточний активний тунель («%@») залишатиметься активним, доки ви не деактивуєте його в цьому застосунку або на панелі «Мережа» в Системних параметрах.";
+"macConfirmAndQuitAlertQuitWireGuard" = "Завершити WGnext";
+"macConfirmAndQuitAlertCloseWindow" = "Закрити менеджер тунелів";
+"macAppExitingWithActiveTunnelMessage" = "WGnext завершує роботу з активним тунелем";
+"macAppExitingWithActiveTunnelInfo" = "Після завершення тунель залишиться активним. Вимкнути його можна, знову відкривши цей застосунок, або на панелі «Мережа» в Системних параметрах.";
+
+// Mac tooltip
+
+"macToolTipEditTunnel" = "Змінити тунель (⌘E)";
+"macToolTipToggleStatus" = "Перемкнути стан (⌘T)";
+
+// Mac log view
+
+"macLogColumnTitleTime" = "Час";
+"macLogColumnTitleLogMessage" = "Повідомлення журналу";
+"macLogButtonTitleClose" = "Закрити";
+"macLogButtonTitleSave" = "Зберегти…";
+
+// Mac unusable tunnel view
+
+"macUnusableTunnelMessage" = "Конфігурацію цього тунелю не знайдено у вʼязці ключів.";
+"macUnusableTunnelInfo" = "Якщо цей тунель створив інший користувач, лише він може переглядати, змінювати чи активувати цей тунель.";
+"macUnusableTunnelButtonTitleDeleteTunnel" = "Видалити тунель";
+
+// Mac App Store updating alert
+
+"macAppStoreUpdatingAlertMessage" = "App Store хоче оновити WGnext";
+"macAppStoreUpdatingAlertInfoWithOnDemand (%@)" = "Вимкніть підʼєднання за потреби для тунелю «%@», деактивуйте його, а потім продовжте оновлення в App Store.";
+"macAppStoreUpdatingAlertInfoWithoutOnDemand (%@)" = "Деактивуйте тунель «%@», а потім продовжте оновлення в App Store.";
+
+// Donation
+
+"donateLink" = "♥ Підтримати проєкт WireGuard";
+
+// Tab bar
+
+"tabTitleTunnels" = "Тунелі";
+"tabTitleSpeedTest" = "Тест швидкості";
+"tabTitleSettings" = "Параметри";
+
+// Speed test
+
+"speedTestViewTitle" = "Тест швидкості";
+"speedTestSectionTitleConfiguration" = "Конфігурація";
+"speedTestSectionTitleResults" = "Результати";
+"speedTestFieldServer" = "Сервер";
+"speedTestFieldDirection" = "Напрямок";
+"speedTestFieldDuration" = "Тривалість";
+"speedTestFieldStreams" = "Паралельні потоки";
+"speedTestNoServerSelected" = "Немає";
+"speedTestDirectionDownload" = "Завантаження";
+"speedTestDirectionUpload" = "Вивантаження";
+"speedTestDirectionBidirectional" = "В обидва боки";
+"speedTestDurationValue (%d)" = "%d с";
+"speedTestStartButtonTitle" = "Почати тест";
+"speedTestStopButtonTitle" = "Зупинити тест";
+"speedTestDownloadLabel" = "Завантаження";
+"speedTestUploadLabel" = "Вивантаження";
+"speedTestStatusIdle" = "Готовий";
+"speedTestStatusConnecting" = "Підʼєднання…";
+"speedTestStatusWarmingUpDownload" = "Розігрів завантаження…";
+"speedTestStatusWarmingUpUpload" = "Розігрів вивантаження…";
+"speedTestStatusDownloading (%d) (%d)" = "Тест завантаження… %d із %d с";
+"speedTestStatusUploading (%d) (%d)" = "Тест вивантаження… %d із %d с";
+"speedTestStatusDone" = "Тест завершено";
+"speedTestSummaryLatency (%@)" = "Затримка: %@";
+"speedTestSummaryStreams (%d)" = "Потоки: %d";
+"speedTestSummaryRetransmits (%@)" = "Повторні передачі: %@";
+"speedTestTunnelFooterActive (%@)" = "Тунель «%@» активний. Тест проходить через нього, якщо його маршрути охоплюють сервер.";
+"speedTestTunnelFooterInactive" = "Жоден тунель не активний. Тест вимірює пряме зʼєднання.";
+"speedTestConfigurationFooter (%d)" = "Перед вимірюванням кожен напрямок розігрівається %d с. Що більше паралельних потоків, то повніше вони завантажують швидкий, далекий канал або канал із втратами пакетів.";
+"speedTestHistoryButtonTitle" = "Історія тестів";
+
+// Speed test server kinds
+
+"speedTestServerKindIperf3" = "iperf3";
+"speedTestServerKindOpenSpeedTest" = "OpenSpeedTest (HTTP)";
+
+// Speed test server list
+
+"speedTestServersViewTitle" = "Сервери";
+"speedTestServersSelectFooter" = "Натисніть сервер, щоб вибрати його. Щоб змінити чи видалити сервери, натисніть «Змінити».";
+"speedTestServersEmptyFooter" = "Сервери не налаштовано. Додайте сервер кнопкою + або відновіть вбудовані публічні сервери нижче.";
+"speedTestServersPublicFooter" = "Вбудовані сервери — це публічні сервери iperf3 сторонніх власників. Вони можуть бути зайняті (iperf3 обслуговує лише один тест за раз) або згодом стати недоступними.";
+"speedTestRestoreBuiltInServers" = "Відновити вбудовані публічні сервери";
+
+// Speed test server editor
+
+"speedTestAddServerViewTitle" = "Додати сервер";
+"speedTestEditServerViewTitle" = "Змінити сервер";
+"speedTestEditSectionName" = "Назва";
+"speedTestEditSectionKind" = "Тип";
+"speedTestEditSectionEndpoint" = "Кінцева точка";
+"speedTestEditSectionHTTPOptions" = "Параметри HTTP";
+"speedTestEditPlaceholderName" = "Мій сервер тесту швидкості";
+"speedTestEditPlaceholderHost" = "Імʼя хоста або IP-адреса";
+"speedTestEditPlaceholderPort" = "Порт";
+"speedTestEditFieldUseTLS" = "Використовувати HTTPS";
+"speedTestEditPlaceholderDownloadPath" = "Шлях завантаження (напр., /downloading)";
+"speedTestEditPlaceholderUploadPath" = "Шлях вивантаження (напр., /upload)";
+"speedTestAlertInvalidServerTitle" = "Неправильний сервер";
+"speedTestAlertNameEmpty" = "Потрібна назва.";
+"speedTestAlertHostInvalid" = "Потрібне дійсне імʼя хоста або IP-адреса.";
+"speedTestAlertPortInvalid" = "Порт має бути числом від 1 до 65535.";
+
+// Speed test alerts and errors
+
+"speedTestAlertNoServerTitle" = "Сервер не вибрано";
+"speedTestAlertNoServerMessage" = "Спершу виберіть або додайте сервер тесту швидкості.";
+"speedTestAlertTestFailedTitle" = "Тест швидкості не вдався";
+"speedTestErrorInvalidEndpoint" = "Неправильна адреса сервера.";
+"speedTestErrorConnectionFailed (%@)" = "Не вдалося підʼєднатися до сервера: %@";
+"speedTestErrorConnectionLost (%@)" = "Під час тесту зʼєднання із сервером обірвалося: %@";
+"speedTestErrorServerBusy" = "Сервер зайнятий іншим тестом. Спробуйте ще раз за мить.";
+"speedTestErrorProtocol (%@)" = "Тест не вдався: %@";
+"speedTestErrorTimedOut" = "Час очікування тесту минув.";
+"speedTestErrorCancelled" = "Тест скасовано.";
+
+// Speed test history
+
+"speedTestHistoryViewTitle" = "Історія тестів";
+"speedTestHistoryClearButtonTitle" = "Очистити";
+"speedTestHistoryClearConfirmTitle" = "Очистити історію тестів?";
+"speedTestHistoryClearConfirmMessage" = "Усі збережені результати тестів швидкості буде видалено.";
+"speedTestHistoryEmptyMessage" = "Результатів тестів швидкості поки немає";
+
+// Speed test result detail
+
+"speedTestResultDetailViewTitle" = "Результат тесту";
+"speedTestResultFieldDate" = "Дата";
+"speedTestResultFieldServer" = "Сервер";
+"speedTestResultFieldEndpoint" = "Кінцева точка";
+"speedTestResultFieldKind" = "Тип";
+"speedTestResultFieldDirection" = "Напрямок";
+"speedTestResultFieldDuration" = "Тривалість";
+"speedTestResultFieldDownload" = "Завантаження";
+"speedTestResultFieldUpload" = "Вивантаження";
+"speedTestResultFieldDownloadedData" = "Завантажено даних";
+"speedTestResultFieldUploadedData" = "Вивантажено даних";
+"speedTestResultFieldNetworkType" = "Мережа";
+"speedTestResultFieldWifiSSID" = "Мережа Wi-Fi";
+"speedTestResultFieldCarrier" = "Оператор";
+"speedTestResultFieldRadio" = "Стільниковий звʼязок";
+"speedTestResultFieldLocation" = "Локація";
+"speedTestResultFieldVPNTunnel" = "Тунель VPN";
+"speedTestResultFieldStreams" = "Паралельні потоки";
+"speedTestResultFieldLatency" = "Затримка";
+"speedTestResultFieldRetransmits" = "Повторні передачі (завантаження)";
+"speedTestResultFieldCongestionControl" = "Керування перевантаженням (сервер)";
+"speedTestResultValueNone" = "Немає";
+"speedTestResultValueUnknown" = "Невідомо";
+"speedTestResultDeleteButtonTitle" = "Видалити результат";
+
+// MARK: - Warm spare (iOS)
+
+"warmSpareTitle" = "Теплий резерв";
+"warmSpareSummaryOn" = "Увімкнено";
+"warmSpareSummaryOff" = "Вимкнено";
+"warmSpareSummaryRequiresAlwaysOn" = "Потрібен режим «Wi-Fi або стільникова мережа»";
+"warmSpareSectionPolicy" = "Режим прогріву";
+"warmSpareSectionThresholds" = "Перевірки й перемикання";
+"warmSpareSectionStatus" = "Стан";
+"warmSpareSectionNatTest" = "NAT оператора";
+"warmSpareSectionDebug" = "Налагодження";
+"warmSpareFooterUnsupported" = "Для теплого резерву потрібне підʼєднання за потреби з увімкненими «Wi-Fi» і «Стільникова мережа» для будь-якого SSID. В інших режимах підʼєднання за потреби VPN не працює, поки пристрій у мережі Wi-Fi, тож тримати прогрітим нічого.";
+"warmSpareFooterEnable" = "Поки ви в мережі Wi-Fi, тримає готове зʼєднання через стільникову мережу, тож у разі втрати Wi-Fi шлях перемикається менш ніж за секунду без повторного підʼєднання. Зверніть увагу: у цьому режимі трафік Wi-Fi завжди йде через тунель. Зміни набудуть чинності під час наступного запуску тунелю.";
+"warmSpareFooterAdaptiveOn" = "Стільникове зʼєднання прогрівається, лише коли якість Wi-Fi починає погіршуватися. Витрачає менше заряду.";
+"warmSpareFooterAdaptiveOff" = "Стільникове зʼєднання прогріте весь час, поки тунель працює через Wi-Fi. Найшвидше перемикання на резерв, але кожен keepalive може будити стільниковий модем.";
+"warmSpareFooterThresholds" = "Порт перевірки має збігатися з портом відповідача echo на сервері WireGuard і відрізнятися від порту WireGuard.";
+"warmSpareToggleEnable" = "Теплий резерв";
+"warmSpareToggleAdaptive" = "Адаптивний прогрів";
+"warmSpareFieldKeepaliveInterval" = "Інтервал keepalive";
+"warmSpareFieldProbePort" = "Порт перевірки";
+"warmSpareFieldSwitchRtt" = "Поріг RTT для перемикання";
+"warmSpareFieldSwitchLoss" = "Поріг втрат для перемикання";
+"warmSpareFieldRecoveryDwell" = "Затримка повернення";
+"warmSpareEditorKeepaliveInterval" = "Інтервал keepalive (секунди)";
+"warmSpareEditorProbePort" = "Порт перевірки";
+"warmSpareEditorSwitchRtt" = "Поріг RTT для перемикання (мс)";
+"warmSpareEditorSwitchLoss" = "Поріг втрат для перемикання (%)";
+"warmSpareEditorRecoveryDwell" = "Затримка повернення (секунди)";
+"warmSpareKeyState" = "Стан";
+"warmSpareKeyActivePath" = "Активний шлях";
+"warmSpareKeyDefaultPath" = "Типовий шлях";
+"warmSpareKeyCellular" = "Стільникова мережа";
+"warmSpareKeyMapping" = "Зіставлення NAT";
+"warmSpareStateWifiCellCold" = "Wi-Fi, стільникова неактивна";
+"warmSpareStateWifiCellWarm" = "Wi-Fi, стільникова прогріта";
+"warmSpareStateCellActive" = "Через стільникову мережу";
+"warmSpareStateRecovering (%d)" = "Повернення до Wi-Fi (%d с)";
+"warmSpareStateRecoveringNoDwell" = "Повернення до Wi-Fi";
+"warmSpareStateUnknown" = "Невідомо";
+"warmSparePathCellular" = "Стільникова мережа";
+"warmSparePathPrimary" = "Типовий (Wi-Fi)";
+"warmSpareQualityNoSamples" = "Немає вимірів";
+"warmSpareQualityNoReplies" = "Немає відповідей";
+"warmSpareQualityRtt (%d)" = "%d мс";
+"warmSpareQualityLoss (%d)" = "%d%% втрат";
+"warmSpareNatVerdictEim" = "Сумісний (не залежить від адресата)";
+"warmSpareNatVerdictEdm" = "Залежить від адресата";
+"warmSpareNatVerdictPending" = "Тестування…";
+"warmSpareNatVerdictUnreachable" = "Немає відповіді";
+"warmSpareNatVerdictUntested" = "Не тестовано";
+"warmSpareNatFooterUntested" = "Тест показує, чи дозволяє NAT вашого оператора миттєво повторно використати прогріте зʼєднання під час перемикання на резерв.";
+"warmSpareNatFooterEim" = "NAT вашого оператора повторно використовує прогріте зіставлення — під час перемикання на резерв триває наявний сеанс без додаткової затримки.";
+"warmSpareNatFooterEdm" = "NAT вашого оператора створює нове зіставлення для кожного адресата. Теплий резерв усе одно допомагає (модем і зʼєднання залишаються готовими), але перший обмін після перемикання на резерв може тривати трохи довше.";
+"warmSpareNatFooterUnreachable" = "Немає відповіді через стільникову мережу. Перевірте, чи працює відповідач echo на сервері та чи доступні стільникові дані.";
+"warmSpareRunNatTestButtonTitle" = "Запустити тест NAT оператора";
+"warmSpareForceCellularButtonTitle" = "Примусово через стільникову мережу";
+"warmSpareForcePrimaryButtonTitle" = "Примусово через основний шлях";
+"warmSpareResumeAutomaticButtonTitle" = "Відновити автоматичне керування";
+"warmSpareTestNotStartedTitle" = "Тест не запущено";
+"warmSpareTestNotStartedMessage" = "Тунель має бути активним, теплий резерв — задіяним, а стільникова мережа — доступною.";
+"warmSpareValueSeconds (%d)" = "%d с";
+"warmSpareValueMilliseconds (%d)" = "%d мс";
+"warmSpareValuePercent (%d)" = "%d%%";
+
+// MARK: - Failover group edit (iOS)
+
+"failoverGroupNewTitle" = "Нова група";
+"failoverGroupEditTitle" = "Змінити групу";
+"failoverGroupErrorTitle" = "Помилка";
+"failoverGroupSectionName" = "Назва";
+"failoverGroupSectionConnections" = "Зʼєднання (за пріоритетом)";
+"failoverGroupSectionSettings" = "Параметри перемикання";
+"failoverGroupSectionOnDemand" = "Підʼєднання за потреби";
+"failoverGroupFooterConnections" = "Перший тунель — основний. Перетягуйте, щоб змінити пріоритет.";
+"failoverGroupFooterSettings" = "Перемикання на резерв спрацьовує, коли тунель надсилає дані, але нічого не отримує протягом заданого тайм-ауту. Якщо ввімкнено підтвердження, наступний сервер спершу має виконати рукостискання; якщо не відповідає жоден сервер, збій вважається втратою вашого звʼязку і перемикання утримується (не довше, ніж задано в полі «Утримання при втраті звʼязку»). Адаптивна чутливість подовжує тайм-аут після таких хибних тривог.";
+"failoverGroupNamePlaceholder" = "Назва групи";
+"failoverGroupRolePrimary" = "Основний";
+"failoverGroupRoleFallback (%d)" = "Резервний №%d";
+"failoverGroupAddTunnelButtonTitle" = "Додати тунель";
+"failoverGroupDeleteButtonTitle" = "Видалити групу резервування";
+"failoverGroupRemoveActionTitle" = "Вилучити";
+"failoverGroupFieldTrafficTimeout" = "Тайм-аут трафіку";
+"failoverGroupFieldHealthCheckInterval" = "Інтервал перевірки справності";
+"failoverGroupFieldFailbackProbeInterval" = "Інтервал перевірки повернення";
+"failoverGroupFieldConfirmationTimeout" = "Тайм-аут підтвердження";
+"failoverGroupFieldLinkDownHold" = "Утримання при втраті звʼязку";
+"failoverGroupFieldPathChangeGrace" = "Очікування після зміни шляху";
+"failoverGroupFieldKeepaliveInterval" = "Інтервал keepalive";
+"failoverGroupToggleAutoFailback" = "Автоповернення на основне";
+"failoverGroupToggleBackgroundProbes" = "Фонові перевірки";
+"failoverGroupToggleHotSpare" = "Гарячий резерв";
+"failoverGroupToggleConfirmBeforeFailover" = "Підтверджувати перемикання";
+"failoverGroupToggleAdaptiveSensitivity" = "Адаптивна чутливість";
+"failoverGroupToggleKeepaliveOverride" = "Перевизначити постійний keepalive";
+"failoverGroupEditorTrafficTimeout" = "Тайм-аут трафіку (секунди)";
+"failoverGroupEditorHealthCheckInterval" = "Інтервал перевірки справності (секунди)";
+"failoverGroupEditorFailbackProbeInterval" = "Інтервал перевірки повернення (секунди)";
+"failoverGroupEditorConfirmationTimeout" = "Тайм-аут підтвердження (секунди)";
+"failoverGroupEditorLinkDownHold" = "Утримання при втраті звʼязку (секунди, 0 = завжди)";
+"failoverGroupEditorPathChangeGrace" = "Очікування після зміни шляху (секунди)";
+"failoverGroupEditorKeepaliveInterval" = "Інтервал keepalive (секунди)";
+"failoverGroupValueSeconds (%d)" = "%d с";
+"failoverGroupValueForever" = "Завжди";
+"failoverGroupAddTunnelsTitle" = "Додати тунелі";
+"failoverGroupAddCountButtonTitle (%d)" = "Додати (%d)";
+"failoverGroupAddButtonTitle" = "Додати";
+"failoverGroupAddTunnelsFooter" = "Натисніть тунелі, щоб вибрати їх, а потім натисніть «Додати».";
+
+// MARK: - Shared actions
+
+"actionDelete" = "Видалити";
+"actionYes" = "Так";
+"actionNo" = "Ні";
+
+// MARK: - Failover group detail (shared iOS/macOS)
+
+"failoverGroupSectionTunnels" = "Зʼєднання";
+"failoverGroupSectionActiveConnection" = "Активне зʼєднання";
+"failoverGroupSectionDebug" = "Налагодження";
+"failoverGroupFieldNetwork" = "Мережа";
+"failoverGroupFieldFailoverCount" = "Кількість перемикань";
+"failoverGroupFieldLastFailover" = "Останнє перемикання";
+"failoverGroupFieldHealthStatus" = "Справність";
+"failoverGroupFieldFailbackProbe" = "Перевірка повернення";
+"failoverGroupFieldHotSpare" = "Гарячий резерв";
+"failoverGroupMemberStatusActive" = "Активний";
+"failoverGroupMemberStatusUnhealthy" = "Не працює";
+"failoverGroupMemberStatusSignInRequired" = "Потрібен вхід у Wi-Fi";
+"failoverGroupMemberStatusWaitingForNetwork" = "Очікування мережі";
+"failoverGroupMemberStatusHotSpareReady" = "Очікує";
+"failoverGroupMemberStatusHotSpareWaiting" = "Підʼєднання";
+"failoverGroupMemberStatusProbing" = "Перевірка";
+"failoverGroupMemberStatusIdle" = "Неактивний";
+"failoverGroupRoleAndStatus (%1$@ and %2$@)" = "%1$@ · %2$@";
+"failoverGroupDeleteConfirmation (%@)" = "Справді видалити «%@»? Окремі тунелі не буде видалено.";
+"failoverGroupHealthCaptive" = "Сторінка входу — потрібно увійти в мережу Wi-Fi";
+"failoverGroupHealthOffline" = "Немає мережі — очікування повторного підʼєднання";
+"failoverGroupHealthBlockedDuration (%1$@ and %2$d)" = "%1$@ (%2$d с)";
+"failoverGroupHealthHolding (%d)" = "Не працює, утримання %d с: немає доступного сервера";
+"failoverGroupHealthConfirming (%d)" = "Не працює (%d с), підтвердження наступного сервера…";
+"failoverGroupHealthUnhealthy (%d)" = "Не працює (tx без rx протягом %d с)";
+"failoverGroupHealthHealthy" = "Працює";
+"failoverGroupProbeBackgroundRunning" = "Триває фонова перевірка…";
+"failoverGroupProbePrimary" = "Перевірка основного…";
+"failoverGroupHotSpareConnected (%1$@ and %2$d)" = "%1$@: підʼєднано (%2$d с тому)";
+"failoverGroupHotSpareStale (%1$@ and %2$d)" = "%1$@: застаріле рукостискання (%2$d с тому)";
+"failoverGroupHotSpareWaiting (%@)" = "%@: очікування рукостискання…";
+"failoverGroupHotSpareStarting (%@)" = "%@: запуск…";
+"failoverGroupConfigFallbackName (%d)" = "конфігурація №%d";
+"failoverGroupForceFailoverButtonTitle" = "Примусово перемкнути";
+"failoverGroupForceFailbackButtonTitle" = "Примусово повернути на основне";
+"groupDetailConnectionDetailsTitle" = "Подробиці зʼєднання";
+
+// MARK: - Tunnel-in-tunnel edit (iOS)
+
+"titGroupNewTitle" = "Тунель у тунелі";
+"titGroupEditTitle" = "Тунель у тунелі";
+"titGroupSectionName" = "Назва";
+"titGroupSectionOuter" = "Зовнішній тунель (сервер A)";
+"titGroupSectionInner" = "Внутрішній тунель (сервер B)";
+"titGroupSectionOnDemand" = "Підʼєднання за потреби";
+"titGroupFooter" = "Трафік шифрується спершу внутрішнім тунелем, а потім зовнішнім, і лише тоді потрапляє в мережу.";
+"titGroupNamePlaceholder" = "Назва групи";
+"titGroupSelectTunnelPlaceholder" = "Виберіть тунель…";
+"titGroupSelectTunnelTitle" = "Вибір тунелю";
+"titGroupDeleteButtonTitle" = "Видалити групу «тунель у тунелі»";
+
+// MARK: - Captive portal sign-in (iOS)
+
+"captivePortalSignInTitle" = "Вхід у Wi-Fi";
+"captivePortalPausingTitle" = "Призупинення VPN…";
+"captivePortalSignedInTitle" = "Вхід виконано";
+
+// MARK: - Tunnels list group sections (iOS)
+
+"tunnelsListCreateFailoverGroup" = "Створити групу резервування";
+"tunnelsListCreateTiTGroup" = "Створити «тунель у тунелі»";
+"tunnelsListSectionFailoverGroups" = "Групи резервування";
+"tunnelsListSectionTiTGroups" = "Тунель у тунелі";
+"tunnelsListSectionTunnels" = "Тунелі";
+"failoverGroupCellActive (%@)" = "Активний: %@";
+
+// MARK: - Tunnel-in-tunnel detail
+
+"titDetailSectionChain" = "Ланцюжок тунелів";
+"titDetailSectionOuter (%@)" = "Зовнішній тунель (%@)";
+"titDetailSectionInner (%@)" = "Внутрішній тунель (%@)";
+"titDetailRoleOuter" = "Зовнішній (сервер A)";
+"titDetailRoleInner" = "Внутрішній (сервер B)";
+
+// MARK: - Settings (iOS)
+
+"settingsSectionMapHome" = "Карта";
+"settingsMapHomeAtLaunch" = "Відкривати карту під час запуску";
+
+// MARK: - Group validation
+
+"groupValidationNameEmpty" = "Назва порожня";
+"groupValidationFailoverNeedsTwo" = "Група резервування має містити щонайменше 2 тунелі";
+"groupValidationTiTSameTunnel" = "Зовнішній і внутрішній тунелі мають бути різними";
+
+// MARK: - Failover group edit (macOS)
+
+"macFailoverGroupConnectionsLabel" = "Зʼєднання (за пріоритетом):";
+"macFailoverGroupSettingsLabel" = "Параметри перемикання:";
+"macFailoverGroupConfirmTooltip" = "Перед перемиканням вимагати рукостискання від наступного сервера; утримувати перемикання, якщо не відповідає жоден сервер (імовірно, втрачено звʼязок).";
+"macFailoverGroupLinkDownHoldTooltip" = "Як довго утримувати перемикання, поки жоден сервер не доступний. 0 = завжди.";
+"macFailoverGroupAdaptiveTooltip" = "Подовжувати тайм-аут трафіку після збоїв, які виявилися втратою звʼязку, і знову скорочувати його після пів години без збоїв.";
+"macFailoverGroupErrorNeedsTwo" = "Група резервування має містити щонайменше 2 тунелі.";
+"macFailoverGroupErrorTrafficTimeout" = "Неправильне значення тайм-ауту трафіку.";
+"macFailoverGroupErrorHealthCheckInterval" = "Неправильне значення інтервалу перевірки справності.";
+"macFailoverGroupErrorFailbackProbeInterval" = "Неправильне значення інтервалу перевірки повернення.";
+"macFailoverGroupErrorConfirmationTimeout" = "Неправильне значення тайм-ауту підтвердження.";
+"macFailoverGroupErrorLinkDownHold" = "Неправильне значення утримання при втраті звʼязку.";
+"macFailoverGroupErrorPathChangeGrace" = "Неправильне значення очікування після зміни шляху.";
+"macFailoverGroupErrorKeepaliveInterval" = "Неправильне значення інтервалу keepalive.";
+"macFailoverGroupErrorAllTunnelsUsed" = "Усі доступні тунелі вже є в цій групі.";
+"macFailoverGroupMemberTooltip (%@)" = "Двічі клацніть, щоб відкрити «%@»";
+
+// MARK: - Tunnel-in-tunnel edit (macOS)
+
+"macTiTGroupOuterLabel" = "Зовнішній тунель (сервер A):";
+"macTiTGroupInnerLabel" = "Внутрішній тунель (сервер B):";
+"macTiTGroupFooter" = "Трафік шифрується спершу внутрішнім тунелем, а потім зовнішнім.";
+"macTiTGroupErrorNoOuter" = "Виберіть зовнішній тунель.";
+"macTiTGroupErrorNoInner" = "Виберіть внутрішній тунель.";
+"macTiTGroupErrorSameTunnel" = "Зовнішній і внутрішній тунелі мають бути різними.";
+
+// MARK: - Connection details (macOS)
+
+"macConnectionDetailsCopyButtonTitle" = "Скопіювати";
+"macConnectionDetailsCopyTooltip" = "Скопіювати всі подробиці зʼєднання як текст";
+"macConnectionDetailsTitle (%@)" = "%@ — подробиці зʼєднання";
+"macConnectionDetailsStatus (%1$@ and %2$@)" = "%1$@ · оновлено %2$@";
+
+// MARK: - SwiftUI home (iOS)
+
+"homeTitleTunnels" = "Тунелі";
+"homeButtonMapHome" = "Карта";
+"homeButtonAddTunnel" = "Додати тунель";
+"homeSectionOtherTunnels" = "Інші тунелі";
+"homeEmptyTitle" = "Тунелів поки немає";
+"homeEmptySubtitle" = "Додайте тунель, щоб почати.";
+"homeAddTunnelButtonTitle" = "Додати тунель";
+"homeSubtitleStackedTunnel" = "вкладений тунель";
+"homeBadgeArmed" = "НАПОГОТОВІ";
+"homeBadgeManual" = "ВРУЧНУ";
+"homeBadgeHotSpare" = "ГАРЯЧИЙ РЕЗЕРВ";
+"homeBadgePaused" = "ПАУЗА";
+"homeStatLabelDownload" = "ЗАВАНТАЖЕННЯ";
+"homeStatLabelUpload" = "ВИВАНТАЖЕННЯ";
+"homeGroupSubtitleActive (%@)" = "група резервування · через %@";
+"homeGroupSubtitleMembers (%d)" = "група резервування · тунелів: %d";
+"homeManualOverrideTitle" = "Ручне керування";
+"homeManualOverrideSubtitle (%@)" = "%@ призупинено · правила підʼєднання за потреби діють";
+"homeResumeButtonTitle" = "Відновити";
+"homePausedGroupSubtitle (%d)" = "тунелів: %d · можна відновити";
+"statusConnected" = "ПІДʼЄДНАНО";
+"statusConnectedFor (%@)" = "ПІДʼЄДНАНО · %@";
+"statusConnecting" = "ПІДʼЄДНАННЯ";
+"statusDisconnecting" = "ВІДʼЄДНАННЯ";
+"statusDisconnected" = "ВІДʼЄДНАНО";
+"statusInactive" = "НЕАКТИВНИЙ";
+"memberSubtitleCarryingTraffic" = "передає трафік";
+"memberSubtitleCarryingBytes (%1$@ and %2$@)" = "передає · ↓%1$@ ↑%2$@";
+"memberSubtitleCarryingTrafficBytes (%1$@ and %2$@)" = "передає трафік · ↓%1$@ ↑%2$@";
+"memberSubtitleUnhealthy" = "не працює";
+"memberSubtitleUnhealthyTxNoRx" = "не працює · tx без rx";
+"memberSubtitleHotSpareWarm" = "гарячий резерв · готовий";
+"memberSubtitleHotSpareConnecting" = "гарячий резерв · підʼєднання";
+"memberSubtitleProbingPrimary" = "перевірка основного";
+"memberSubtitleStandby" = "очікує";
+"memberSubtitleProbeHealthy" = "перевірка: працює";
+"memberSubtitleProbeHealthyWarm" = "перевірка: працює · сеанс готовий";
+"memberSubtitleIdle" = "неактивний";
+
+// MARK: - SwiftUI add tunnel sheet
+
+"addTunnelSheetTitle" = "Додати тунель";
+"addTunnelSheetSubtitle" = "Імпортуйте наявну конфігурацію або згенеруйте нову пару ключів.";
+"addTunnelOptionImportTitle" = "Імпортувати файл чи архів";
+"addTunnelOptionScanTitle" = "Сканувати QR-код";
+"addTunnelOptionScanSubtitle" = "Наведіть камеру на QR-код конфігурації з вашого сервера";
+"addTunnelOptionFailoverTitle" = "Створити групу резервування";
+"addTunnelOptionFailoverSubtitle" = "Тунелі за пріоритетом з автоматичним перемиканням на резерв";
+"addTunnelOptionTiTTitle" = "Створити «тунель у тунелі»";
+"addTunnelOptionTiTSubtitle" = "Спрямуйте один тунель через інший";
+"addTunnelSeparatorOr" = "АБО";
+"addTunnelPasteButtonTitle" = "Вставити з буфера обміну";
+"addTunnelScratchTitle" = "Створити з нуля";
+"addTunnelScratchSubtitle" = "Згенеруйте пару ключів і додайте піри вручну";
+"addTunnelClipboardInvalidMessage" = "Буфер обміну не містить дійсної конфігурації WireGuard.";
+
+// MARK: - SwiftUI failover group view
+
+"failoverViewHealthy" = "Працює";
+"failoverViewUnhealthy" = "Не працює";
+"failoverViewArmedPathSuffix" = " · напоготові · шлях ";
+"failoverViewPathSuffix" = " · шлях ";
+"failoverViewArmedWaiting" = "Напоготові · очікування";
+"failoverViewDisconnected" = "Відʼєднано";
+"failoverViewSectionPriorityOrder" = "Порядок пріоритету";
+"failoverViewSectionBehavior" = "Поведінка перемикання";
+"failoverViewToggleBackgroundProbes" = "Фонові перевірки";
+"failoverViewToggleBackgroundProbesSubtitle" = "Перевіряти повернення, не перериваючи трафік";
+"failoverViewToggleHotSpare" = "Гарячий резерв";
+"failoverViewToggleHotSpareSubtitle" = "Наступне зʼєднання прогріте · перемикання без рукостискання";
+"failoverViewSensitivity" = "Чутливість";
+"failoverViewSectionRecent" = "Нещодавнє";
+"failoverViewLastFailover (%@)" = "%@  останнє перемикання";
+
+// MARK: - SwiftUI tunnel detail
+
+"tunnelDetailSectionInterface" = "Інтерфейс";
+"tunnelDetailSectionPeer" = "Пір";
+"tunnelDetailSectionPeerNumbered (%d)" = "Пір %d";
+"tunnelDetailDeleteMessage" = "Конфігурацію тунелю буде видалено назавжди.";
+"tunnelDetailKeyPublicKey" = "Публічний ключ";
+"tunnelDetailKeyAddresses" = "Адреси";
+"tunnelDetailKeyDNS" = "DNS";
+"tunnelDetailKeyMTU" = "MTU";
+"tunnelDetailKeyListenPort" = "Порт прослуховування";
+"tunnelDetailKeyEndpoint" = "Кінцева точка";
+"tunnelDetailKeyAllowedIPs" = "Дозволені IP";
+"tunnelDetailKeyDataTransfer" = "Передано даних";
+"tunnelDetailHandshakeAgo (%@)" = "● рукостискання %@";
+"designComponentCopy" = "скопіювати";
+
+// MARK: - SwiftUI tunnel-in-tunnel detail
+
+"titViewBadgeStacked" = "ВКЛАДЕНИЙ · 2 РІВНІ";
+"titViewSectionTrafficPath" = "Шлях трафіку";
+"titViewYourDevice" = "Ваш пристрій";
+"titViewInternet" = "Інтернет";
+"titViewBadgeCarrier" = "НЕСУЧИЙ · L1";
+"titViewBadgeExit" = "ВИХІД · L2";
+"titViewApparentIP (%@)" = "видима IP · %@";
+"titViewReachedInside (%@)" = "доступний усередині %@";
+"titViewEndpointReachedInside (%1$@ and %2$@)" = "%1$@ · доступний усередині %2$@";
+"titViewLayerCarrier" = "Несучий";
+"titViewLayerExit" = "Вихідний";
+"titViewHandshake (%@)" = "рукостискання %@";
+
+// MARK: - SwiftUI settings
+
+"settingsViewTheme" = "Тема";
+"settingsViewAccentColor" = "Колір акценту";
+"settingsViewLivePreview" = "попередній перегляд";
+"settingsViewAccentFooter" = "Задає відтінок головної картки зʼєднання, перемикачів і активного шляху резервування в усьому застосунку.";
+"settingsViewDefaultSensitivity" = "Типова чутливість";
+"settingsViewNotifyOnDisconnect" = "Сповіщати про відʼєднання";
+"settingsViewNotifyOnFailover" = "Сповіщати про перемикання";
+"settingsViewDiscoverPublicIP" = "Визначати публічну IP-адресу";
+"settingsViewExportTunnels" = "Експортувати тунелі";
+"settingsViewViewLog" = "Переглянути журнал";
+"settingsViewSessionHistory" = "Історія сеансів";
+"settingsViewVersion" = "Версія";
+"settingsViewGoBackend" = "Бекенд Go";
+
+// MARK: - Map Home
+
+"mapHomeMenuFailoverGroups" = "Групи резервування";
+"mapHomeMenuTiTGroups" = "Тунель у тунелі";
+"mapHomeMenuTunnels" = "Тунелі";
+"mapHomeMenuNoTunnels" = "Тунелі не налаштовано";
+"mapHomeMenuSetMyLocation" = "Задати мою локацію…";
+"mapHomeMenuEndpointLocations" = "Локації кінцевих точок…";
+"mapHomeMenuOpenAtLaunch" = "Відкривати під час запуску";
+"mapHomeStatusProtected" = "Ви захищені";
+"mapHomeStatusWaiting" = "Очікування…";
+"mapHomeStatusConnecting" = "Підʼєднання…";
+"mapHomeStatusUnprotected" = "Ви не захищені";
+"mapHomeStatusStandby" = "Підʼєднання за потреби напоготові";
+"mapHomeActionTurnOffOnDemand" = "Вимкнути підʼєднання за потреби";
+"mapHomeDetailOnDemand" = "За потреби";
+"mapHomeDetailOnDemandPaused" = "За потреби: призупинено";
+"mapHomeLocationApproximate (%@)" = "%@ · приблизно";
+"mapHomeNoTunnelsTitle" = "Немає тунелів";
+"mapHomeNoTunnelsDetail" = "Спершу додайте тунель у списку тунелів";
+"mapHomeSetLocationTitle (%@)" = "Локація для «%@»";
+"mapHomeSetLocationTitleMore (%1$@ and %2$d)" = "%1$@ (і ще %2$d)";
+"mapHomeMyLocationTitle" = "Моя локація";
+"mapHomeAutomaticTimeZone" = "Автоматично (за часовим поясом)";
+"mapHomeNoLocation" = "Без локації";
+"mapHomeLocationsTitle" = "Локації";
+"mapHomeLocationNotSet" = "Не задано";
+"mapHomeMyLocationFooter" = "Використовується як початкова точка дуг зʼєднань на карті. Автоматичне значення визначає приблизну локацію за часовим поясом пристрою; дозвіл на доступ до локації не потрібен.";
+"mapHomeSearchPlaceholder" = "Пошук міст або країн";
+"mapHomeChooseOnMap" = "Вибрати на карті…";
+"mapHomeUseCurrentLocation" = "Використати поточну локацію";
+"mapHomeUseCurrentLocationSubtitle" = "Оновлюється щоразу, коли відкривається карта";
+"mapHomeCurrentLocationValue (%@)" = "Поточна локація · %@";
+"mapHomePinPickerHint" = "Натисніть на карту, щоб поставити шпильку";
+"mapHomePinPickerLocateMe" = "Центрувати на моїй локації";
+"mapHomeLocationUnavailableTitle" = "Локація недоступна";
+"mapHomeLocationDeniedMessage" = "Дозвольте WGnext доступ до локації в Параметрах, щоб показати себе на карті. Ваша локація зберігається лише на цьому пристрої. Для пошуку назв місць використовується картографічний сервіс Apple.";
+"mapHomeLocationUnavailableMessage" = "Не вдалося визначити локацію. Спробуйте ще раз за мить або виберіть місто чи поставте шпильку.";
+"mapHomeOpenSettings" = "Відкрити Параметри";
+"tunnelDetailExportConfigButtonTitle" = "Експортувати конфігурацію";
+
+// WGnext Pro (App Store builds only; see DESIGN-pro-unlock.md)
+
+"proTitle" = "WGnext Pro";
+"proBadge" = "PRO";
+"proUpgradeSubtitle" = "Одна покупка, без підписки. Розблоковує:";
+"proFeatureFailoverGroupsTitle" = "Групи резервування";
+"proFeatureFailoverGroupsDetail" = "Упорядкуйте тунелі за пріоритетом і автоматично перемикайтеся, коли один із них перестає пропускати трафік. Включає фонові перевірки й гарячий резерв.";
+"proFeatureTunnelInTunnelTitle" = "Тунель у тунелі";
+"proFeatureTunnelInTunnelDetail" = "Спрямуйте один тунель через інший, щоб додати другий вузол на шляху трафіку.";
+"proFeatureWarmSpareTitle" = "Теплий резерв";
+"proFeatureWarmSpareDetail" = "Тримайте стільниковий шлях готовим, щоб утрата Wi-Fi не переривала тунель.";
+"proPurchaseButton (%@)" = "Розблокувати за %@";
+"proRestoreButton" = "Відновити покупку";
+"proRedeemCodeButton" = "Активувати код";
+"proContinueButton" = "Продовжити";
+"proDoneButton" = "Готово";
+"proRetryButton" = "Спробувати ще";
+"proStatusPurchased" = "Pro розблоковано. Дякуємо, що підтримуєте WGnext.";
+"proStatusTestBuild" = "Це тестова збірка, тому функції Pro розблоковано без покупки.";
+"proStatusUngated" = "У цій збірці розблоковано всі функції.";
+"proStatusPending" = "Очікується схвалення. Pro розблокується, щойно покупку буде схвалено.";
+"proProductUnavailable" = "App Store зараз недоступний.";
+"proFootnoteExisting" = "Наявні групи й параметри теплого резерву працюють і без Pro. Pro потрібен, щоб створювати чи змінювати їх.";
+"proNoticeUnverified" = "App Store не зміг підтвердити цю покупку.";
+"proNoticeNothingToRestore" = "Для цього облікового запису Apple не знайдено попередніх покупок.";
+"proSettingsRowTitle" = "Функції Pro";
+"proSettingsStatusUnlocked" = "Розблоковано";
+"proSettingsStatusTestBuild" = "Розблоковано (тестова збірка)";
+"proSettingsStatusLocked" = "Не придбано";
+"alertProRequiredTitle" = "Потрібен WGnext Pro";
+"alertProRequiredMessage (%@)" = "%@ — частина WGnext Pro. Розблокувати можна в Параметрах.";
+"alertImportedGroupsNeedProMessage" = "Групи не створено, бо для них потрібен WGnext Pro.";
+
+// Onboarding (iOS first-run setup)
+
+"onboardingBack" = "Назад";
+"onboardingSkip" = "Пропустити";
+"onboardingContinue" = "Продовжити";
+"onboardingGetStarted" = "Почати";
+"onboardingDone" = "Готово";
+"onboardingProgress (%1$d of %2$d)" = "Крок %1$d з %2$d";
+"onboardingWelcomeTitle" = "Вітаємо у WGnext";
+"onboardingWelcomeSubtitle" = "Клієнт WireGuard із кількома додатковими можливостями. Ось що всередині.";
+"onboardingFeatureFailoverTitle" = "Автоматичне перемикання на резерв";
+"onboardingFeatureFailoverDetail" = "Обʼєднуйте тунелі в групи, щоб резервний тунель підхоплював роботу, коли поточний перестає відповідати.";
+"onboardingFeatureOnDemandTitle" = "Правила підʼєднання за потреби";
+"onboardingFeatureOnDemandDetail" = "Підʼєднання й відʼєднання залежно від мережі: за назвою Wi-Fi, у стільниковій мережі тощо.";
+"onboardingFeatureMapTitle" = "Карта зʼєднань";
+"onboardingFeatureMapDetail" = "Дивіться на карті світу, куди йде ваш трафік.";
+"onboardingFeatureSpeedTestTitle" = "Тест швидкості";
+"onboardingFeatureSpeedTestDetail" = "Вимірюйте швидкість зʼєднання з увімкненим або вимкненим тунелем.";
+"onboardingWelcomeFooter" = "Налаштування триває близько хвилини, і його можна пропустити будь-коли.";
+"onboardingTopicsTitle" = "Налаштуйте під себе";
+"onboardingTopicsSubtitle" = "Виберіть, що налаштувати зараз. Кожен пункт додає крок.";
+"onboardingTopicsFooter" = "Усе, що ви пропустите, збереже типові значення й залишиться доступним у Параметрах.";
+"onboardingTopicsFooterNone" = "Нічого не вибрано: типові значення залишаться без змін, а змінити їх можна в Параметрах.";
+"onboardingTopicAppearanceTitle" = "Вигляд";
+"onboardingTopicAppearanceSummary" = "Світла чи темна тема й колір акценту";
+"onboardingTopicNotificationsTitle" = "Сповіщення";
+"onboardingTopicNotificationsSummary" = "Відʼєднання, перемикання на резерв і вхід у Wi-Fi";
+"onboardingTopicFailoverTitle" = "Перемикання на резерв";
+"onboardingTopicFailoverSummary" = "Як швидко резервний тунель підхоплює роботу";
+"onboardingTopicMapHomeTitle" = "Карта";
+"onboardingTopicMapHomeSummary" = "Відкривати карту й показувати на ній себе";
+"onboardingTopicPrivacyTitle" = "Приватність";
+"onboardingTopicPrivacySummary" = "Історія сеансів і визначення публічної IP-адреси";
+"onboardingAppearanceTitle" = "Вигляд";
+"onboardingAppearanceSubtitle" = "Виберіть тему й колір акценту. Зміни застосовуються одразу.";
+"onboardingAppearancePreview" = "Попередній перегляд";
+"onboardingAppearancePreviewName" = "Приклад тунелю";
+"onboardingAppearancePreviewStatus" = "Підʼєднано";
+"onboardingNotificationsTitle" = "Сповіщення";
+"onboardingNotificationsSubtitle" = "Виберіть, про що WGnext повідомлятиме вас, працюючи у фоновому режимі.";
+"onboardingNotifyDisconnectDetail" = "Коли тунель зупиняється, хоча ви його не вимикали";
+"onboardingNotifyFailoverDetail" = "Коли група резервування перемикає тунель або повертається до основного";
+"onboardingNotifyCaptivePortalDetail" = "Коли мережа Wi-Fi вимагає спершу виконати вхід";
+"onboardingNotificationsFooter" = "iOS попросить дозвіл, коли ви вперше ввімкнете одне з них.";
+"onboardingFailoverTitle" = "Перемикання на резерв";
+"onboardingFailoverSubtitle" = "Група резервування — це впорядкований список тунелів. Коли поточний перестає відповідати, роботу підхоплює наступний.";
+"onboardingFailoverSensitivityDetail (%d)" = "Перемикає, якщо приблизно %d с дані надсилаються, а у відповідь нічого не надходить.";
+"onboardingFailoverFooter" = "Це початкові значення для нових груп. Створіть групу кнопкою +, коли матимете два чи більше тунелів.";
+"onboardingMapHomeTitle" = "Карта";
+"onboardingMapHomeSubtitle" = "Карта показує ваше зʼєднання від місця, де ви є, до місця, де закінчується тунель.";
+"onboardingMapHomeAtLaunchDetail" = "Відкривати карту замість списку тунелів";
+"onboardingMapHomeLocationDetail" = "Інакше ваше розташування визначається за часовим поясом";
+"onboardingMapHomeFooter" = "Ваша локація зберігається лише на цьому пристрої. Для пошуку назв місць використовується картографічний сервіс Apple. Локації тунелів ви задаєте самі; за IP-адресами нічого не визначається.";
+"onboardingPrivacyTitle" = "Приватність";
+"onboardingPrivacySubtitle" = "Дві функції зберігають або надсилають дані. Вирішіть, чи потрібні вони вам.";
+"onboardingPrivacyHistoryDetail" = "Журнал того, коли підʼєднувався кожен тунель; зберігається на цьому пристрої";
+"onboardingPrivacyPublicIPDetail" = "Після підʼєднання запитує вашу адресу в icanhazip.com";
+"onboardingPrivacyFooter" = "WGnext не має облікових записів і аналітики.";
+"onboardingAddTunnelTitle" = "Додайте перший тунель";
+"onboardingAddTunnelSubtitle" = "Візьміть конфігурацію від свого VPN-провайдера чи сервера або напишіть її тут.";
+"onboardingAddTunnelPasteDetail" = "Використати скопійовану конфігурацію";
+"onboardingAddTunnelLater" = "Зроблю це пізніше";
+"settingsViewSetupGuide" = "Посібник із налаштування";
+
+// Errors
+
+"alertCannotRemoveTunnelInTiTGroupTitle" = "Не вдалося видалити тунель";
+"alertCannotRemoveTunnelInTiTGroupMessage (%@)" = "Цей тунель використовують групи «тунель у тунелі»: %@. Спершу вилучіть його з цих груп.";
+"alertGroupConfigurationInvalidTitle" = "Не вдалося зберегти групу";
+"alertGroupConfigurationInvalidMessage (%@)" = "Група «%@» посилається на тунелі, яких більше немає або які не вдалося завантажити.";
+
+// Group configuration text: parse errors. Words in [brackets], OuterTunnel and InnerTunnel are literal syntax
+
+"groupConfigErrorInvalidLineTitle" = "Неправильний рядок";
+"groupConfigErrorInvalidLineMessage (%@)" = "Не вдалося розібрати рядок: %@";
+"groupConfigErrorMissingSectionTitle" = "Бракує розділу";
+"groupConfigErrorNoConnectionsTitle" = "Немає зʼєднань";
+"groupConfigErrorNoConnectionsMessage" = "Група резервування має містити щонайменше два розділи [Connection].";
+"groupConfigErrorMissingFailoverSectionMessage" = "Конфігурація групи резервування має містити розділ [FailoverGroup].";
+"groupConfigErrorInvalidValueTitle" = "Неправильне значення";
+"groupConfigErrorInvalidValueMessage (%1$@ for %2$@)" = "Неправильне значення «%1$@» для ключа «%2$@».";
+"groupConfigErrorMissingTiTSectionMessage" = "Конфігурація «тунель у тунелі» має містити розділ [TunnelInTunnel].";
+"groupConfigErrorMissingOuterTitle" = "Бракує зовнішнього тунелю";
+"groupConfigErrorMissingOuterMessage" = "Конфігурація «тунель у тунелі» має вказувати OuterTunnel.";
+"groupConfigErrorMissingInnerTitle" = "Бракує внутрішнього тунелю";
+"groupConfigErrorMissingInnerMessage" = "Конфігурація «тунель у тунелі» має вказувати InnerTunnel.";
+
+// Group editors (iOS)
+
+"failoverGroupErrorNameRequired" = "Введіть назву групи резервування.";
+"titGroupErrorNameRequired" = "Введіть назву групи «тунель у тунелі».";
+"titGroupErrorOuterRequired" = "Виберіть зовнішній тунель.";
+"titGroupErrorInnerRequired" = "Виберіть внутрішній тунель.";
+"titGroupErrorNoTunnels" = "Немає доступних тунелів.";
+
+// Speed test: error details, inserted into the speedTestError… messages above
+
+"speedTestErrorDetailNoData" = "Тест завершився до того, як вдалося виміряти будь-які дані";
+"speedTestErrorDetailHTTPStatus (%d)" = "Сервер повернув HTTP %d";
+"speedTestErrorDetailHostNotFound" = "Не вдалося визначити IP-адресу за іменем хоста сервера";
+"speedTestErrorDetailServerClosed" = "Сервер закрив зʼєднання";
+"speedTestErrorDetailServerError" = "Сервер повідомив про помилку";
+"speedTestErrorDetailEncodeParameters" = "Не вдалося закодувати параметри";
+"speedTestErrorDetailEncodeResults" = "Не вдалося закодувати результати";
+"speedTestErrorDetailReadResults" = "Не вдалося прочитати довжину результатів";
+
+// Speed test: network type of a saved result
+
+"speedTestNetworkTypeWired" = "Дротова";
+
+// Map Home: card
+
+"mapHomeActionConnect" = "Підʼєднати";
+"mapHomeActionDisconnect" = "Відʼєднати";
+"mapHomeActionDisconnecting" = "Відʼєднання…";
+"mapHomeDetailVia (%@)" = "через %@";
+"mapHomeDetailSpareReady" = "резерв готовий";
+"mapHomeDetailFailoverConnections (%d)" = "Резервування · зʼєднань: %d";
+"mapHomeDetailViaChain (%1$@ to %2$@)" = "через %1$@ → %2$@";
+"mapHomeDetailNoLocation" = "Локацію не задано";
+"mapHomeEndpointsTitle" = "Кінцеві точки тунелів";
+"mapHomeEndpointsFooter" = "Призначте кожному тунелю місто його кінцевої точки WireGuard, щоб показати тунель на карті.";
+
+// Settings and tunnels home
+
+"settingsViewSectionAppearance" = "Вигляд";
+"settingsViewSectionFailoverDefaults" = "Типові параметри перемикання";
+"settingsViewSectionDataAndLogs" = "Дані й журнали";
+"tunnelsHomeSectionFailoverGroup" = "Група резервування";
+"tunnelDetailDeleteTitle (%@)" = "Видалити «%@»?";
+
+// Accent colors, themes and failover sensitivity
+
+"accentColorPurple" = "Фіолетовий";
+"accentColorBlue" = "Синій";
+"accentColorGreen" = "Зелений";
+"accentColorOrange" = "Помаранчевий";
+"appearanceSystem" = "Системна";
+"appearanceLight" = "Світла";
+"appearanceDark" = "Темна";
+"failoverSensitivityPatient" = "Неквапна";
+"failoverSensitivityBalanced" = "Збалансована";
+"failoverSensitivityFast" = "Швидка";
+
+// macOS
+
+"macFailoverGroupFieldTrafficTimeoutSeconds" = "Тайм-аут трафіку (с)";
+"macFailoverGroupFieldHealthCheckSeconds" = "Перевірка справності (с)";
+"macFailoverGroupFieldFailbackProbeSeconds" = "Перевірка повернення (с)";
+"macFailoverGroupFieldConfirmationTimeoutSeconds" = "Тайм-аут підтвердження (с)";
+"macFailoverGroupFieldLinkDownHoldSeconds" = "Утримання при втраті звʼязку (с)";
+"macFailoverGroupFieldPathChangeGraceSeconds" = "Очікування після зміни шляху (с)";
+"macFailoverGroupFieldKeepaliveSeconds" = "Keepalive (с)";
+"macDeleteFailoverGroupAlertMessage (%@)" = "Справді видалити групу резервування «%@»?";
+"macDeleteTiTGroupAlertMessage (%@)" = "Справді видалити групу «%@» типу «тунель у тунелі»?";
+"macDeleteGroupAlertInfo" = "Окремі тунелі не буде видалено.";
+"macMenuTunnelOnDemand (%@)" = "%@ (за потреби)";
+
+// Compact "time ago"; the letters abbreviate seconds, minutes, hours and days
+
+"timeAgoJustNow" = "щойно";
+"timeAgoSeconds (%d)" = "%d с тому";
+"timeAgoMinutes (%d)" = "%d хв тому";
+"timeAgoHours (%d)" = "%d год тому";
+"timeAgoDays (%d)" = "%d дн. тому";
+
+// Connection Details: section titles
+
+"diagnosticsSectionNumbered (%1$@ and %2$d)" = "%1$@ %2$d";
+"diagnosticsSectionPeerNumberedConfigured (%d)" = "Пір %d (налаштований)";
+"diagnosticsSectionOuterTunnelTraffic" = "Трафік зовнішнього тунелю";
+"diagnosticsSectionInnerTunnelTraffic" = "Трафік внутрішнього тунелю";
+"diagnosticsSectionTraffic" = "Трафік";
+"diagnosticsSectionOuterPeer" = "Зовнішній пір";
+"diagnosticsSectionInnerPeer" = "Внутрішній пір";
+"diagnosticsSectionPeer" = "Пір";
+"diagnosticsSectionOverview" = "Огляд";
+"diagnosticsSectionTunnelChain" = "Ланцюжок тунелів";
+"diagnosticsSectionTunnelInterface" = "Інтерфейс тунелю";
+"diagnosticsSectionDNS" = "DNS";
+"diagnosticsSectionTunnelRoutes" = "Маршрути тунелю";
+"diagnosticsSectionFailover" = "Перемикання на резерв";
+"diagnosticsSectionFailoverConfigs" = "Конфігурації резервування";
+"diagnosticsSectionFailoverSettings" = "Параметри перемикання";
+"diagnosticsSectionNetworkPath" = "Мережевий шлях";
+"diagnosticsSectionLocalInterfaces" = "Локальні інтерфейси";
+"diagnosticsSectionSession" = "Сеанс";
+"diagnosticsSectionExtensionProcess" = "Процес розширення";
+"diagnosticsSectionSystemRoutingTable" = "Системна таблиця маршрутизації";
+"diagnosticsSectionSystemRoutingTableTunnel" = "Системна таблиця маршрутизації (★ = тунель)";
+"diagnosticsSectionFailoverConfiguration" = "Конфігурація резервування";
+"diagnosticsSectionPrimaryInterfaceConfigured" = "Основний інтерфейс (налаштований)";
+"diagnosticsSectionInterfaceConfigured" = "Інтерфейс (налаштований)";
+"diagnosticsSectionPeerConfigured" = "Пір (налаштований)";
+
+// Connection Details: row labels
+
+"diagnosticsKeyName" = "Назва";
+"diagnosticsKeyType" = "Тип";
+"diagnosticsKeyStatus" = "Стан";
+"diagnosticsKeyOnDemand" = "За потреби";
+"diagnosticsKeyExtensionMode" = "Режим розширення";
+"diagnosticsKeyAdapterState" = "Стан адаптера";
+"diagnosticsKeyConnectedSince" = "Підʼєднано з";
+"diagnosticsKeyUptime" = "Час роботи";
+"diagnosticsKeyActivatedBy" = "Ким активовано";
+"diagnosticsKeyActiveConfig" = "Активна конфігурація";
+"diagnosticsKeyBackend" = "Бекенд";
+"diagnosticsKeySnapshot" = "Знімок";
+"diagnosticsKeyLiveData" = "Дані в реальному часі";
+"diagnosticsKeyOuterServerA" = "Зовнішній (сервер A)";
+"diagnosticsKeyOuterEndpoint" = "Зовнішня кінцева точка";
+"diagnosticsKeyInnerServerB" = "Внутрішній (сервер B)";
+"diagnosticsKeyInnerEndpoint" = "Внутрішня кінцева точка";
+"diagnosticsKeyOuterInterfaceIP" = "IP зовнішнього інтерфейсу";
+"diagnosticsKeyPacketPath" = "Шлях пакетів";
+"diagnosticsKeyRuntimeStats" = "Статистика роботи";
+"diagnosticsKeyReceived" = "Отримано";
+"diagnosticsKeySent" = "Надіслано";
+"diagnosticsKeyReceiveRate" = "Швидкість отримання";
+"diagnosticsKeySendRate" = "Швидкість надсилання";
+"diagnosticsKeyThroughput" = "Пропускна здатність";
+"diagnosticsKeyLatestHandshake" = "Останнє рукостискання";
+"diagnosticsKeyHandshakeTime" = "Час рукостискання";
+"diagnosticsKeyPeers" = "Піри";
+"diagnosticsKeyInterface" = "Інтерфейс";
+"diagnosticsKeyBackendHandle" = "Дескриптор бекенда";
+"diagnosticsKeyInterfaceMTU" = "MTU інтерфейсу";
+"diagnosticsKeyRequestedMTU" = "Запитаний MTU";
+"diagnosticsKeyConfiguredMTU" = "Налаштований MTU";
+"diagnosticsKeyPublicKey" = "Публічний ключ";
+"diagnosticsKeyListenPort" = "Порт прослуховування";
+"diagnosticsKeyFwmark" = "Fwmark";
+"diagnosticsKeyIPv4Addresses" = "Адреси IPv4";
+"diagnosticsKeyIPv6Addresses" = "Адреси IPv6";
+"diagnosticsKeyKernelAddresses" = "Адреси в ядрі";
+"diagnosticsKeyTunnelRemoteAddress" = "Віддалена адреса тунелю";
+"diagnosticsKeyServers" = "Сервери";
+"diagnosticsKeySearchDomains" = "Пошукові домени";
+"diagnosticsKeyMatchDomains" = "Домени для зіставлення";
+"diagnosticsKeyMatchWithoutSearch" = "Зіставлення без пошуку";
+"diagnosticsKeyPathSupportsDNS" = "Шлях підтримує DNS";
+"diagnosticsKeyIncludedRoutes" = "Включені маршрути";
+"diagnosticsKeyExcludedRoutes" = "Виключені маршрути";
+"diagnosticsKeyInclude" = "Включення";
+"diagnosticsKeyExclude" = "Виключення";
+"diagnosticsKeyExcludedIPs" = "Виключені IP";
+"diagnosticsKeyLocalNetworkBypass" = "Обхід локальної мережі";
+"diagnosticsKeySiblingBypass" = "Обхід сусідніх кінцевих точок";
+"diagnosticsKeySiblingBypassConfigured" = "Обхід сусідніх кінцевих точок (налаштований)";
+"diagnosticsKeyConfiguredEndpoint" = "Налаштована кінцева точка";
+"diagnosticsKeyResolvedEndpoint" = "Визначена кінцева точка";
+"diagnosticsKeyCurrentEndpoint" = "Поточна кінцева точка";
+"diagnosticsKeyAllowedIPs" = "Дозволені IP";
+"diagnosticsKeyPersistentKeepalive" = "Постійний keepalive";
+"diagnosticsKeyPresharedKey" = "Спільний ключ";
+"diagnosticsKeyProtocolVersion" = "Версія протоколу";
+"diagnosticsKeyHealthMonitor" = "Монітор справності";
+"diagnosticsKeyLastPollCounters" = "Лічильники останнього опитування";
+"diagnosticsKeyEffectiveTimeout" = "Фактичний тайм-аут";
+"diagnosticsKeyFalseAlarms" = "Хибні тривоги";
+"diagnosticsKeyConfirmation" = "Підтвердження";
+"diagnosticsKeyPathUsable" = "Шлях придатний";
+"diagnosticsKeyFailoverCycles" = "Цикли перемикання";
+"diagnosticsKeyCooldown" = "Пауза між циклами";
+"diagnosticsKeyLastSwitch" = "Останнє перемикання";
+"diagnosticsKeyMinimumHold" = "Мінімальне утримання";
+"diagnosticsKeyFailbackTimer" = "Таймер повернення";
+"diagnosticsKeyBackgroundProbes" = "Фонові перевірки";
+"diagnosticsKeyAutoFailback" = "Автоповернення на основне";
+"diagnosticsKeyKeepaliveOverride" = "Перевизначення keepalive";
+"diagnosticsKeyConfirmBeforeFailover" = "Підтверджувати перемикання";
+"diagnosticsKeyAdaptiveSensitivity" = "Адаптивна чутливість";
+"diagnosticsKeyPrimaryInterface" = "Основний інтерфейс";
+"diagnosticsKeyFallbackInterface" = "Резервний інтерфейс";
+"diagnosticsKeyGateways" = "Шлюзи";
+"diagnosticsKeyExpensive" = "Дорогий трафік";
+"diagnosticsKeyConstrained" = "Обмежений трафік";
+"diagnosticsKeyAddressFamilies" = "Сімейства адрес";
+"diagnosticsKeyStarted" = "Початок";
+"diagnosticsKeyInitialConfig" = "Початкова конфігурація";
+"diagnosticsKeyRecordedTraffic" = "Записаний трафік";
+"diagnosticsKeyFailoverEvents" = "Події перемикання";
+"diagnosticsKeyVersion" = "Версія";
+"diagnosticsKeyBundle" = "Пакет";
+"diagnosticsKeyPID" = "PID";
+"diagnosticsKeyProcessUptime" = "Час роботи процесу";
+"diagnosticsKeyMemoryFootprint" = "Обсяг памʼяті";
+"diagnosticsKeyOS" = "ОС";
+"diagnosticsKeyThermalState" = "Тепловий стан";
+"diagnosticsKeyLowPowerMode" = "Режим економії заряду";
+"diagnosticsKeyActiveCPUs" = "Активні ЦП";
+"diagnosticsKeyRoutingTable" = "Таблиця маршрутизації";
+"diagnosticsKeyAddresses" = "Адреси";
+"diagnosticsKeyMTU" = "MTU";
+"diagnosticsKeyDNSServers" = "DNS-сервери";
+"diagnosticsKeyDNSSearch" = "Пошук DNS";
+"diagnosticsKeyEndpoint" = "Кінцева точка";
+
+// Connection Details: values. "tx", "rx" and "utun" are technical names
+
+"diagnosticsViaOuter (%@)" = "%@ (через зовнішній)";
+"diagnosticsPlaceholder (%@)" = "%@ (заповнювач)";
+"diagnosticsLocalNetworkNotFound" = "Увімкнено (локальну мережу не знайдено)";
+"diagnosticsRoutesVia (%1$@ via %2$@)" = "%1$@ через %2$@";
+"diagnosticsTimeoutRaised (%1$d from %2$d)" = "%1$d с (базово %2$d с, збільшено після хибних тривог)";
+"diagnosticsNameWithHandle (%1$@ and %2$d)" = "%1$@ (дескриптор %2$d)";
+"diagnosticsSpareHandshake (%1$@ and %2$d)" = "%1$@, рукостискання %2$d с тому";
+"diagnosticsSpareStaleHandshake (%1$@ and %2$d)" = "%1$@, застаріле рукостискання %2$d с тому";
+"diagnosticsSpareWaiting (%@)" = "%@, очікування рукостискання";
+"diagnosticsSpareStarting (%@)" = "%@, запуск";
+"diagnosticsThermalNominal" = "Нормальний";
+"diagnosticsThermalFair" = "Помірний";
+"diagnosticsThermalSerious" = "Серйозний";
+"diagnosticsThermalCritical" = "Критичний";
+"diagnosticsKeepaliveDisabled" = "Вимкнено для всіх пірів";
+"diagnosticsKeepaliveAllPeers (%d)" = "%d с для всіх пірів";
+"diagnosticsNoEvaluationPaused" = "Ні (оцінювання призупинено)";
+"diagnosticsNoLegacyProbe" = "Ні (перевірка старим способом)";
+"diagnosticsYesExpensive" = "Так (стільникова мережа або точка доступу)";
+"diagnosticsYesLowDataMode" = "Так (режим економії даних)";
+"diagnosticsActivatedByOnDemand" = "Правило підʼєднання за потреби";
+"diagnosticsActivatedByApp" = "Застосунок";
+"diagnosticsConnectForDetails" = "Підʼєднайтеся, щоб побачити дані роботи";
+"diagnosticsKindTunnel" = "Тунель";
+"diagnosticsOnDemandNotConfigured" = "Не налаштовано";
+"diagnosticsOnDemandSuspended" = "Призупинено";
+"diagnosticsOnDemandEnabled" = "Увімкнено";
+"diagnosticsOnDemandDisabled" = "Вимкнено";
+"diagnosticsModeFailover" = "Група резервування";
+"diagnosticsModeTiT" = "Тунель у тунелі";
+"diagnosticsModeSingle" = "Окремий тунель";
+"diagnosticsStateRunningTiT" = "Запущено (тунель у тунелі)";
+"diagnosticsStatePaused" = "Призупинено (немає мережі)";
+"diagnosticsStatePausedTiT" = "Призупинено (немає мережі, тунель у тунелі)";
+"diagnosticsPacketPath" = "utun → внутрішній → зовнішній → мережа";
+"diagnosticsSampling" = "Вимірювання…";
+"diagnosticsEphemeral" = "Тимчасовий";
+"diagnosticsDNSSystemDefault" = "Системні типові (тунель не задає)";
+"diagnosticsAllQueries" = "Усі запити";
+"diagnosticsWaitingForPeer" = "Немає (очікування піра)";
+"diagnosticsHealthy" = "Працює";
+"diagnosticsNotStarted" = "Не запущено";
+"diagnosticsNextConfig" = "наступна конфігурація";
+"diagnosticsNeverThisSession" = "Жодного разу за цей сеанс";
+"diagnosticsArmed" = "Напоготові";
+"diagnosticsBackgroundProbeRunning" = "Триває фонова перевірка";
+"diagnosticsLegacyProbeRunning" = "Триває перевірка старим способом";
+"diagnosticsForever" = "Завжди";
+"diagnosticsConfigActiveUnhealthy" = "Активна, не працює";
+"diagnosticsConfigActive" = "Активна";
+"diagnosticsConfigSpareStandby" = "Гарячий резерв, очікує";
+"diagnosticsConfigSpareConnecting" = "Гарячий резерв, підʼєднання";
+"diagnosticsConfigSpareStarting" = "Гарячий резерв, запуск";
+"diagnosticsProbing" = "Перевірка";
+"diagnosticsPathSatisfied" = "Доступний";
+"diagnosticsPathUnsatisfied" = "Недоступний";
+"diagnosticsPathRequiresConnection" = "Потрібне підʼєднання";
+"diagnosticsNoneReported" = "Не повідомлено";
+"diagnosticsInterfaceEthernet" = "Ethernet";
+"diagnosticsInterfaceLoopback" = "Loopback";
+"diagnosticsInterfaceOther" = "Інший";
+"diagnosticsInterfaceNotRunning" = "неактивний";
+"diagnosticsEventConfigReloaded" = "Конфігурацію перезавантажено на місці";
+"diagnosticsRouteDirect" = "напряму";
+"diagnosticsEmpty" = "Порожньо";
+"diagnosticsUnknown" = "Невідомо";
+"diagnosticsStateRunning" = "Запущено";
+"diagnosticsStateStopped" = "Зупинено";
+"diagnosticsUnavailable" = "Недоступно";
+"diagnosticsNoneYet" = "Поки немає";
+"diagnosticsAutomatic" = "Автоматично";
+"diagnosticsNone" = "Немає";
+"diagnosticsIdle" = "Простоює";
+"diagnosticsOn" = "Увімкнено";
+"diagnosticsOff" = "Вимкнено";
+"diagnosticsConfigWithIndex (%1$@ and %2$d)" = "%1$@ (№%2$d)";
+"diagnosticsMTUAutomaticOverhead (%d)" = "Автоматично (накладні витрати: %d Б)";
+"diagnosticsKeepaliveEvery (%d)" = "Кожні %d с";
+"diagnosticsUnhealthy (%d)" = "Не працює (tx без rx протягом %d с)";
+"diagnosticsConfirmationHeld (%@)" = "Перемикання утримується: немає доступного сервера (з %@)";
+"diagnosticsConfirmationProbing (%@)" = "Перевірка: %@";
+"diagnosticsCooldownAfter (%1$d cycles, %2$d seconds)" = "Після циклів: %1$d, %2$d с";
+"diagnosticsBackgroundProbeHandle (%d)" = "Триває фонова перевірка (дескриптор %d)";
+"diagnosticsUnnamedConfig (%d)" = "конфігурація №%d";
+"diagnosticsConfigKeepalive (%d)" = "keepalive %d с";
+"diagnosticsRecordedTraffic (%1$@ and %2$@)" = "rx %1$@, tx %2$@ (точність 30 с)";
+"diagnosticsInterfaceIsTunnel (%@)" = "%@ (тунель)";
+"diagnosticsEventSwitched (%1$@ to %2$@)" = "Перемкнуто %1$@ → %2$@";
+"diagnosticsEventUnhealthy (%1$@ for %2$@)" = "%1$@: не працює (tx без rx протягом %2$@)";
+"diagnosticsEventFailedBack (%@)" = "Повернення на %@";
+"diagnosticsEventHeld (%1$@ for %2$@)" = "Утримано на %1$@: немає доступного сервера (%2$@ tx без rx)";
+"diagnosticsEventOther" = "Подія";
+"diagnosticsRouteVia (%@)" = "через %@";
+"diagnosticsRoutesHidden (%d)" = "Не показано ще маршрутів: %d";
+
+// App version, when the bundle does not say
+
+"appVersionUnknown" = "Невідомо";

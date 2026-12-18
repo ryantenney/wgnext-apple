@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ryan Tenney.
+
+// own bundle, so these cannot live in the app's Localizable.strings.
+
+"notificationTitleDisconnected" = "VPN відʼєднано";
+"notificationBodyDisconnected (%@)" = "«%@» відʼєднано.";
+"notificationTitleFailover" = "VPN перемкнуто на резерв";
+"notificationBodyFailover (%1$@ to %2$@)" = "Перемкнуто з «%1$@» на «%2$@».";
+"notificationTitleFailback" = "VPN повернуто на основне";
+"notificationBodyFailback (%@)" = "Повернуто до основного зʼєднання «%@».";
+"notificationTitleCaptivePortal" = "Мережа Wi-Fi вимагає входу";
+"notificationBodyCaptivePortal" = "Сторінка входу Wi-Fi блокує VPN. Натисніть, щоб увійти в мережу.";
