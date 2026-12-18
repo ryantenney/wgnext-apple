@@ -27,6 +27,7 @@ struct AddPreSharedKeyView: View {
     /// Saves the key; the completion gets alert text on failure.
     let save: (PreSharedKey, @escaping (WireGuardAppError.AlertText?) -> Void) -> Void
     let hideSuggestion: () -> Void
+    let showSuggestion: () -> Void
     let close: () -> Void
 
     @EnvironmentObject var theme: AppTheme
@@ -237,6 +238,13 @@ struct AddPreSharedKeyView: View {
                     .foregroundColor(Palette.mutedText)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 10)
+            }
+            if isSuggestionHidden {
+                Button(tr("preSharedKeySheetShowSuggestion"), action: showSuggestion)
+                    .font(.appSans(14, .medium))
+                    .foregroundColor(Palette.secondaryText)
+                    .buttonStyle(.plain)
                     .padding(.bottom, 10)
             }
             Button(tr("preSharedKeySheetNotNow"), action: close)

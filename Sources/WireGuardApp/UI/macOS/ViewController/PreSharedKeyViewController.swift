@@ -136,7 +136,9 @@ final class PreSharedKeyViewController: NSViewController, NSTextFieldDelegate {
         let notNow = NSButton(title: tr("preSharedKeySheetNotNow"), target: self, action: #selector(close))
         notNow.keyEquivalent = "\u{1b}"
         var views: [NSView] = [notNow]
-        if !isSuggestionHidden {
+        if isSuggestionHidden {
+            views.append(NSButton(title: tr("preSharedKeySheetShowSuggestion"), target: self, action: #selector(showSuggestion)))
+        } else {
             views.append(NSButton(title: isReplacing ? tr("preSharedKeySheetStopReminding") : tr("preSharedKeySheetSomeoneElse"),
                                   target: self, action: #selector(hideSuggestion)))
         }
@@ -218,6 +220,12 @@ final class PreSharedKeyViewController: NSViewController, NSTextFieldDelegate {
 
     @objc private func hideSuggestion() {
         PreSharedKeyRecords.setSuggestionHidden(true, interface: devicePublicKey, peer: peer)
+        presentingViewController?.dismiss(self)
+        onFinished?()
+    }
+
+    @objc private func showSuggestion() {
+        PreSharedKeyRecords.setSuggestionHidden(false, interface: devicePublicKey, peer: peer)
         presentingViewController?.dismiss(self)
         onFinished?()
     }

@@ -1685,6 +1685,7 @@
 "preSharedKeySheetSomeoneElse" = "Someone Else Runs This Server";
 "preSharedKeySheetSomeoneElseNote" = "Stops suggesting a key for this server. You can still add one here.";
 "preSharedKeySheetNotNow" = "Not Now";
+"preSharedKeySheetShowSuggestion" = "Remind Me About This Server Again";
 "preSharedKeySheetReplaceTitle" = "Replace the Preshared Key";
 "preSharedKeySheetReplaceExplainer" = "Replacing the key now and then limits how much recorded traffic a leaked key could expose. The server needs the new key too.";
 "preSharedKeySheetCurrentKeySetOn (%@)" = "The current key was set %@.";

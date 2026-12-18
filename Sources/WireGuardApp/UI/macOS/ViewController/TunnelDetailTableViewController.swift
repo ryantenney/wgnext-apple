@@ -200,6 +200,7 @@ class TunnelDetailTableViewController: NSViewController {
             detailsButton.leadingAnchor.constraint(equalTo: bottomControlsContainer.leadingAnchor),
             bottomControlsContainer.bottomAnchor.constraint(equalTo: detailsButton.bottomAnchor, constant: 0),
             preSharedKeyButton.leadingAnchor.constraint(equalTo: detailsButton.trailingAnchor, constant: 8),
+            preSharedKeyButton.trailingAnchor.constraint(lessThanOrEqualTo: editButton.leadingAnchor, constant: -8),
             bottomControlsContainer.bottomAnchor.constraint(equalTo: preSharedKeyButton.bottomAnchor, constant: 0)
         ])
 

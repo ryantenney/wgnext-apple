@@ -172,7 +172,7 @@ final class TunnelNode: ObservableObject, Identifiable {
     }
 
     private func evaluatePreSharedKeyCheck() {
-        guard var check = preSharedKeyCheck, check.verdict == .waiting else { return }
+        guard var check = preSharedKeyCheck, check.verdict == .waiting || check.verdict == .rejected else { return }
         let peer = runtimeConfiguration?.peers.first { $0.publicKey == check.peer }
         check.update(lastHandshake: peer?.lastHandshakeTime, txBytes: peer?.txBytes, rxBytes: peer?.rxBytes)
         preSharedKeyCheck = check
@@ -188,8 +188,8 @@ final class TunnelNode: ObservableObject, Identifiable {
                 }
             }
         case .rejected:
-            preSharedKeyCheckTimer?.invalidate()
-            preSharedKeyCheckTimer = nil
+            // Keep polling: once the server gets the key, the banner turns to accepted.
+            break
         case .unknown:
             endPreSharedKeyCheck()
         }

@@ -278,6 +278,11 @@ final class AppRouter: NSObject, ObservableObject {
                 node?.objectWillChange.send()
                 host?.dismiss(animated: true)
             },
+            showSuggestion: { [weak node] in
+                PreSharedKeyRecords.setSuggestionHidden(false, interface: devicePublicKey, peer: peer)
+                node?.objectWillChange.send()
+                host?.dismiss(animated: true)
+            },
             close: { host?.dismiss(animated: true) })
         let controller = ThemedHostingController(rootView: AnyView(wrap(sheet)))
         controller.modalPresentationStyle = .formSheet
