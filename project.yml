@@ -488,6 +488,7 @@ targets:
       - path: Sources/WireGuardKit/PreSharedKeyDate.swift
       - path: Sources/WireGuardApp/Tunnel/PreSharedKeyReminder.swift
       - path: Sources/WireGuardApp/Tunnel/PreSharedKeyCheck.swift
+      - path: Sources/WireGuardApp/Tunnel/PreSharedKeyCheckCode.swift
       - path: Sources/WireGuardKit/TunnelConfiguration.swift
       - path: Sources/WireGuardKit/InterfaceConfiguration.swift
       - path: Sources/WireGuardKit/PeerConfiguration.swift

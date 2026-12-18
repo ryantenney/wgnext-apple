@@ -117,6 +117,7 @@ struct AddPreSharedKeyView: View {
                         .font(.appMono(15))
                         .foregroundColor(Palette.primaryText)
                         .fixedSize(horizontal: false, vertical: true)
+                    checkCode(generatedKey)
                     HStack(spacing: 18) {
                         Button(copiedText == generatedKey.base64Key ? tr("preSharedKeySheetCopied") : tr("preSharedKeySheetCopyKey")) {
                             copy(generatedKey.base64Key, isSecret: true)
@@ -142,6 +143,7 @@ struct AddPreSharedKeyView: View {
             paragraph(tr("preSharedKeySheetHereStep"))
             command("wg set wg0 peer \(devicePublicKey) preshared-key /dev/stdin")
             paragraph(tr("preSharedKeySheetConfigFileStep"))
+            checkCodeStep
             paragraph(tr("preSharedKeySheetRouterPasteNote"))
                 .padding(.top, 8)
         }
@@ -157,6 +159,7 @@ struct AddPreSharedKeyView: View {
             paragraph(tr("preSharedKeySheetServerApplyStep"))
             command("wg set wg0 peer \(devicePublicKey) preshared-key psk")
             paragraph(tr("preSharedKeySheetServerConfigFileStep"))
+            checkCodeStep
             paragraph(tr("preSharedKeySheetRouterCopyNote"))
                 .padding(.top, 8)
                 .padding(.bottom, 18)
@@ -173,10 +176,11 @@ struct AddPreSharedKeyView: View {
                     }
                     .buttonStyle(.plain)
                     // Above the field, where the keyboard doesn't cover it.
-                    if receivedKey != nil {
+                    if let receivedKey = receivedKey {
                         Text(tr("preSharedKeySheetKeyReady"))
                             .font(.appSans(12))
                             .foregroundColor(Palette.healthy)
+                        checkCode(receivedKey)
                     } else if !receivedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         Text(tr("preSharedKeySheetInvalidKey"))
                             .font(.appSans(12))
@@ -256,6 +260,21 @@ struct AddPreSharedKeyView: View {
     }
 
     // MARK: - Pieces
+
+    private func checkCode(_ key: PreSharedKey) -> some View {
+        Text(tr(format: "preSharedKeySheetCheckCode (%@)", key.checkCode))
+            .font(.appMono(12))
+            .foregroundColor(Palette.secondaryText)
+    }
+
+    /// How to compare the server's key with this one without showing either.
+    private var checkCodeStep: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            paragraph(tr("preSharedKeySheetCheckStep"))
+                .padding(.top, 8)
+            command(PreSharedKey.checkCodeCommand(devicePublicKey: devicePublicKey))
+        }
+    }
 
     private func paragraph(_ text: String) -> some View {
         Text(text)

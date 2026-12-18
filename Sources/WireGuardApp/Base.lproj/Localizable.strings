@@ -1687,6 +1687,8 @@
 "preSharedKeySheetReplaceExplainer" = "Replacing the key now and then limits how much recorded traffic a leaked key could expose. The server needs the new key too.";
 "preSharedKeySheetCurrentKeySetOn (%@)" = "The current key was set %@.";
 "preSharedKeySheetSaveNew" = "Save New Key";
+"preSharedKeySheetCheckCode (%@)" = "Check code: %@";
+"preSharedKeySheetCheckStep" = "To make sure the server has the same key, run this there. It should print this key’s check code.";
 "preSharedKeyCheckWaiting" = "Checking that the server accepts the new key…";
 "preSharedKeyCheckAccepted" = "The server accepted the new key.";
 "preSharedKeyCheckRejectedTitle" = "The server hasn’t accepted the new key";
