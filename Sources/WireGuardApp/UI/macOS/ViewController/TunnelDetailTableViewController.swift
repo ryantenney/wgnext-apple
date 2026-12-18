@@ -83,6 +83,14 @@ class TunnelDetailTableViewController: NSViewController {
         return button
     }()
 
+    let preSharedKeyButton: NSButton = {
+        let button = NSButton()
+        button.title = tr("macButtonPreSharedKey")
+        button.setButtonType(.momentaryPushIn)
+        button.bezelStyle = .rounded
+        return button
+    }()
+
     let box: NSBox = {
         let box = NSBox()
         box.titlePosition = .noTitle
@@ -150,6 +158,11 @@ class TunnelDetailTableViewController: NSViewController {
         detailsButton.target = self
         detailsButton.action = #selector(handleShowDiagnosticsAction)
 
+        preSharedKeyButton.target = self
+        preSharedKeyButton.action = #selector(handlePreSharedKeyAction)
+        NotificationCenter.default.addObserver(self, selector: #selector(preSharedKeyReminderChanged),
+                                               name: PreSharedKeyRecords.reminderDidChange, object: nil)
+
         let clipView = NSClipView()
         clipView.documentView = tableView
 
@@ -166,6 +179,8 @@ class TunnelDetailTableViewController: NSViewController {
         containerView.addSubview(scrollView)
         containerView.addSubview(editButton)
         containerView.addSubview(detailsButton)
+        containerView.addSubview(preSharedKeyButton)
+        preSharedKeyButton.translatesAutoresizingMaskIntoConstraints = false
         box.translatesAutoresizingMaskIntoConstraints = false
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         editButton.translatesAutoresizingMaskIntoConstraints = false
@@ -183,7 +198,9 @@ class TunnelDetailTableViewController: NSViewController {
             editButton.trailingAnchor.constraint(equalTo: bottomControlsContainer.trailingAnchor),
             bottomControlsContainer.bottomAnchor.constraint(equalTo: editButton.bottomAnchor, constant: 0),
             detailsButton.leadingAnchor.constraint(equalTo: bottomControlsContainer.leadingAnchor),
-            bottomControlsContainer.bottomAnchor.constraint(equalTo: detailsButton.bottomAnchor, constant: 0)
+            bottomControlsContainer.bottomAnchor.constraint(equalTo: detailsButton.bottomAnchor, constant: 0),
+            preSharedKeyButton.leadingAnchor.constraint(equalTo: detailsButton.trailingAnchor, constant: 8),
+            bottomControlsContainer.bottomAnchor.constraint(equalTo: preSharedKeyButton.bottomAnchor, constant: 0)
         ])
 
         NSLayoutConstraint.activate([
@@ -217,7 +234,7 @@ class TunnelDetailTableViewController: NSViewController {
         for peerData in tunnelViewModel.peersData {
             var peerSection = [(isVisible: Bool, modelRow: TableViewModelRow)]()
             for field in TunnelDetailTableViewController.peerFields {
-                peerSection.append((isVisible: !peerData[field].isEmpty, modelRow: .peerFieldRow(peer: peerData, field: field)))
+                peerSection.append((isVisible: Self.isPeerRowVisible(field, peerData), modelRow: .peerFieldRow(peer: peerData, field: field)))
             }
             peerSection.append((isVisible: true, modelRow: .spacerRow))
             modelRowsBySection.append(peerSection)
@@ -295,12 +312,64 @@ class TunnelDetailTableViewController: NSViewController {
         stopUpdatingRuntimeConfiguration()
     }
 
-    /// "Set <day>" from the saved configuration, since the runtime one shown
-    /// while connected has no key dates.
+    /// Every row with a value, and the key row always: "Not set" is where the
+    /// app suggests a key.
+    private static func isPeerRowVisible(_ field: TunnelViewModel.PeerField, _ peerData: TunnelViewModel.PeerData) -> Bool {
+        return field == .preSharedKey || !peerData[field].isEmpty
+    }
+
+    /// From the saved configuration, since the runtime one shown while
+    /// connected has no key dates: "Not set", "Set <day>", or due for
+    /// replacing under the reminder setting.
     private func preSharedKeyStatus(of peerData: TunnelViewModel.PeerData) -> String {
-        let created = tunnel.tunnelConfiguration?.peers.first { $0.publicKey.base64Key == peerData[.publicKey] }?.preSharedKeyCreated
-        guard let created = created else { return tr("tunnelPeerPresharedKeyEnabled") }
-        return tr(format: "tunnelPeerPreSharedKeySetOn (%@)", PreSharedKeyDate.displayString(for: created))
+        guard let saved = tunnel.tunnelConfiguration,
+              let peer = saved.peers.first(where: { $0.publicKey.base64Key == peerData[.publicKey] }) else {
+            return peerData[.preSharedKey].isEmpty ? tr("tunnelPeerPreSharedKeyNotSet") : tr("tunnelPeerPresharedKeyEnabled")
+        }
+        guard peer.preSharedKey != nil else { return tr("tunnelPeerPreSharedKeyNotSet") }
+        let devicePublicKey = saved.interface.privateKey.publicKey
+        let day = peer.preSharedKeyCreated ?? PreSharedKeyRecords.firstSeen(interface: devicePublicKey, peer: peer.publicKey)
+        let isDue = !PreSharedKeyRecords.isSuggestionHidden(interface: devicePublicKey, peer: peer.publicKey)
+            && PreSharedKeyRecords.reminder.isDue(setOn: day)
+        guard let created = peer.preSharedKeyCreated else {
+            return isDue ? tr("tunnelPeerPreSharedKeyEnabledDue") : tr("tunnelPeerPresharedKeyEnabled")
+        }
+        let date = PreSharedKeyDate.displayString(for: created)
+        return isDue ? tr(format: "tunnelPeerPreSharedKeySetOnDue (%@)", date) : tr(format: "tunnelPeerPreSharedKeySetOn (%@)", date)
+    }
+
+    /// Opens the add or replace sheet for the tunnel's peer, asking which one
+    /// when there are several.
+    @objc func handlePreSharedKeyAction() {
+        guard let peers = tunnel.tunnelConfiguration?.peers, !peers.isEmpty else { return }
+        if peers.count == 1 {
+            presentPreSharedKeySheet(for: peers[0].publicKey)
+            return
+        }
+        let menu = NSMenu()
+        for peer in peers {
+            let item = NSMenuItem(title: peer.endpoint?.stringRepresentation ?? peer.publicKey.base64Key,
+                                  action: #selector(handlePreSharedKeyPeerChosen(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = peer.publicKey
+            menu.addItem(item)
+        }
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: preSharedKeyButton.bounds.height + 4), in: preSharedKeyButton)
+    }
+
+    @objc private func handlePreSharedKeyPeerChosen(_ sender: NSMenuItem) {
+        guard let peer = sender.representedObject as? PublicKey else { return }
+        presentPreSharedKeySheet(for: peer)
+    }
+
+    private func presentPreSharedKeySheet(for peer: PublicKey) {
+        let sheet = PreSharedKeyViewController(tunnelsManager: tunnelsManager, tunnel: tunnel, peer: peer)
+        sheet.onFinished = { [weak self] in self?.tableView.reloadData() }
+        presentAsSheet(sheet)
+    }
+
+    @objc private func preSharedKeyReminderChanged() {
+        tableView.reloadData()
     }
 
     func applyTunnelConfiguration(tunnelConfiguration: TunnelConfiguration) {
@@ -339,7 +408,13 @@ class TunnelDetailTableViewController: NSViewController {
             }
         }
 
-        let changes = self.tunnelViewModel.applyConfiguration(other: tunnelConfiguration)
+        var changes = self.tunnelViewModel.applyConfiguration(other: tunnelConfiguration)
+        // The key row is always shown, so a key appearing or going changes it in place.
+        for index in changes.peerChanges.indices {
+            if let change = changes.peerChanges[index].changes[.preSharedKey], change == .added || change == .removed {
+                changes.peerChanges[index].changes[.preSharedKey] = .modified(newValue: "")
+            }
+        }
 
         if !changes.interfaceChanges.isEmpty {
             handleSectionFieldsModified(fields: TunnelDetailTableViewController.interfaceFields,
@@ -386,7 +461,7 @@ class TunnelDetailTableViewController: NSViewController {
                     let sectionIndex = 1 + peerIndex
                     let rowOffset = self.tableViewModelRowsBySection[0 ..< sectionIndex].flatMap { $0.filter { $0.isVisible } }.count
                     var modelRowsInSection: [(isVisible: Bool, modelRow: TableViewModelRow)] = TunnelDetailTableViewController.peerFields.map {
-                        (isVisible: !peerData[$0].isEmpty, modelRow: .peerFieldRow(peer: peerData, field: $0))
+                        (isVisible: Self.isPeerRowVisible($0, peerData), modelRow: .peerFieldRow(peer: peerData, field: $0))
                     }
                     modelRowsInSection.append((isVisible: true, modelRow: .spacerRow))
                     let count = modelRowsInSection.filter { $0.isVisible }.count

@@ -113,7 +113,7 @@ struct AddPreSharedKeyView: View {
             SectionHeader(title: tr("preSharedKeySheetNewKeyHeader"))
             GroupedCard {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(Self.grouped(generatedKey.base64Key))
+                    Text(generatedKey.groupedBase64Key)
                         .font(.appMono(15))
                         .foregroundColor(Palette.primaryText)
                         .fixedSize(horizontal: false, vertical: true)
@@ -320,17 +320,5 @@ struct AddPreSharedKeyView: View {
                 copiedText = nil
             }
         }
-    }
-
-    /// The key in groups of four, easier to read out and type on a console.
-    static func grouped(_ key: String) -> String {
-        var groups = [String]()
-        var index = key.startIndex
-        while index < key.endIndex {
-            let end = key.index(index, offsetBy: 4, limitedBy: key.endIndex) ?? key.endIndex
-            groups.append(String(key[index..<end]))
-            index = end
-        }
-        return groups.joined(separator: " ")
     }
 }

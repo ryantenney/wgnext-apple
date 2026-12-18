@@ -14,6 +14,9 @@ enum PreSharedKeyRecords {
     private static let firstSeenKey = "wgnext.preSharedKey.firstSeen"
     private static let reminderKey = "wgnext.preSharedKey.reminderDays"
 
+    /// Posted when `reminder` changes, for screens that show key ages.
+    static let reminderDidChange = Notification.Name("wgnext.preSharedKey.reminderDidChange")
+
     /// How often to suggest replacing a key; `PreSharedKeyReminder.standard`
     /// until the user picks.
     static var reminder: PreSharedKeyReminder {
@@ -21,7 +24,10 @@ enum PreSharedKeyRecords {
             guard let days = userDefaults?.object(forKey: reminderKey) as? Int else { return .standard }
             return PreSharedKeyReminder(rawValue: days) ?? .standard
         }
-        set { userDefaults?.set(newValue.rawValue, forKey: reminderKey) }
+        set {
+            userDefaults?.set(newValue.rawValue, forKey: reminderKey)
+            NotificationCenter.default.post(name: reminderDidChange, object: nil)
+        }
     }
 
     private static var userDefaults: UserDefaults? {

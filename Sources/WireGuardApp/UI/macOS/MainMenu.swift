@@ -42,6 +42,7 @@ class MainMenu: NSMenu {
 
         menu.addItem(withTitle: tr("macMenuSessionHistory"),
                      action: #selector(TunnelsListTableViewController.handleViewSessionHistoryAction), keyEquivalent: "")
+        menu.addItem(withTitle: tr("macMenuPreSharedKeyReminder"), action: nil, keyEquivalent: "").submenu = PreSharedKeyReminderMenu()
 
         menu.addItem(NSMenuItem.separator())
 
@@ -112,6 +113,7 @@ class MainMenu: NSMenu {
 
         menu.addItem(withTitle: tr("macMenuEditTunnel"), action: #selector(TunnelDetailTableViewController.handleEditTunnelAction), keyEquivalent:"e")
         menu.addItem(withTitle: tr("macMenuConnectionDetails"), action: #selector(TunnelDetailTableViewController.handleShowDiagnosticsAction), keyEquivalent:"i")
+        menu.addItem(withTitle: tr("macMenuPreSharedKey"), action: #selector(TunnelDetailTableViewController.handlePreSharedKeyAction), keyEquivalent: "")
         menu.addItem(withTitle: tr("macMenuDeleteSelected"), action: #selector(TunnelsListTableViewController.handleRemoveTunnelAction), keyEquivalent: "")
 
         return menu

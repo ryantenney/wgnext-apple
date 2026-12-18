@@ -309,33 +309,12 @@ final class AppRouter: NSObject, ObservableObject {
         }
     }
 
-    /// Saves `key` for one peer through the same path as the tunnel editor,
-    /// so on-demand rules are kept and the key's date is recorded: `created`
-    /// when given (a key put back), otherwise today.
     private func savePreSharedKey(_ key: PreSharedKey?, created: Date?, peer: PublicKey, of node: TunnelNode, completion: @escaping (TunnelsManagerError?) -> Void) {
-        guard let manager = manager, let saved = node.container.tunnelConfiguration else {
+        guard let manager = manager else {
             completion(.systemErrorOnModifyTunnel(systemError: NEVPNError(.configurationReadWriteFailed)))
             return
         }
-        let peers = saved.peers.map { configuration -> PeerConfiguration in
-            var configuration = configuration
-            if configuration.publicKey == peer {
-                configuration.preSharedKey = key
-                configuration.preSharedKeyCreated = created
-            }
-            return configuration
-        }
-        let updated = TunnelConfiguration(name: saved.name, interface: saved.interface, peers: peers)
-        updated.onDemandRules = saved.onDemandRules
-        // As in TunnelEditTableViewController.saveTapped.
-        let onDemandViewModel = ActivateOnDemandViewModel(tunnel: node.container)
-        let onDemandOption = onDemandViewModel.toOnDemandOption()
-        if let customRules = onDemandViewModel.customRules {
-            updated.onDemandRules = customRules
-        } else if updated.onDemandRules != nil {
-            updated.onDemandRules = onDemandOption.expandedRules
-        }
-        manager.modify(tunnel: node.container, tunnelConfiguration: updated, onDemandOption: onDemandOption, completionHandler: completion)
+        manager.setPreSharedKey(key, created: created, peer: peer, of: node.container, completionHandler: completion)
     }
 
     // MARK: - WGnext Pro

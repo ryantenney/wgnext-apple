@@ -264,6 +264,8 @@
 "tunnelPeerPreSharedKeyNotSet" = "Not set";
 "tunnelPeerPreSharedKeyAdd" = "Add";
 "tunnelPeerPreSharedKeyReplace" = "Replace";
+"tunnelPeerPreSharedKeySetOnDue (%@)" = "Set %@ · time to replace";
+"tunnelPeerPreSharedKeyEnabledDue" = "enabled · time to replace";
 
 // Error alerts while creating / editing a tunnel configuration
 
@@ -1703,6 +1705,15 @@
 // Settings: preshared key reminder (iOS)
 
 "settingsSectionSecurity" = "Security";
+
+// Preshared keys (macOS)
+
+"macButtonPreSharedKey" = "Preshared Key…";
+"macMenuPreSharedKey" = "Preshared Key…";
+"macMenuPreSharedKeyReminder" = "Preshared Key Reminder";
+"macPreSharedKeyPastePlaceholder" = "Paste the server’s key here";
+"macPreSharedKeyServerCreateStep" = "Run this on the server to create a key, then copy it from the output:";
+
 "settingsPreSharedKeyReminder" = "Preshared key reminder";
 "settingsPreSharedKeyReminderOff" = "Off";
 "settingsPreSharedKeyReminder30" = "Every 30 days";
