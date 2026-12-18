@@ -10,7 +10,7 @@ import Foundation
 /// iOS's per-app language setting, so system buttons, dates and numbers follow
 /// too. The system reads it at launch, hence the restart. The widget and the
 /// network extension have their own defaults; they look the choice up in the app
-/// group, through `Bundle.text`.
+/// group, through `Bundle.text` (in LanguageRedirect.swift).
 enum DebugLanguage {
     private static let selectionKey = "wgnext.debug.language"
     private static let systemKey = "AppleLanguages"
@@ -44,11 +44,14 @@ enum DebugLanguage {
     }
 
     /// Call at launch. Drops the choice where the debug menu is out of reach (a
-    /// TestFlight install updated from the App Store), and forgets it when the
+    /// TestFlight install updated from the App Store) or names a language the app
+    /// no longer ships (Russian, which earlier builds offered), and forgets it when the
     /// language was changed in iOS Settings since.
     static func reconcile(isMenuAvailable: Bool, app: UserDefaults = .standard, shared: UserDefaults? = sharedDefaults) {
         guard let code = selection(in: shared) else { return }
-        if app.stringArray(forKey: systemKey)?.first != code {
+        if LanguageRedirect.redirected(code) != nil {
+            select(nil, app: app, shared: shared)
+        } else if app.stringArray(forKey: systemKey)?.first != code {
             shared?.removeObject(forKey: selectionKey)
         } else if !isMenuAvailable {
             select(nil, app: app, shared: shared)
@@ -58,14 +61,5 @@ enum DebugLanguage {
     /// The .lproj folder holding a language's text. English is in Base.
     static func folderName(for code: String) -> String {
         return code == "en" ? "Base" : code
-    }
-}
-
-extension Bundle {
-    /// Where the widget and the network extension look up their text.
-    static var text: Bundle {
-        guard let code = DebugLanguage.selection(),
-              let path = main.path(forResource: DebugLanguage.folderName(for: code), ofType: "lproj") else { return main }
-        return Bundle(path: path) ?? main
     }
 }

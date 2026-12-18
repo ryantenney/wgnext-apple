@@ -1,11 +1,18 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND GPL-3.0-or-later
 // Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
+// Portions Copyright © 2026 Ryan Tenney.
 
 import Cocoa
 import ServiceManagement
 
-@NSApplicationMain
+@main
 class AppDelegate: NSObject, NSApplicationDelegate {
+
+    /// Shows Ukrainian on Macs set to Russian; must run before AppKit starts.
+    static func main() {
+        LanguageRedirect.applyToProcess()
+        _ = NSApplicationMain(CommandLine.argc, CommandLine.unsafeArgv)
+    }
 
     var tunnelsManager: TunnelsManager?
     var tunnelsTracker: TunnelsTracker?

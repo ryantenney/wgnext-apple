@@ -104,6 +104,7 @@ Wraps `NETunnelProviderManager` with observable `status` and `name` properties. 
   - Keys carry their format specifiers, e.g. `"mapHomeDetailVia (%@)"`, positional when there are several. Use whole sentences, not fragments joined in code
   - `withEnglishText { }` forces English, for text read by someone other than the user (the shared Connection Details report); format numbers and dates that can end up there with `textLocale`. Log messages are never localized
   - Run `scripts/check-localization.py` after changing strings; `--missing de` lists what a language lacks
+  - There is no Russian on purpose: `LanguageRedirect` (`Sources/Shared/LanguageRedirect.swift`) shows Ukrainian on devices set to Russian. The apps apply it in `AppDelegate.main()` before UIKit/AppKit start; the widget and the network extension go through `Bundle.text` (text) and `Locale.text` (widget dates). Never add a `ru.lproj`: the App Store would list Russian. iOS permission prompts are the one thing it cannot reach
 - Errors use `WireGuardAppError` protocol with `alertText: (title, message)` pattern
 
 ### Naming
@@ -284,7 +285,7 @@ See `DESIGN-pro-unlock.md`. The App Store build sells one non-consumable that un
 Hidden settings for testers, currently an app language picker. Tap the version row in Settings > About seven times. Reachable only in test installs (`DebugMenu.isAvailable`, the same sandbox check as Pro): TestFlight's internal and external groups and the App Store share one binary, so it cannot be limited to one tester group.
 
 - `Sources/WireGuardApp/UI/iOS/SwiftUI/Screens/DebugMenuView.swift` — `DebugMenu` (availability) and the screen. Its text is English only and stays out of the string tables on purpose
-- `Sources/Shared/DebugLanguage.swift` — stores the choice in `AppleLanguages` (app, applied at launch) and in the app group for the widget and the network extension, which must look text up with `NSLocalizedString(_, bundle: .text, comment:)`. `reconcile` at launch drops the choice outside test installs
+- `Sources/Shared/DebugLanguage.swift` — stores the choice in `AppleLanguages` (app, applied at launch) and in the app group for the widget and the network extension, which must look text up with `NSLocalizedString(_, bundle: .text, comment:)` (defined in `LanguageRedirect.swift`, which also applies the Russian → Ukrainian redirect). `reconcile` at launch drops the choice outside test installs
 
 ## Testing
 

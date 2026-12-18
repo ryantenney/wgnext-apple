@@ -394,6 +394,7 @@ struct WireGuardStatusWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: VPNStatusProvider()) { entry in
             VPNStatusWidgetView(entry: entry)
+                .environment(\.locale, .text)
         }
         .configurationDisplayName(NSLocalizedString("widgetGalleryTitle", bundle: .text, comment: ""))
         .description(NSLocalizedString("widgetGalleryDescription", bundle: .text, comment: ""))

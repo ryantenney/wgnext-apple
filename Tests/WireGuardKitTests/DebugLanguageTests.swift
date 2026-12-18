@@ -43,6 +43,13 @@ final class DebugLanguageTests: XCTestCase {
         XCTAssertEqual(DebugLanguage.selection(in: shared), "ja")
     }
 
+    func testChoiceOfALanguageNoLongerShippedIsDropped() {
+        DebugLanguage.select("ru", app: app, shared: shared)
+        DebugLanguage.reconcile(isMenuAvailable: true, app: app, shared: shared)
+        XCTAssertNil(appLanguages)
+        XCTAssertNil(DebugLanguage.selection(in: shared))
+    }
+
     func testAppStoreInstallDropsALeftoverSelection() {
         DebugLanguage.select("ja", app: app, shared: shared)
         DebugLanguage.reconcile(isMenuAvailable: false, app: app, shared: shared)

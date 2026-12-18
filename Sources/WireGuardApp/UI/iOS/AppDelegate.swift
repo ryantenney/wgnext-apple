@@ -9,6 +9,12 @@ import os.log
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
+    /// Shows Ukrainian on devices set to Russian; must run before UIKit starts.
+    static func main() {
+        LanguageRedirect.applyToProcess()
+        _ = UIApplicationMain(CommandLine.argc, CommandLine.unsafeArgv, nil, NSStringFromClass(AppDelegate.self))
+    }
+
     /// Set when a captive-portal notification is tapped before the window
     /// scene has connected; the scene picks it up in `sceneDidConnect(_:)`.
     private var pendingCaptivePortalSignIn = false
