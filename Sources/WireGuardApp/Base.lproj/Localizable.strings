@@ -1687,6 +1687,14 @@
 "preSharedKeySheetReplaceExplainer" = "Replacing the key now and then limits how much recorded traffic a leaked key could expose. The server needs the new key too.";
 "preSharedKeySheetCurrentKeySetOn (%@)" = "The current key was set %@.";
 "preSharedKeySheetSaveNew" = "Save New Key";
+"preSharedKeyCheckWaiting" = "Checking that the server accepts the new key…";
+"preSharedKeyCheckAccepted" = "The server accepted the new key.";
+"preSharedKeyCheckRejectedTitle" = "The server hasn’t accepted the new key";
+"preSharedKeyCheckRejectedMessage" = "Since reconnecting, this tunnel has sent data but received nothing back. The server may not have the new key yet: set it there, or put the old key back. Putting it back only helps if the server still has the old key.";
+"preSharedKeyCheckRejectedMessageFirstKey" = "Since reconnecting, this tunnel has sent data but received nothing back. The server may not have the key yet: set it there, or remove the key from this tunnel.";
+"preSharedKeyCheckRestore" = "Put Back the Old Key";
+"preSharedKeyCheckRemove" = "Remove the Key";
+"preSharedKeyCheckKeep" = "Keep It";
 "preSharedKeySheetStopReminding" = "Don’t Remind Me About This Server";
 "preSharedKeySheetStopRemindingNote" = "Stops suggesting a new key for this server. You can still replace it here.";
 

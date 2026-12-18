@@ -24,6 +24,10 @@ final class TunnelNode: ObservableObject, Identifiable {
     @Published private(set) var downloadBytesPerSecond: Double = 0
     @Published private(set) var uploadBytesPerSecond: Double = 0
     @Published private(set) var connectedSince: Date?
+    /// After a preshared key is saved on the connected tunnel: whether the
+    /// server accepts it. See `PreSharedKeyCheck`.
+    @Published private(set) var preSharedKeyCheck: PreSharedKeyCheck?
+    private var preSharedKeyCheckTimer: Timer?
 
     private var cancellables = Set<AnyCancellable>()
     private var lastSample: (rx: UInt64, tx: UInt64, at: Date)?
@@ -71,6 +75,9 @@ final class TunnelNode: ObservableObject, Identifiable {
 
     private func handleStatusChange(_ newStatus: TunnelStatus) {
         status = newStatus
+        if preSharedKeyCheck != nil {
+            preSharedKeyCheck?.noteStatus(isActive: newStatus == .active)
+        }
         switch newStatus {
         case .active:
             if connectedSince == nil { connectedSince = Date() }
@@ -143,6 +150,51 @@ final class TunnelNode: ObservableObject, Identifiable {
         return config.peers.first?.endpoint?.stringRepresentation
     }
 
+    // MARK: - Checking a new preshared key
+
+    /// Starts watching whether the server accepts a key just saved for `peer`.
+    /// Polls the running tunnel itself, so it works off the detail screen too.
+    func beginPreSharedKeyCheck(peer: PublicKey, previousKey: PreSharedKey?, previousCreated: Date?) {
+        var check = PreSharedKeyCheck(peer: peer, previousKey: previousKey, previousCreated: previousCreated)
+        check.noteStatus(isActive: status == .active)
+        preSharedKeyCheck = check
+        preSharedKeyCheckTimer?.invalidate()
+        preSharedKeyCheckTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
+            self?.refreshRuntimeConfiguration()
+            self?.evaluatePreSharedKeyCheck()
+        }
+    }
+
+    func endPreSharedKeyCheck() {
+        preSharedKeyCheckTimer?.invalidate()
+        preSharedKeyCheckTimer = nil
+        preSharedKeyCheck = nil
+    }
+
+    private func evaluatePreSharedKeyCheck() {
+        guard var check = preSharedKeyCheck, check.verdict == .waiting else { return }
+        let peer = runtimeConfiguration?.peers.first { $0.publicKey == check.peer }
+        check.update(lastHandshake: peer?.lastHandshakeTime, txBytes: peer?.txBytes, rxBytes: peer?.rxBytes)
+        preSharedKeyCheck = check
+        switch check.verdict {
+        case .waiting:
+            break
+        case .accepted:
+            preSharedKeyCheckTimer?.invalidate()
+            preSharedKeyCheckTimer = nil
+            DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
+                if self?.preSharedKeyCheck?.verdict == .accepted {
+                    self?.endPreSharedKeyCheck()
+                }
+            }
+        case .rejected:
+            preSharedKeyCheckTimer?.invalidate()
+            preSharedKeyCheckTimer = nil
+        case .unknown:
+            endPreSharedKeyCheck()
+        }
+    }
+
     // MARK: - Runtime polling (driven by TunnelStore)
 
     func refreshRuntimeConfiguration() {
@@ -150,6 +202,7 @@ final class TunnelNode: ObservableObject, Identifiable {
             DispatchQueue.main.async {
                 guard let self = self, let config = config else { return }
                 self.runtimeConfiguration = config
+                self.evaluatePreSharedKeyCheck()
                 let rx = config.peers.reduce(UInt64(0)) { $0 + ($1.rxBytes ?? 0) }
                 let tx = config.peers.reduce(UInt64(0)) { $0 + ($1.txBytes ?? 0) }
                 self.ingestSample(rx: rx, tx: tx)

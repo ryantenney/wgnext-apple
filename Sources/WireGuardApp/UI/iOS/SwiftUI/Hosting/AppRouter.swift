@@ -259,9 +259,15 @@ final class AppRouter: NSObject, ObservableObject {
                     completion(nil)
                     return
                 }
-                self.savePreSharedKey(key, peer: peer, of: node) { error in
+                // Saving restarts a connected tunnel; check the server takes
+                // the new key. Not for a group member, which the group runs.
+                let isChecked = node.status == .active && node.isPlainTunnel
+                self.savePreSharedKey(key, created: nil, peer: peer, of: node) { error in
                     completion(error?.alertText)
                     if error == nil {
+                        if isChecked {
+                            node.beginPreSharedKeyCheck(peer: peer, previousKey: current?.preSharedKey, previousCreated: current?.preSharedKeyCreated)
+                        }
                         node.objectWillChange.send()
                         host?.dismiss(animated: true)
                     }
@@ -289,9 +295,24 @@ final class AppRouter: NSObject, ObservableObject {
         present(scanNC)
     }
 
+    /// After the server didn't accept a new key: puts back the key it
+    /// replaced, or removes the key when there was none before.
+    func restorePreviousPreSharedKey(for node: TunnelNode) {
+        guard let check = node.preSharedKeyCheck else { return }
+        savePreSharedKey(check.previousKey, created: check.previousCreated, peer: check.peer, of: node) { [weak self] error in
+            if let error = error {
+                self?.showError(error)
+                return
+            }
+            node.endPreSharedKeyCheck()
+            node.objectWillChange.send()
+        }
+    }
+
     /// Saves `key` for one peer through the same path as the tunnel editor,
-    /// so on-demand rules are kept and the key's date is recorded.
-    private func savePreSharedKey(_ key: PreSharedKey, peer: PublicKey, of node: TunnelNode, completion: @escaping (TunnelsManagerError?) -> Void) {
+    /// so on-demand rules are kept and the key's date is recorded: `created`
+    /// when given (a key put back), otherwise today.
+    private func savePreSharedKey(_ key: PreSharedKey?, created: Date?, peer: PublicKey, of node: TunnelNode, completion: @escaping (TunnelsManagerError?) -> Void) {
         guard let manager = manager, let saved = node.container.tunnelConfiguration else {
             completion(.systemErrorOnModifyTunnel(systemError: NEVPNError(.configurationReadWriteFailed)))
             return
@@ -300,7 +321,7 @@ final class AppRouter: NSObject, ObservableObject {
             var configuration = configuration
             if configuration.publicKey == peer {
                 configuration.preSharedKey = key
-                configuration.preSharedKeyCreated = nil
+                configuration.preSharedKeyCreated = created
             }
             return configuration
         }

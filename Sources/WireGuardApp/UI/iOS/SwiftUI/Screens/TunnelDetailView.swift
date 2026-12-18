@@ -35,6 +35,7 @@ struct TunnelDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     statusHero
+                    preSharedKeyCheckBanner
                     discoveredIPSection
                     if let configuration = configuration {
                         interfaceSection(configuration.interface)
@@ -241,6 +242,59 @@ struct TunnelDetailView: View {
             rows.append(PeerRow(key: tr("tunnelDetailKeyDataTransfer"), isDataTransfer: true))
         }
         return rows
+    }
+
+    // MARK: - Checking a new preshared key
+
+    @ViewBuilder private var preSharedKeyCheckBanner: some View {
+        if let check = node.preSharedKeyCheck {
+            GroupedCard {
+                switch check.verdict {
+                case .waiting, .unknown:
+                    HStack(spacing: 10) {
+                        ProgressView()
+                        bannerText(tr("preSharedKeyCheckWaiting"))
+                    }
+                    .padding(15)
+                case .accepted:
+                    HStack(spacing: 10) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundColor(Palette.healthy)
+                        bannerText(tr("preSharedKeyCheckAccepted"))
+                    }
+                    .padding(15)
+                case .rejected:
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(tr("preSharedKeyCheckRejectedTitle"))
+                            .font(.appSans(15, .semibold))
+                            .foregroundColor(Palette.warning)
+                        bannerText(check.previousKey == nil ? tr("preSharedKeyCheckRejectedMessageFirstKey") : tr("preSharedKeyCheckRejectedMessage"))
+                        HStack(spacing: 18) {
+                            Button(check.previousKey == nil ? tr("preSharedKeyCheckRemove") : tr("preSharedKeyCheckRestore")) {
+                                router.restorePreviousPreSharedKey(for: node)
+                            }
+                            Button(tr("preSharedKeyCheckKeep")) {
+                                node.endPreSharedKeyCheck()
+                            }
+                        }
+                        .font(.appSans(14, .medium))
+                        .foregroundColor(theme.accent.color)
+                        .buttonStyle(.plain)
+                    }
+                    .padding(15)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, 18)
+        }
+    }
+
+    private func bannerText(_ text: String) -> some View {
+        Text(text)
+            .font(.appSans(13))
+            .foregroundColor(Palette.secondaryText)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: - Pre-shared key
