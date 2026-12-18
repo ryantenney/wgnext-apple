@@ -6,6 +6,10 @@ import Foundation
 public struct PeerConfiguration {
     public var publicKey: PublicKey
     public var preSharedKey: PreSharedKey?
+    /// The day `preSharedKey` was set, if known. Kept in wg-quick text as a
+    /// comment (see `PreSharedKeyDate`) and left out of `==` and the hash, which
+    /// decide whether a running tunnel must restart.
+    public var preSharedKeyCreated: Date?
     public var allowedIPs = [IPAddressRange]()
     public var endpoint: Endpoint?
     public var persistentKeepAlive: UInt16?

@@ -485,6 +485,16 @@ targets:
       - path: Tests/WireGuardKitTests
       - path: Sources/WireGuardKit/UAPI.swift
       - path: Sources/WireGuardKit/PrivateKey.swift
+      - path: Sources/WireGuardKit/PreSharedKeyDate.swift
+      - path: Sources/WireGuardKit/TunnelConfiguration.swift
+      - path: Sources/WireGuardKit/InterfaceConfiguration.swift
+      - path: Sources/WireGuardKit/PeerConfiguration.swift
+      - path: Sources/WireGuardKit/IPAddressRange.swift
+      - path: Sources/WireGuardKit/IPAddress+AddrInfo.swift
+      - path: Sources/WireGuardKit/Endpoint.swift
+      - path: Sources/WireGuardKit/DNSServer.swift
+      - path: Sources/Shared/Model/String+ArrayConversion.swift
+      - path: Sources/Shared/Model/TunnelConfiguration+WgQuickConfig.swift
       - path: Sources/WireGuardKitC/key.c
       - path: Sources/WireGuardKitC/x25519.c
       - path: Sources/WireGuardKit/PathPolicy.swift

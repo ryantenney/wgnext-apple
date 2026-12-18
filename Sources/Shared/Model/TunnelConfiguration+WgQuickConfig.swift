@@ -51,6 +51,13 @@ extension TunnelConfiguration {
         var attributes = [String: String]()
 
         for (lineIndex, line) in lines.enumerated() {
+            // The key date is a comment, so other clients ignore it. Recognised
+            // only in a [Peer] section, before comments are stripped below.
+            if parserState == .inPeerSection, attributes[TunnelConfiguration.preSharedKeyDateAttribute] == nil,
+               let date = PreSharedKeyDate.date(fromCommentLine: line) {
+                attributes[TunnelConfiguration.preSharedKeyDateAttribute] = PreSharedKeyDate.string(from: date)
+            }
+
             var trimmedLine: String
             if parserState == .inOnDemandSection {
                 // [OnDemand] values may quote a '#' (SSIDs can contain one).
@@ -149,6 +156,10 @@ extension TunnelConfiguration {
         }
     }
 
+    /// Where the parser keeps a `# PresharedKeyCreated` date while collecting a
+    /// [Peer] section. Real keys come from text before a '#', so it can't clash.
+    private static let preSharedKeyDateAttribute = "#presharedkeycreated"
+
     func asWgQuickConfig() -> String {
         var output = "[Interface]\n"
         output.append("PrivateKey = \(interface.privateKey.base64Key)\n")
@@ -181,6 +192,9 @@ extension TunnelConfiguration {
             output.append("PublicKey = \(peer.publicKey.base64Key)\n")
             if let preSharedKey = peer.preSharedKey?.base64Key {
                 output.append("PresharedKey = \(preSharedKey)\n")
+                if let created = peer.preSharedKeyCreated {
+                    output.append(PreSharedKeyDate.commentLine(for: created) + "\n")
+                }
             }
             if !peer.allowedIPs.isEmpty {
                 let allowedIPsString = peer.allowedIPs.map { $0.stringRepresentation }.joined(separator: ", ")
@@ -286,6 +300,9 @@ extension TunnelConfiguration {
                 throw ParseError.peerHasInvalidPreSharedKey(preSharedKeyString)
             }
             peer.preSharedKey = preSharedKey
+            if let dateString = attributes[preSharedKeyDateAttribute] {
+                peer.preSharedKeyCreated = PreSharedKeyDate.date(from: dateString)
+            }
         }
         if let allowedIPsString = attributes["allowedips"] {
             var allowedIPs = [IPAddressRange]()

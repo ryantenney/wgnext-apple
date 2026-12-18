@@ -1,0 +1,156 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ryan Tenney.
+
+import XCTest
+
+class PreSharedKeyDateTests: XCTestCase {
+
+    private let interfaceKey = PrivateKey()
+    private let peerKey = PrivateKey().publicKey
+    private let preSharedKey = PreSharedKey()
+    /// Mid-afternoon on 2026-12-18, local time.
+    private let now = PreSharedKeyDate.date(from: "2026-12-18")!.addingTimeInterval(15 * 3600)
+
+    private func day(_ string: String) -> Date {
+        return PreSharedKeyDate.date(from: string)!
+    }
+
+    private func config(peerLines: [String], interfaceLines: [String] = []) -> String {
+        return (["[Interface]", "PrivateKey = \(interfaceKey.base64Key)"] + interfaceLines +
+                ["", "[Peer]", "PublicKey = \(peerKey.base64Key)"] + peerLines).joined(separator: "\n")
+    }
+
+    private func parse(_ text: String) throws -> TunnelConfiguration {
+        return try TunnelConfiguration(fromWgQuickConfig: text, called: "test")
+    }
+
+    private func peer(key: PreSharedKey?, created: Date? = nil) -> PeerConfiguration {
+        var peer = PeerConfiguration(publicKey: peerKey)
+        peer.preSharedKey = key
+        peer.preSharedKeyCreated = created
+        return peer
+    }
+
+    // MARK: - wg-quick text
+
+    func testCommentRoundTrips() throws {
+        let parsed = try parse(config(peerLines: ["PresharedKey = \(preSharedKey.base64Key)",
+                                                  "# PresharedKeyCreated = 2026-11-02"]))
+        XCTAssertEqual(parsed.peers[0].preSharedKeyCreated, day("2026-11-02"))
+
+        let text = parsed.asWgQuickConfig()
+        XCTAssertTrue(text.contains("PresharedKey = \(preSharedKey.base64Key)\n# PresharedKeyCreated = 2026-11-02\n"))
+        XCTAssertEqual(try parse(text).peers[0].preSharedKeyCreated, day("2026-11-02"))
+    }
+
+    func testOtherClientsSeeOnlyStandardKeys() throws {
+        var peer = peer(key: preSharedKey, created: day("2026-11-02"))
+        peer.allowedIPs = [IPAddressRange(from: "0.0.0.0/0")!]
+        let text = TunnelConfiguration(name: "test", interface: InterfaceConfiguration(privateKey: interfaceKey), peers: [peer]).asWgQuickConfig()
+        let standard: Set<String> = ["privatekey", "publickey", "presharedkey", "allowedips"]
+        for line in text.split(separator: "\n") {
+            // What wg-quick and the other WireGuard apps read: text before a '#'.
+            let content = line.split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false)[0]
+            guard let equals = content.firstIndex(of: "=") else { continue }
+            let key = content[..<equals].trimmingCharacters(in: .whitespaces).lowercased()
+            XCTAssertTrue(standard.contains(key), "non-standard key \(key)")
+        }
+        XCTAssertTrue(text.contains("# PresharedKeyCreated = 2026-11-02"))
+    }
+
+    func testMalformedCommentsAreIgnored() throws {
+        for comment in ["# PresharedKeyCreated = 2026-02-30", "# PresharedKeyCreated = yesterday",
+                        "# PresharedKeyCreated = 2026-1-2", "# PresharedKeyCreated = 2026-01-02 12:00",
+                        "# created 2026-01-02", "# PresharedKeyCreated"] {
+            let parsed = try parse(config(peerLines: ["PresharedKey = \(preSharedKey.base64Key)", comment]))
+            XCTAssertNil(parsed.peers[0].preSharedKeyCreated, comment)
+        }
+    }
+
+    func testCommentKeyIsCaseInsensitiveAndSpacingFree() throws {
+        let parsed = try parse(config(peerLines: ["#presharedkeycreated=2026-01-02", "PresharedKey = \(preSharedKey.base64Key)"]))
+        XCTAssertEqual(parsed.peers[0].preSharedKeyCreated, day("2026-01-02"))
+    }
+
+    func testFirstCommentWins() throws {
+        let parsed = try parse(config(peerLines: ["PresharedKey = \(preSharedKey.base64Key)",
+                                                  "# PresharedKeyCreated = 2026-01-02",
+                                                  "# PresharedKeyCreated = 2026-03-04"]))
+        XCTAssertEqual(parsed.peers[0].preSharedKeyCreated, day("2026-01-02"))
+    }
+
+    func testFutureDateBecomesToday() {
+        XCTAssertEqual(PreSharedKeyDate.date(fromCommentLine: "# PresharedKeyCreated = 2099-01-01", now: now), day("2026-12-18"))
+    }
+
+    func testDateWithoutKeyIsDropped() throws {
+        let parsed = try parse(config(peerLines: ["# PresharedKeyCreated = 2026-01-02"]))
+        XCTAssertNil(parsed.peers[0].preSharedKeyCreated)
+        XCTAssertFalse(parsed.asWgQuickConfig().contains("PresharedKeyCreated"))
+    }
+
+    func testCommentOutsidePeerSectionIsIgnored() throws {
+        let parsed = try parse(config(peerLines: ["PresharedKey = \(preSharedKey.base64Key)"],
+                                      interfaceLines: ["# PresharedKeyCreated = 2026-01-02"]))
+        XCTAssertNil(parsed.peers[0].preSharedKeyCreated)
+    }
+
+    // MARK: - Stamping
+
+    func testNewTunnelKeepsTheFileDateOrUsesToday() {
+        let dated = PreSharedKeyDate.stamped([peer(key: preSharedKey, created: day("2026-11-02"))], previous: nil, now: now)
+        XCTAssertEqual(dated[0].preSharedKeyCreated, day("2026-11-02"))
+
+        let undated = PreSharedKeyDate.stamped([peer(key: preSharedKey)], previous: nil, now: now)
+        XCTAssertEqual(undated[0].preSharedKeyCreated, day("2026-12-18"))
+    }
+
+    func testUnchangedKeyKeepsItsDate() {
+        let previous = [peer(key: preSharedKey, created: day("2026-11-02"))]
+        // The iOS editor rebuilds peers without dates.
+        XCTAssertEqual(PreSharedKeyDate.stamped([peer(key: preSharedKey)], previous: previous, now: now)[0].preSharedKeyCreated,
+                       day("2026-11-02"))
+        // A date edited in the macOS text editor.
+        XCTAssertEqual(PreSharedKeyDate.stamped([peer(key: preSharedKey, created: day("2026-10-01"))], previous: previous, now: now)[0].preSharedKeyCreated,
+                       day("2026-10-01"))
+    }
+
+    func testUnchangedUndatedKeyStaysUndated() {
+        let stamped = PreSharedKeyDate.stamped([peer(key: preSharedKey)], previous: [peer(key: preSharedKey)], now: now)
+        XCTAssertNil(stamped[0].preSharedKeyCreated)
+    }
+
+    func testChangedKeyGetsToday() {
+        let previous = [peer(key: preSharedKey, created: day("2026-11-02"))]
+        // The old key's comment left in place beside a new key.
+        let stale = PreSharedKeyDate.stamped([peer(key: PreSharedKey(), created: day("2026-11-02"))], previous: previous, now: now)
+        XCTAssertEqual(stale[0].preSharedKeyCreated, day("2026-12-18"))
+
+        let added = PreSharedKeyDate.stamped([peer(key: preSharedKey)], previous: [peer(key: nil)], now: now)
+        XCTAssertEqual(added[0].preSharedKeyCreated, day("2026-12-18"))
+    }
+
+    func testChangedKeyWithNewlyWrittenDateKeepsIt() {
+        let previous = [peer(key: preSharedKey, created: day("2026-11-02"))]
+        let stamped = PreSharedKeyDate.stamped([peer(key: PreSharedKey(), created: day("2026-12-01"))], previous: previous, now: now)
+        XCTAssertEqual(stamped[0].preSharedKeyCreated, day("2026-12-01"))
+    }
+
+    func testRemovedKeyLosesItsDate() {
+        let stamped = PreSharedKeyDate.stamped([peer(key: nil, created: day("2026-11-02"))],
+                                               previous: [peer(key: preSharedKey, created: day("2026-11-02"))], now: now)
+        XCTAssertNil(stamped[0].preSharedKeyCreated)
+    }
+
+    // MARK: - Equality
+
+    func testDateOnlyChangeIsSavedWithoutRestart() {
+        let interface = InterfaceConfiguration(privateKey: interfaceKey)
+        let before = TunnelConfiguration(name: "test", interface: interface, peers: [peer(key: preSharedKey, created: day("2026-11-02"))])
+        let after = TunnelConfiguration(name: "test", interface: interface, peers: [peer(key: preSharedKey, created: day("2026-10-01"))])
+        XCTAssertEqual(before, after)
+        XCTAssertTrue(before.isEqualIgnoringOnDemandRules(after))
+        XCTAssertFalse(before.hasSamePreSharedKeyDates(as: after))
+        XCTAssertTrue(before.hasSamePreSharedKeyDates(as: before))
+    }
+}

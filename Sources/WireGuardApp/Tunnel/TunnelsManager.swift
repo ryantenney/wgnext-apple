@@ -276,6 +276,7 @@ class TunnelsManager {
     }
 
     func add(tunnelConfiguration: TunnelConfiguration, onDemandOption: ActivateOnDemandOption = .off, completionHandler: @escaping (Result<TunnelContainer, TunnelsManagerError>) -> Void) {
+        let tunnelConfiguration = tunnelConfiguration.stampingPreSharedKeyDates(previous: nil)
         let tunnelName = tunnelConfiguration.name ?? ""
         if tunnelName.isEmpty {
             completionHandler(.failure(TunnelsManagerError.tunnelNameEmpty))
@@ -388,6 +389,7 @@ class TunnelsManager {
         }
 
         let tunnelProviderManager = tunnel.tunnelProvider
+        let tunnelConfiguration = tunnelConfiguration.stampingPreSharedKeyDates(previous: tunnelProviderManager.tunnelConfiguration)
 
         let willHaveOnDemandRules = tunnelConfiguration.onDemandRules.map { !$0.isEmpty } ?? (onDemandOption != .off)
         let isIntroducingOnDemandRules = (tunnelProviderManager.onDemandRules ?? []).isEmpty && willHaveOnDemandRules
@@ -425,7 +427,9 @@ class TunnelsManager {
         // the running tunnel restarted, nor groups using this tunnel refreshed.
         var isTunnelConfigurationChanged = false
         let savedTunnelConfiguration = tunnelProviderManager.tunnelConfiguration
-        if savedTunnelConfiguration != tunnelConfiguration {
+        // Key dates are not part of ==, so a change to one alone is saved
+        // without restarting the tunnel.
+        if savedTunnelConfiguration != tunnelConfiguration || savedTunnelConfiguration?.hasSamePreSharedKeyDates(as: tunnelConfiguration) == false {
             replacedReference = snapshot.protocolConfiguration?.passwordReference
             tunnelProviderManager.setTunnelConfiguration(tunnelConfiguration, deletingPreviousReference: false)
             createdReference = tunnelProviderManager.protocolConfiguration?.passwordReference

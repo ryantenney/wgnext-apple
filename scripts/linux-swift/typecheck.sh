@@ -64,6 +64,7 @@ CORE_FILES=(
     Sources/WireGuardKit/Endpoint.swift
     Sources/WireGuardKit/DNSServer.swift
     Sources/WireGuardKit/PrivateKey.swift
+    Sources/WireGuardKit/PreSharedKeyDate.swift
     Sources/WireGuardKit/InterfaceConfiguration.swift
     Sources/WireGuardKit/PeerConfiguration.swift
     Sources/WireGuardKit/TunnelConfiguration.swift
