@@ -263,6 +263,7 @@
 "tunnelPeerPreSharedKeySetOn (%@)" = "Set %@";
 "tunnelPeerPreSharedKeyNotSet" = "Not set";
 "tunnelPeerPreSharedKeyAdd" = "Add";
+"tunnelPeerPreSharedKeyReplace" = "Replace";
 
 // Error alerts while creating / editing a tunnel configuration
 
@@ -1682,3 +1683,20 @@
 "preSharedKeySheetSomeoneElse" = "Someone Else Runs This Server";
 "preSharedKeySheetSomeoneElseNote" = "Stops suggesting a key for this server. You can still add one here.";
 "preSharedKeySheetNotNow" = "Not Now";
+"preSharedKeySheetReplaceTitle" = "Replace the Preshared Key";
+"preSharedKeySheetReplaceExplainer" = "Replacing the key now and then limits how much recorded traffic a leaked key could expose. The server needs the new key too.";
+"preSharedKeySheetCurrentKeySetOn (%@)" = "The current key was set %@.";
+"preSharedKeySheetSaveNew" = "Save New Key";
+"preSharedKeySheetStopReminding" = "Don’t Remind Me About This Server";
+"preSharedKeySheetStopRemindingNote" = "Stops suggesting a new key for this server. You can still replace it here.";
+
+// Settings: preshared key reminder (iOS)
+
+"settingsSectionSecurity" = "Security";
+"settingsPreSharedKeyReminder" = "Preshared key reminder";
+"settingsPreSharedKeyReminderOff" = "Off";
+"settingsPreSharedKeyReminder30" = "Every 30 days";
+"settingsPreSharedKeyReminder90" = "Every 90 days";
+"settingsPreSharedKeyReminder180" = "Every 180 days";
+"settingsPreSharedKeyReminder365" = "Every year";
+"settingsPreSharedKeyReminderFooter" = "Tunnel details suggest replacing a preshared key once it’s this old. Replacing keys now and then limits how much recorded traffic a leaked key could expose.";

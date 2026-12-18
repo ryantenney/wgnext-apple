@@ -15,6 +15,9 @@ struct TunnelDetailView: View {
 
     @State private var showDeleteConfirmation = false
     @State private var discoveredIP: String?
+    /// Re-read on appear: the setting can change in another tab while this
+    /// screen stays on the navigation stack.
+    @State private var preSharedKeyReminder = PreSharedKeyRecords.reminder
 
     private var configuration: TunnelConfiguration? {
         node.runtimeConfiguration ?? node.container.tunnelConfiguration
@@ -51,6 +54,7 @@ struct TunnelDetailView: View {
             store.startPolling(node)
             discoveredIP = IPDiscoverySettings.discoveredIP
             recordUndatedPreSharedKeys()
+            preSharedKeyReminder = PreSharedKeyRecords.reminder
         }
         .onDisappear { store.stopPolling(node) }
         .onReceive(node.$runtimeConfiguration) { _ in
@@ -248,12 +252,16 @@ struct TunnelDetailView: View {
         return node.container.tunnelConfiguration?.peers.first { $0.publicKey == peer.publicKey }
     }
 
+    /// The key's row. It opens the add or replace sheet; "Add" suggests a key
+    /// where there is none, and "Replace" marks one older than the reminder
+    /// interval in Settings, unless the user said someone else runs the server.
     @ViewBuilder private func preSharedKeyRow(_ peer: PeerConfiguration) -> some View {
         let saved = savedPeer(matching: peer)
-        if (saved ?? peer).preSharedKey != nil {
-            KeyValueRow(key: tr("tunnelPeerPreSharedKey"), value: preSharedKeyStatus(saved))
-        } else if let devicePublicKey = node.container.tunnelConfiguration?.interface.privateKey.publicKey {
+        let hasKey = (saved ?? peer).preSharedKey != nil
+        let status = hasKey ? preSharedKeyStatus(saved) : tr("tunnelPeerPreSharedKeyNotSet")
+        if let devicePublicKey = node.container.tunnelConfiguration?.interface.privateKey.publicKey {
             let isSuggestionHidden = PreSharedKeyRecords.isSuggestionHidden(interface: devicePublicKey, peer: peer.publicKey)
+            let isDue = !isSuggestionHidden && isReplacementDue(saved, devicePublicKey: devicePublicKey)
             Button {
                 router.presentAddPreSharedKey(for: node, peer: peer.publicKey)
             } label: {
@@ -262,13 +270,21 @@ struct TunnelDetailView: View {
                         .font(.appSans(14))
                         .foregroundColor(Palette.secondaryText)
                     Spacer(minLength: 12)
-                    Text(tr("tunnelPeerPreSharedKeyNotSet"))
+                    Text(status)
                         .font(.appMono(12))
-                        .foregroundColor(Palette.mutedText)
-                    if !isSuggestionHidden {
+                        .foregroundColor(isDue ? Palette.warning : (hasKey ? Palette.primaryText : Palette.mutedText))
+                    if isDue {
+                        Text(tr("tunnelPeerPreSharedKeyReplace"))
+                            .font(.appMono(11))
+                            .foregroundColor(theme.accent.color)
+                    } else if !hasKey && !isSuggestionHidden {
                         Text(tr("tunnelPeerPreSharedKeyAdd"))
                             .font(.appMono(11))
                             .foregroundColor(theme.accent.color)
+                    } else {
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundColor(Palette.faintText)
                     }
                 }
                 .padding(.horizontal, 15)
@@ -277,8 +293,16 @@ struct TunnelDetailView: View {
             }
             .buttonStyle(.plain)
         } else {
-            KeyValueRow(key: tr("tunnelPeerPreSharedKey"), value: tr("tunnelPeerPreSharedKeyNotSet"), valueColor: Palette.mutedText)
+            KeyValueRow(key: tr("tunnelPeerPreSharedKey"), value: status, valueColor: hasKey ? Palette.primaryText : Palette.mutedText)
         }
+    }
+
+    /// Whether the saved key is older than the reminder interval. A key with no
+    /// date counts from the day the app first showed it.
+    private func isReplacementDue(_ saved: PeerConfiguration?, devicePublicKey: PublicKey) -> Bool {
+        guard let saved = saved, saved.preSharedKey != nil else { return false }
+        let day = saved.preSharedKeyCreated ?? PreSharedKeyRecords.firstSeen(interface: devicePublicKey, peer: saved.publicKey)
+        return preSharedKeyReminder.isDue(setOn: day)
     }
 
     private func preSharedKeyStatus(_ saved: PeerConfiguration?) -> String {

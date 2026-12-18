@@ -241,13 +241,17 @@ final class AppRouter: NSObject, ObservableObject {
 
     // MARK: - Pre-shared keys
 
-    /// The sheet for adding a pre-shared key to one peer of a tunnel.
+    /// The sheet for adding a preshared key to one peer of a tunnel, or
+    /// replacing the one it has.
     func presentAddPreSharedKey(for node: TunnelNode, peer: PublicKey) {
         guard let saved = node.container.tunnelConfiguration else { return }
         let devicePublicKey = saved.interface.privateKey.publicKey
+        let current = saved.peers.first { $0.publicKey == peer }
         weak var host: ThemedHostingController?
         let sheet = AddPreSharedKeyView(
             devicePublicKey: devicePublicKey.base64Key,
+            isReplacing: current?.preSharedKey != nil,
+            currentKeyCreated: current?.preSharedKeyCreated,
             isSuggestionHidden: PreSharedKeyRecords.isSuggestionHidden(interface: devicePublicKey, peer: peer),
             scan: { [weak self] completion in self?.scanPreSharedKey(then: completion) },
             save: { [weak self, weak node] key, completion in

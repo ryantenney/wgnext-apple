@@ -33,6 +33,12 @@ public enum PreSharedKeyDate {
         return calendar.date(from: local.dateComponents([.year, .month, .day], from: date)) ?? date
     }
 
+    /// Whole days from `day` to the day `now` falls on; never negative.
+    public static func daysOld(_ day: Date, now: Date = Date()) -> Int {
+        let days = calendar.dateComponents([.day], from: day, to: self.day(of: now)).day ?? 0
+        return max(days, 0)
+    }
+
     /// A day for display in the user's language, e.g. "Dec 18, 2026".
     public static func displayString(for day: Date) -> String {
         let formatter = DateFormatter()

@@ -112,6 +112,28 @@ class PreSharedKeyDateTests: XCTestCase {
         XCTAssertEqual(PreSharedKeyDate.string(from: day("2026-11-02")), "2026-11-02")
     }
 
+    // MARK: - Age and reminders
+
+    func testDaysOldCountsWholeDays() {
+        XCTAssertEqual(PreSharedKeyDate.daysOld(day("2026-12-18"), now: now), 0)
+        XCTAssertEqual(PreSharedKeyDate.daysOld(day("2026-12-17"), now: Self.local(2026, 12, 18, hour: 0, minute: 5)), 1)
+        XCTAssertEqual(PreSharedKeyDate.daysOld(day("2026-12-17"), now: Self.local(2026, 12, 17, hour: 23, minute: 55)), 0)
+        XCTAssertEqual(PreSharedKeyDate.daysOld(day("2026-09-19"), now: now), 90)
+        XCTAssertEqual(PreSharedKeyDate.daysOld(day("2025-12-18"), now: now), 365)
+        // Across a daylight saving change.
+        XCTAssertEqual(PreSharedKeyDate.daysOld(day("2026-03-01"), now: Self.local(2026, 3, 31, hour: 12)), 30)
+        // A date ahead of today is not negative.
+        XCTAssertEqual(PreSharedKeyDate.daysOld(day("2026-12-25"), now: now), 0)
+    }
+
+    func testReminderIsDueFromTheIntervalOn() {
+        XCTAssertFalse(PreSharedKeyReminder.days90.isDue(setOn: day("2026-09-20"), now: now))
+        XCTAssertTrue(PreSharedKeyReminder.days90.isDue(setOn: day("2026-09-19"), now: now))
+        XCTAssertTrue(PreSharedKeyReminder.days30.isDue(setOn: day("2026-11-18"), now: now))
+        XCTAssertFalse(PreSharedKeyReminder.off.isDue(setOn: day("2020-01-01"), now: now))
+        XCTAssertEqual(PreSharedKeyReminder.standard, .days90)
+    }
+
     // MARK: - Stamping
 
     func testNewTunnelKeepsTheFileDateOrUsesToday() {

@@ -4,10 +4,10 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Adds a pre-shared key to one peer, either made here and given to the
-/// server, or made on the server and scanned or pasted here. Opened from the
-/// "Not set" row in tunnel detail; `AppRouter.presentAddPreSharedKey` supplies
-/// the actions. Nothing here assumes a particular kind of server. See
+/// Adds a preshared key to one peer, or replaces the one it has: either made
+/// here and given to the server, or made on the server and scanned or pasted
+/// here. Opened from the key's row in tunnel detail;
+/// `AppRouter.presentAddPreSharedKey` supplies the actions. Nothing here assumes a particular kind of server. See
 /// DESIGN-preshared-keys.md.
 struct AddPreSharedKeyView: View {
 
@@ -18,6 +18,9 @@ struct AddPreSharedKeyView: View {
 
     /// This device's public key, which the server knows this peer by.
     let devicePublicKey: String
+    /// The peer already has a key, which this one replaces.
+    let isReplacing: Bool
+    let currentKeyCreated: Date?
     let isSuggestionHidden: Bool
     /// Opens the scanner and passes back the key it read.
     let scan: (@escaping (PreSharedKey) -> Void) -> Void
@@ -85,14 +88,19 @@ struct AddPreSharedKeyView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(tr("preSharedKeySheetTitle"))
+            Text(isReplacing ? tr("preSharedKeySheetReplaceTitle") : tr("preSharedKeySheetTitle"))
                 .font(.appSans(26, .bold))
                 .foregroundColor(Palette.primaryText)
-            paragraph(tr("preSharedKeySheetExplainer"))
-            Text(tr("preSharedKeySheetLimits"))
-                .font(.appSans(12))
-                .foregroundColor(Palette.mutedText)
-                .fixedSize(horizontal: false, vertical: true)
+            paragraph(isReplacing ? tr("preSharedKeySheetReplaceExplainer") : tr("preSharedKeySheetExplainer"))
+            if isReplacing, let created = currentKeyCreated {
+                paragraph(tr(format: "preSharedKeySheetCurrentKeySetOn (%@)", PreSharedKeyDate.displayString(for: created)))
+            }
+            if !isReplacing {
+                Text(tr("preSharedKeySheetLimits"))
+                    .font(.appSans(12))
+                    .foregroundColor(Palette.mutedText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(.top, 28)
         .padding(.bottom, 20)
@@ -198,7 +206,7 @@ struct AddPreSharedKeyView: View {
                         ProgressView()
                             .tint(.white)
                     }
-                    Text(tr("preSharedKeySheetSave"))
+                    Text(isReplacing ? tr("preSharedKeySheetSaveNew") : tr("preSharedKeySheetSave"))
                         .font(.appSans(15, .semibold))
                 }
                 .foregroundColor(.white)
@@ -216,11 +224,11 @@ struct AddPreSharedKeyView: View {
     private var closeButtons: some View {
         VStack(spacing: 6) {
             if !isSuggestionHidden {
-                Button(tr("preSharedKeySheetSomeoneElse"), action: hideSuggestion)
+                Button(isReplacing ? tr("preSharedKeySheetStopReminding") : tr("preSharedKeySheetSomeoneElse"), action: hideSuggestion)
                     .font(.appSans(14, .medium))
                     .foregroundColor(Palette.secondaryText)
                     .buttonStyle(.plain)
-                Text(tr("preSharedKeySheetSomeoneElseNote"))
+                Text(isReplacing ? tr("preSharedKeySheetStopRemindingNote") : tr("preSharedKeySheetSomeoneElseNote"))
                     .font(.appSans(11))
                     .foregroundColor(Palette.mutedText)
                     .multilineTextAlignment(.center)

@@ -18,6 +18,7 @@ struct SettingsView: View {
     @State private var defaultSensitivity = FailoverDefaults.sensitivity
     @State private var recordSessionHistory = SessionHistoryStore.isRecordingEnabled
     @State private var mapHomeAtLaunch = MapHomeSettings.isShownAtLaunch
+    @State private var preSharedKeyReminder = PreSharedKeyRecords.reminder
     @State private var versionTaps = 0
 
     var body: some View {
@@ -31,6 +32,7 @@ struct SettingsView: View {
                     appearanceSection
                     failoverDefaultsSection
                     notificationsSection
+                    securitySection
                     mapHomeSection
                     dataAndLogsSection
                     aboutSection
@@ -118,6 +120,41 @@ struct SettingsView: View {
                     settingsValueRow(title: tr("settingsViewDefaultSensitivity"), value: defaultSensitivity.displayName)
                 }
             }
+        }
+    }
+
+    // MARK: - Security
+
+    private var securitySection: some View {
+        section(tr("settingsSectionSecurity")) {
+            GroupedCard {
+                Menu {
+                    ForEach(PreSharedKeyReminder.allCases, id: \.self) { option in
+                        Button(Self.displayName(of: option)) {
+                            preSharedKeyReminder = option
+                            PreSharedKeyRecords.reminder = option
+                        }
+                    }
+                } label: {
+                    settingsValueRow(title: tr("settingsPreSharedKeyReminder"), value: Self.displayName(of: preSharedKeyReminder))
+                }
+            }
+            Text(tr("settingsPreSharedKeyReminderFooter"))
+                .font(.appSans(12))
+                .foregroundColor(Palette.mutedText)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 4)
+                .padding(.top, 8)
+        }
+    }
+
+    private static func displayName(of reminder: PreSharedKeyReminder) -> String {
+        switch reminder {
+        case .off: return tr("settingsPreSharedKeyReminderOff")
+        case .days30: return tr("settingsPreSharedKeyReminder30")
+        case .days90: return tr("settingsPreSharedKeyReminder90")
+        case .days180: return tr("settingsPreSharedKeyReminder180")
+        case .days365: return tr("settingsPreSharedKeyReminder365")
         }
     }
 

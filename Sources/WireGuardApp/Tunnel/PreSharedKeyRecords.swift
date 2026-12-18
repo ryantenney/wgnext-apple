@@ -12,6 +12,17 @@ enum PreSharedKeyRecords {
 
     private static let suggestionHiddenKey = "wgnext.preSharedKey.suggestionHidden"
     private static let firstSeenKey = "wgnext.preSharedKey.firstSeen"
+    private static let reminderKey = "wgnext.preSharedKey.reminderDays"
+
+    /// How often to suggest replacing a key; `PreSharedKeyReminder.standard`
+    /// until the user picks.
+    static var reminder: PreSharedKeyReminder {
+        get {
+            guard let days = userDefaults?.object(forKey: reminderKey) as? Int else { return .standard }
+            return PreSharedKeyReminder(rawValue: days) ?? .standard
+        }
+        set { userDefaults?.set(newValue.rawValue, forKey: reminderKey) }
+    }
 
     private static var userDefaults: UserDefaults? {
         #if os(iOS)
