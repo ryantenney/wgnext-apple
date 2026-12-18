@@ -11,23 +11,35 @@ import Foundation
 ///     PresharedKey = …
 ///     # PresharedKeyCreated = 2026-12-18
 ///
-/// Only the day is kept, as the start of that day in the current time zone,
-/// in the Gregorian calendar whatever calendar the user has chosen. See
-/// DESIGN-preshared-keys.md.
+/// Only the day is kept: the user's calendar date, Gregorian whatever
+/// calendar they have chosen, held as midnight UTC on that date so it doesn't
+/// shift when the device changes time zone. See DESIGN-preshared-keys.md.
 public enum PreSharedKeyDate {
 
     /// The name used in the comment line.
     public static let commentKey = "PresharedKeyCreated"
 
+    /// How days are held: dates at midnight UTC.
     private static var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .current
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
         return calendar
     }
 
-    /// The start of `date`'s day.
+    /// The day `date` falls on in the current time zone.
     public static func day(of date: Date) -> Date {
-        return calendar.startOfDay(for: date)
+        var local = Calendar(identifier: .gregorian)
+        local.timeZone = .current
+        return calendar.date(from: local.dateComponents([.year, .month, .day], from: date)) ?? date
+    }
+
+    /// A day for display in the user's language, e.g. "Dec 18, 2026".
+    public static func displayString(for day: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        formatter.timeZone = calendar.timeZone
+        return formatter.string(from: day)
     }
 
     /// `YYYY-MM-DD`.
@@ -93,7 +105,7 @@ public enum PreSharedKeyDate {
             if let old = old, old.preSharedKey == key {
                 peer.preSharedKeyCreated = peer.preSharedKeyCreated ?? old.preSharedKeyCreated
             } else if let written = peer.preSharedKeyCreated, written != old?.preSharedKeyCreated {
-                peer.preSharedKeyCreated = min(day(of: written), today)
+                peer.preSharedKeyCreated = min(written, today)
             } else {
                 peer.preSharedKeyCreated = today
             }

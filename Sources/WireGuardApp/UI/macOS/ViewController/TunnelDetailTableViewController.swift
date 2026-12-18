@@ -300,8 +300,7 @@ class TunnelDetailTableViewController: NSViewController {
     private func preSharedKeyStatus(of peerData: TunnelViewModel.PeerData) -> String {
         let created = tunnel.tunnelConfiguration?.peers.first { $0.publicKey.base64Key == peerData[.publicKey] }?.preSharedKeyCreated
         guard let created = created else { return tr("tunnelPeerPresharedKeyEnabled") }
-        return tr(format: "tunnelPeerPreSharedKeySetOn (%@)",
-                  DateFormatter.localizedString(from: created, dateStyle: .medium, timeStyle: .none))
+        return tr(format: "tunnelPeerPreSharedKeySetOn (%@)", PreSharedKeyDate.displayString(for: created))
     }
 
     func applyTunnelConfiguration(tunnelConfiguration: TunnelConfiguration) {

@@ -148,7 +148,7 @@ struct AddPreSharedKeyView: View {
             command("umask 077; wg genpsk | tee psk | qrencode -t ansiutf8")
             paragraph(tr("preSharedKeySheetServerApplyStep"))
             command("wg set wg0 peer \(devicePublicKey) preshared-key psk")
-            paragraph(tr("preSharedKeySheetConfigFileStep"))
+            paragraph(tr("preSharedKeySheetServerConfigFileStep"))
             paragraph(tr("preSharedKeySheetRouterCopyNote"))
                 .padding(.top, 8)
                 .padding(.bottom, 18)
@@ -164,10 +164,7 @@ struct AddPreSharedKeyView: View {
                             .foregroundColor(accent)
                     }
                     .buttonStyle(.plain)
-                    TextField(tr("preSharedKeySheetPastePlaceholder"), text: $receivedText)
-                        .font(.appMono(13))
-                        .disableAutocorrection(true)
-                        .textInputAutocapitalization(.never)
+                    // Above the field, where the keyboard doesn't cover it.
                     if receivedKey != nil {
                         Text(tr("preSharedKeySheetKeyReady"))
                             .font(.appSans(12))
@@ -178,6 +175,11 @@ struct AddPreSharedKeyView: View {
                             .foregroundColor(Palette.danger)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    TextField(tr("preSharedKeySheetPastePlaceholder"), text: $receivedText)
+                        .font(.appMono(13))
+                        .disableAutocorrection(true)
+                        .textInputAutocapitalization(.never)
+                        .submitLabel(.done)
                 }
                 .padding(15)
                 .frame(maxWidth: .infinity, alignment: .leading)

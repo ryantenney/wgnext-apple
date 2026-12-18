@@ -251,7 +251,10 @@ final class AppRouter: NSObject, ObservableObject {
             isSuggestionHidden: PreSharedKeyRecords.isSuggestionHidden(interface: devicePublicKey, peer: peer),
             scan: { [weak self] completion in self?.scanPreSharedKey(then: completion) },
             save: { [weak self, weak node] key, completion in
-                guard let self = self, let node = node else { return }
+                guard let self = self, let node = node else {
+                    completion(nil)
+                    return
+                }
                 self.savePreSharedKey(key, peer: peer, of: node) { error in
                     completion(error?.alertText)
                     if error == nil {
@@ -285,7 +288,10 @@ final class AppRouter: NSObject, ObservableObject {
     /// Saves `key` for one peer through the same path as the tunnel editor,
     /// so on-demand rules are kept and the key's date is recorded.
     private func savePreSharedKey(_ key: PreSharedKey, peer: PublicKey, of node: TunnelNode, completion: @escaping (TunnelsManagerError?) -> Void) {
-        guard let manager = manager, let saved = node.container.tunnelConfiguration else { return }
+        guard let manager = manager, let saved = node.container.tunnelConfiguration else {
+            completion(.systemErrorOnModifyTunnel(systemError: NEVPNError(.configurationReadWriteFailed)))
+            return
+        }
         let peers = saved.peers.map { configuration -> PeerConfiguration in
             var configuration = configuration
             if configuration.publicKey == peer {

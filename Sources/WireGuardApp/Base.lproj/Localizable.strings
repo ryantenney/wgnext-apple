@@ -1664,7 +1664,8 @@
 "preSharedKeySheetCopied" = "Copied";
 "preSharedKeySheetCopyNote" = "Copying keeps the key on this device and clears it after two minutes.";
 "preSharedKeySheetServerHeader" = "On the server";
-"preSharedKeySheetHereStep" = "Run this on the server, paste the key, then press Control-D. Use the server’s WireGuard interface in place of wg0.";
+"preSharedKeySheetHereStep" = "Run this on the server, paste the key, press Return, then press Control-D. Use the server’s WireGuard interface in place of wg0.";
+"preSharedKeySheetServerConfigFileStep" = "Also add the key to this device’s [Peer] section in the server’s config file, as PresharedKey, so it’s still set after a restart. Then delete the psk file.";
 "preSharedKeySheetConfigFileStep" = "Also add the key to this device’s [Peer] section in the server’s config file, as PresharedKey, so it’s still set after a restart.";
 "preSharedKeySheetCopyCommand" = "Copy Command";
 "preSharedKeySheetRouterPasteNote" = "On a router or a VPN service’s website, paste the key into this device’s preshared key field instead.";

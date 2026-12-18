@@ -8,8 +8,14 @@ class PreSharedKeyDateTests: XCTestCase {
     private let interfaceKey = PrivateKey()
     private let peerKey = PrivateKey().publicKey
     private let preSharedKey = PreSharedKey()
-    /// Mid-afternoon on 2026-12-18, local time.
-    private let now = PreSharedKeyDate.date(from: "2026-12-18")!.addingTimeInterval(15 * 3600)
+    /// Noon on 2026-12-18 in the current time zone, whichever it is.
+    private let now = PreSharedKeyDateTests.local(2026, 12, 18, hour: 12)
+
+    private static func local(_ year: Int, _ month: Int, _ day: Int, hour: Int, minute: Int = 0) -> Date {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        return calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute))!
+    }
 
     private func day(_ string: String) -> Date {
         return PreSharedKeyDate.date(from: string)!
@@ -93,6 +99,17 @@ class PreSharedKeyDateTests: XCTestCase {
         let parsed = try parse(config(peerLines: ["PresharedKey = \(preSharedKey.base64Key)"],
                                       interfaceLines: ["# PresharedKeyCreated = 2026-01-02"]))
         XCTAssertNil(parsed.peers[0].preSharedKeyCreated)
+    }
+
+    func testTodayIsTheLocalDate() {
+        XCTAssertEqual(PreSharedKeyDate.string(from: PreSharedKeyDate.day(of: Self.local(2026, 12, 18, hour: 0, minute: 5))), "2026-12-18")
+        XCTAssertEqual(PreSharedKeyDate.string(from: PreSharedKeyDate.day(of: Self.local(2026, 12, 18, hour: 23, minute: 55))), "2026-12-18")
+    }
+
+    func testDaysDoNotDependOnTheTimeZone() {
+        // Held as midnight UTC, so a day read in one zone is written back unchanged in another.
+        XCTAssertEqual(day("2026-11-02").timeIntervalSince1970.truncatingRemainder(dividingBy: 86_400), 0)
+        XCTAssertEqual(PreSharedKeyDate.string(from: day("2026-11-02")), "2026-11-02")
     }
 
     // MARK: - Stamping

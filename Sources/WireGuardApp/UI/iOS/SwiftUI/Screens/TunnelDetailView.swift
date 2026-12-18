@@ -283,8 +283,7 @@ struct TunnelDetailView: View {
 
     private func preSharedKeyStatus(_ saved: PeerConfiguration?) -> String {
         guard let created = saved?.preSharedKeyCreated else { return tr("tunnelPeerPresharedKeyEnabled") }
-        return tr(format: "tunnelPeerPreSharedKeySetOn (%@)",
-                  DateFormatter.localizedString(from: created, dateStyle: .medium, timeStyle: .none))
+        return tr(format: "tunnelPeerPreSharedKeySetOn (%@)", PreSharedKeyDate.displayString(for: created))
     }
 
     /// Notes when the app first showed each key with no date, for the
