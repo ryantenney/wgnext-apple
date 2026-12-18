@@ -1,6 +1,6 @@
 # Pre-Shared Keys: Nudge, Transfer, Rotation
 
-Status: phase 0 is on `main`. Phase 1 and the key date are on branch `psk-nudge`, not merged. Companion: `DESIGN-rosenpass.md` (automatic post-quantum key exchange).
+Status: phase 0 is on `main`. Phases 1 and 2 and the key date are on branch `psk-nudge`, not merged. Companion: `DESIGN-rosenpass.md` (automatic post-quantum key exchange).
 
 ## Why
 
@@ -135,6 +135,10 @@ Pending keys should expire after a set period (30 days?), with a prompt to finis
 - **New IPC message** (type 10) for start, status and cancel. Like `groupReload`, it carries secrets, so it must never be logged.
 - **Erasing is best effort.** Swift `Data` copies, keychain backups and old exported configs may outlive the key. Say so in the docs.
 
+### Save check (built, iOS)
+
+A stepping stone to live rotation. After a key is saved on a connected plain tunnel, the app watches what the restarted tunnel reports. A handshake newer than the save means the server accepted the key. Data sent but nothing received, 15 seconds after the tunnel came back, means it didn't: wireguard-go counts handshake initiations as sent and responses as received. An idle tunnel gives no verdict. The detail then offers to put the old key back (or remove a first key), which only helps if the server still has it; nothing is restored automatically. The old key lives in memory only, so it's gone if the app quits. Group members aren't checked, because the group runs rather than the member.
+
 ### Reminders
 
 **Decided:** on by default at 90 days, with a setting (Off, 30, 90, 180, 365 days). Shown on the PSK row only: no notifications or badges. A per-peer opt-out ("Someone else runs this server") also silences it, since a reminder nobody can act on is a nag. It ships with the guided "Replace key" flow, not before, because until then replacing a key means editing both ends by hand. Each manual rotation limits how much recorded traffic a leaked key exposes. It is not a substitute for forward secrecy, which is what `DESIGN-rosenpass.md` is for.
@@ -145,7 +149,7 @@ Pending keys should expire after a set period (30 days?), with a prompt to finis
 |---|---|---|
 | 0 | Fix the `assert()` in `x25519.c`; add `PreSharedKey()` with tests. **Done, on `main`** | – |
 | 1 | "Not set" row, explainer, dismissal, Generate button, bare-key QR scan, server instructions, key date. **Done on `psk-nudge` (iOS; macOS shows the date only)** | 0 |
-| 2 | Reminder and its setting, guided "Replace key" flow, show as QR, check code, macOS add flow | 1 |
+| 2 | Reminder and its setting, replace flow with a save check (iOS), check code, macOS add and replace. **Done on `psk-nudge`.** Show as QR dropped: a server can't scan one | 1 |
 | 3 | Pending key, live test and fallback, single tunnels | 1, plus keychain and kernel-server prototypes |
 | 4 | Rotation for groups | 3 |
 
