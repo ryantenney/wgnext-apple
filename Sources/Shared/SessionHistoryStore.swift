@@ -29,8 +29,15 @@ enum SessionHistoryStore {
 
     /// Whether the extension records session history. The history is a
     /// timestamped log of the user's VPN usage, so it must be possible to
-    /// turn off. Defaults to enabled.
+    /// turn off. The user's preference (default on), unless strict privacy is
+    /// on.
     static var isRecordingEnabled: Bool {
+        get { isRecordingPreferenceEnabled && !PrivacySettings.isStrict }
+        set { isRecordingPreferenceEnabled = newValue }
+    }
+
+    /// The user's own choice, kept while strict privacy overrides it.
+    static var isRecordingPreferenceEnabled: Bool {
         get { (userDefaults?.object(forKey: keyRecordingEnabled) as? Bool) ?? true }
         set { userDefaults?.set(newValue, forKey: keyRecordingEnabled) }
     }

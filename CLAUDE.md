@@ -193,7 +193,7 @@ The iOS app root is `RootTabBarController` (`Sources/WireGuardApp/UI/iOS/RootTab
   - `Iperf3Client.swift` — pure-Swift iperf3 TCP client (Network framework). Control channel state machine, cookie, length-prefixed JSON params/results, parallel data streams. Upload/download (`reverse`)/bidir (`bidirectional`; senders connect first to match server accept order). Warm-up is iperf3's `omit`. Three server behaviours it must respect (see the type's doc comment): result stream ids are 1, 3, 4, …; the server resets upload streams at TEST_END (not an error once measuring has stopped); a run started right after another can be refused or get ACCESS_DENIED briefly (retried).
   - `HTTPSpeedTestClient.swift` — OpenSpeedTest-style HTTP test (URLSession, parallel GET/POST, configurable paths, defaults `/downloading` + `/upload`).
   - `SpeedTestEngine.swift` — orchestrates a run, persists results. "Download + Upload" runs two single-direction phases back to back (not iperf3's concurrent mode), each with a `warmupSeconds` warm-up that is not measured.
-  - `SpeedTestMetadataCollector.swift` — best-effort capture of network type, Wi-Fi SSID (NEHotspotNetwork), carrier + radio tech (CoreTelephony), one-shot reverse-geocoded location (CoreLocation).
+  - `SpeedTestMetadataCollector.swift` — best-effort capture of network type, plus, only when `PrivacySettings.recordsSpeedTestContext` is on (off by default, never under strict privacy), Wi-Fi SSID (NEHotspotNetwork), carrier + radio tech (CoreTelephony) and a one-shot reverse-geocoded location (CoreLocation).
   - `SpeedTestServerStore.swift` / `SpeedTestResultsStore.swift` — JSON persistence in app group container; server list seeded with public iperf3 servers.
 - UI: `SpeedTestViewController` (tab root), server list/editor, results history/detail under `Sources/WireGuardApp/UI/iOS/ViewController/SpeedTest*`. The root's first row is `SpeedTestRunCell` (`SpeedTestChartView` with the download/upload `SpeedTestMetricReadout`s laid over its top corners, progress, Start/Stop); it keeps a fixed height and is refreshed in place at 4 Hz from `SpeedTestProgress`.
 
@@ -218,6 +218,20 @@ Notes:
 - `FailoverDefaults` seeds new groups in `FailoverGroupEditTableViewController` (iOS).
 - The simulator's mock tunnels suppress the launch presentation; launch with `-wgnext.onboarding.force YES` to see the full flow there.
 - No macOS flow yet.
+
+## Strict Privacy
+
+`Sources/Shared/PrivacySettings.swift` (app, both extensions, widget). One switch, Settings > Privacy and the onboarding privacy page (which comes before the Map page so the choice applies there), that stops every request and record the app can do without:
+
+- Public IP discovery off, last address hidden (`IPDiscoverySettings.isEnabled` / `discoveredIP` read through it)
+- Session history not recorded (`SessionHistoryStore.isRecordingEnabled`)
+- Speed tests record no location, SSID or carrier
+- Map Home: device location falls back to the time zone (`UserLocationProvider.effectiveMode`), no reverse geocoding, no "Use Current Location" or map pin picker (Apple tiles) in `LocationPickerViewController`
+- Failover groups don't probe captive.apple.com (`PacketTunnelProvider.startHealthMonitor` clears `captivePortalDetection`; applies from the next monitor start)
+
+Rules: gate behaviour on the effective getters; settings screens show and write the stored preference (`isPreferenceEnabled`, `isRecordingPreferenceEnabled`, `speedTestContextPreference`) so turning strict privacy off restores the user's choices. Organizations can force it with managed app configuration key `StrictPrivacy` (a forced preference on macOS); `PrivacySettings.startMonitoring()` (app launch) copies it into the app group because the extension and widget can't read the app's managed defaults. On-demand Connect rules keep their captive.apple.com `probeURL`: the system fetches it (iOS does on every Wi-Fi join anyway) and removing it locks users out of portals. macOS has no toggle yet; only the managed setting reaches it.
+
+Public IP discovery (`PublicIPFetcher`) uses an `NWConnection` with `requiredInterfaceType = .other` and physical interfaces prohibited, so a split tunnel can't send the lookup (and the user's real address) out over Wi-Fi or cellular; it fails instead. The lookup server is configurable (`IPDiscoverySettings.customDiscoveryURL`, `IPLookupServerView`); only a body that parses as an IP address is stored. Exported `.conf`/`.zip` files go to a per-export temp folder that is deleted when the document picker finishes (`TemporaryExport` in `AppRouter`).
 
 ## Captive Portal Handling
 

@@ -1225,7 +1225,6 @@
 "onboardingTopicMapHomeTitle" = "Mapa";
 "onboardingTopicMapHomeSummary" = "Abre la app en el mapa y sitúate en él";
 "onboardingTopicPrivacyTitle" = "Privacidad";
-"onboardingTopicPrivacySummary" = "Historial de sesiones y consulta de IP pública";
 "onboardingAppearanceTitle" = "Apariencia";
 "onboardingAppearanceSubtitle" = "Elige un tema y un color de acento. Los cambios se aplican al instante.";
 "onboardingAppearancePreview" = "Vista previa";
@@ -1247,7 +1246,6 @@
 "onboardingMapHomeLocationDetail" = "Si no, tu posición se estima a partir de la zona horaria";
 "onboardingMapHomeFooter" = "Tu ubicación se guarda solo en este dispositivo. El servicio de mapas de Apple se usa para buscar los nombres de los lugares. Las ubicaciones de los túneles las asignas tú; no se busca nada a partir de las direcciones IP.";
 "onboardingPrivacyTitle" = "Privacidad";
-"onboardingPrivacySubtitle" = "Dos funciones guardan o envían información. Decide si las quieres.";
 "onboardingPrivacyHistoryDetail" = "Un registro de cuándo se conectó cada túnel, guardado en este dispositivo";
 "onboardingPrivacyPublicIPDetail" = "Consulta tu dirección a icanhazip.com después de conectar";
 "onboardingPrivacyFooter" = "WGnext no usa cuentas ni recopila datos de uso.";

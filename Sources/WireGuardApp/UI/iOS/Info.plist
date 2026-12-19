@@ -4,23 +4,20 @@
 <dict>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
-	<!-- Captive portal sign-in (DESIGN-captive-portal-handling.md, Phase 5):
-	     NSAllowsArbitraryLoadsInWebContent lets the WKWebView sign-in sheet load
-	     arbitrary plain-HTTP portal pages (WKWebView content only — the app's own
-	     connections stay ATS-protected). The captive.apple.com exception covers the
-	     app-side CaptivePortalDetector probe. -->
+	<!-- App Transport Security. One dictionary only: a second NSAppTransportSecurity
+	     key silently replaces the first.
+	     NSAllowsArbitraryLoads is needed because the HTTP speed test connects with
+	     URLSession to plain-HTTP servers the user enters, which can be any host.
+	     It also covers the captive portal sign-in sheet (WKWebView portal pages,
+	     DESIGN-captive-portal-handling.md) and the captive.apple.com probe.
+	     Don't add NSAllowsArbitraryLoadsInWebContent or NSAllowsLocalNetworking
+	     here: on iOS 10 and later either one makes the system ignore
+	     NSAllowsArbitraryLoads. Requests the app makes on its own (public IP
+	     discovery) use Network framework with TLS and don't depend on this. -->
 	<key>NSAppTransportSecurity</key>
 	<dict>
-		<key>NSAllowsArbitraryLoadsInWebContent</key>
+		<key>NSAllowsArbitraryLoads</key>
 		<true/>
-		<key>NSExceptionDomains</key>
-		<dict>
-			<key>captive.apple.com</key>
-			<dict>
-				<key>NSExceptionAllowsInsecureHTTPLoads</key>
-				<true/>
-			</dict>
-		</dict>
 	</dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
@@ -165,14 +162,9 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>Face ID is used for authenticating viewing and exporting of private keys</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Location access is used to place you on the map screen, to record where speed tests were run, and to read the current Wi-Fi network name. Your location stays on this device.</string>
+	<string>Location access is used to place you on the map screen if you choose your current location, to record where a speed test ran if you turn that on, and to read the current Wi-Fi network name. Your location is stored only on this device, but finding the name of a place sends its coordinates to Apple’s map service.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Local network access is used to run speed tests against servers on your network.</string>
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSAllowsArbitraryLoads</key>
-		<true/>
-	</dict>
 	<key>app.wgnext.ios.app_group_id</key>
 	<string>group.$(APP_ID_IOS)</string>
 </dict>

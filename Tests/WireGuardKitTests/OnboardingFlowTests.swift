@@ -17,7 +17,7 @@ class OnboardingFlowTests: XCTestCase {
         flow.toggle(.privacy)
         flow.toggle(.appearance)
         flow.toggle(.failover)
-        XCTAssertEqual(flow.steps, [.welcome, .chooseTopics, .topic(.appearance), .topic(.failover), .topic(.privacy)])
+        XCTAssertEqual(flow.steps, [.welcome, .chooseTopics, .topic(.appearance), .topic(.privacy), .topic(.failover)])
     }
 
     func testNoTopicsSelectedGoesStraightToAddTunnel() {

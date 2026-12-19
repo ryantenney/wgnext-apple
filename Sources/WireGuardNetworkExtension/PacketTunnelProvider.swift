@@ -1039,6 +1039,13 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     private func startHealthMonitor(settings: FailoverSettings, initialActiveIndex: Int) {
         guard failoverConfigs.count > 1 else { return }
 
+        // Strict privacy: no captive.apple.com probes from the extension. The
+        // group's own setting is left as it is for when strict privacy is off.
+        var settings = settings
+        if PrivacySettings.isStrict {
+            settings.captivePortalDetection = false
+        }
+
         let monitor = ConnectionHealthMonitor(
             adapter: adapter,
             configurations: failoverConfigs,

@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright © 2026 Ryan Tenney.
 
+import Combine
 import SwiftUI
 
 /// Settings: appearance (theme + live accent), failover defaults, notifications,
-/// IP discovery, data/logs, and version info.
+/// privacy (strict privacy, IP discovery, what is recorded), data/logs, and
+/// version info.
 struct SettingsView: View {
     @EnvironmentObject var router: AppRouter
     @EnvironmentObject var theme: AppTheme
@@ -13,10 +15,14 @@ struct SettingsView: View {
     @State private var notifyOnDisconnect = NotificationSettings.isDisconnectNotificationEnabled
     @State private var notifyOnFailover = NotificationSettings.isFailoverNotificationEnabled
     @State private var notifyOnCaptivePortal = NotificationSettings.isCaptivePortalNotificationEnabled
-    @State private var ipDiscovery = IPDiscoverySettings.isEnabled
+    @State private var ipDiscovery = IPDiscoverySettings.isPreferenceEnabled
+    @State private var ipLookupHost = IPDiscoverySettings.discoveryURL.host ?? ""
+    @State private var strictPrivacy = PrivacySettings.isStrict
+    @State private var strictPrivacyManaged = PrivacySettings.isManaged
+    @State private var recordSpeedTestContext = PrivacySettings.speedTestContextPreference
     @State private var backgroundProbeDefault = FailoverDefaults.useBackgroundProbes
     @State private var defaultSensitivity = FailoverDefaults.sensitivity
-    @State private var recordSessionHistory = SessionHistoryStore.isRecordingEnabled
+    @State private var recordSessionHistory = SessionHistoryStore.isRecordingPreferenceEnabled
     @State private var mapHomeAtLaunch = MapHomeSettings.isShownAtLaunch
     @State private var versionTaps = 0
 
@@ -31,6 +37,7 @@ struct SettingsView: View {
                     appearanceSection
                     failoverDefaultsSection
                     notificationsSection
+                    privacySection
                     mapHomeSection
                     dataAndLogsSection
                     aboutSection
@@ -42,6 +49,10 @@ struct SettingsView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 24)
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: PrivacySettings.didChangeNotification)) { _ in
+            strictPrivacy = PrivacySettings.isStrict
+            strictPrivacyManaged = PrivacySettings.isManaged
         }
     }
 
@@ -143,12 +154,6 @@ struct SettingsView: View {
                             get: { notifyOnCaptivePortal },
                             set: { handleNotificationToggle($0, kind: .captivePortal) }),
                           accent: theme.accent.color)
-                RowDivider()
-                ToggleRow(title: tr("settingsViewDiscoverPublicIP"),
-                          isOn: Binding(
-                            get: { ipDiscovery },
-                            set: { ipDiscovery = $0; IPDiscoverySettings.isEnabled = $0 }),
-                          accent: theme.accent.color)
             }
         }
     }
@@ -192,6 +197,62 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: - Privacy
+
+    private var privacySection: some View {
+        section(tr("settingsSectionPrivacy")) {
+            GroupedCard {
+                ToggleRow(title: tr("privacyStrictTitle"),
+                          subtitle: strictPrivacyManaged ? tr("privacyStrictManaged") : tr("privacyStrictDetail"),
+                          isOn: Binding(
+                            get: { strictPrivacy },
+                            set: { strictPrivacy = $0; PrivacySettings.isStrictPreferenceEnabled = $0 }),
+                          accent: theme.accent.color)
+                    .disabled(strictPrivacyManaged)
+            }
+            footnote(strictPrivacy ? tr("privacyStrictOnFooter") : tr("privacyStrictOffFooter"))
+                .padding(.bottom, 12)
+            VStack(alignment: .leading, spacing: 0) {
+                GroupedCard {
+                    ToggleRow(title: tr("settingsViewDiscoverPublicIP"),
+                              isOn: Binding(
+                                get: { ipDiscovery && !strictPrivacy },
+                                set: { ipDiscovery = $0; IPDiscoverySettings.isPreferenceEnabled = $0 }),
+                              accent: theme.accent.color)
+                    RowDivider()
+                    DisclosureRow(title: tr("privacyIPLookupServer"), value: ipLookupHost) {
+                        router.showIPLookupServer { ipLookupHost = IPDiscoverySettings.discoveryURL.host ?? "" }
+                    }
+                    RowDivider()
+                    ToggleRow(title: tr("settingsSessionHistoryRecording"),
+                              isOn: Binding(
+                                get: { recordSessionHistory && !strictPrivacy },
+                                set: { recordSessionHistory = $0; SessionHistoryStore.isRecordingPreferenceEnabled = $0 }),
+                              accent: theme.accent.color)
+                    RowDivider()
+                    ToggleRow(title: tr("privacySpeedTestContextTitle"),
+                              subtitle: tr("privacySpeedTestContextDetail"),
+                              isOn: Binding(
+                                get: { recordSpeedTestContext && !strictPrivacy },
+                                set: { recordSpeedTestContext = $0; PrivacySettings.speedTestContextPreference = $0 }),
+                              accent: theme.accent.color)
+                }
+                footnote(tr("privacyIPDiscoveryFooter"))
+            }
+            .disabled(strictPrivacy)
+            .opacity(strictPrivacy ? 0.5 : 1)
+        }
+    }
+
+    private func footnote(_ text: String) -> some View {
+        Text(text)
+            .font(.appSans(11))
+            .foregroundColor(Palette.mutedText)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 4)
+            .padding(.top, 8)
+    }
+
     // MARK: - Map Home
 
     private var mapHomeSection: some View {
@@ -216,12 +277,6 @@ struct SettingsView: View {
                 DisclosureRow(title: tr("settingsViewViewLog")) { router.viewLog() }
                 RowDivider()
                 DisclosureRow(title: tr("settingsViewSessionHistory")) { router.showSessionHistory() }
-                RowDivider()
-                ToggleRow(title: tr("settingsSessionHistoryRecording"),
-                          isOn: Binding(
-                            get: { recordSessionHistory },
-                            set: { recordSessionHistory = $0; SessionHistoryStore.isRecordingEnabled = $0 }),
-                          accent: theme.accent.color)
             }
         }
     }

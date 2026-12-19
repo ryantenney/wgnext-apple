@@ -30,7 +30,9 @@ struct OnboardingConfiguration: Equatable {
     var defaultSelection: Set<OnboardingTopic>
 
     static let standard = OnboardingConfiguration(
-        topics: [.appearance, .notifications, .failover, .mapHome, .privacy],
+        // Privacy comes before Map so a strict privacy choice is already in
+        // effect on the Map page.
+        topics: [.appearance, .privacy, .notifications, .failover, .mapHome],
         defaultSelection: [.appearance, .notifications])
 
     /// `selection` limited to the topics this configuration offers.

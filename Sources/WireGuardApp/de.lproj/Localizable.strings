@@ -1246,7 +1246,6 @@
 "onboardingTopicMapHomeTitle" = "Karte";
 "onboardingTopicMapHomeSummary" = "Mit der Karte starten und den eigenen Standort anzeigen";
 "onboardingTopicPrivacyTitle" = "Datenschutz";
-"onboardingTopicPrivacySummary" = "Sitzungsverlauf und Abfrage der öffentlichen IP";
 "onboardingAppearanceTitle" = "Darstellung";
 "onboardingAppearanceSubtitle" = "Wählen Sie ein Design und eine Akzentfarbe. Änderungen gelten sofort.";
 "onboardingAppearancePreview" = "Vorschau";
@@ -1268,7 +1267,6 @@
 "onboardingMapHomeLocationDetail" = "Andernfalls wird Ihre Position anhand der Zeitzone geschätzt";
 "onboardingMapHomeFooter" = "Ihr Standort wird nur auf diesem Gerät gespeichert. Ortsnamen werden über den Kartendienst von Apple abgerufen. Die Standorte der Tunnel legen Sie selbst fest; anhand von IP-Adressen wird nichts abgefragt.";
 "onboardingPrivacyTitle" = "Datenschutz";
-"onboardingPrivacySubtitle" = "Zwei Funktionen speichern oder senden Informationen. Entscheiden Sie, ob Sie sie nutzen möchten.";
 "onboardingPrivacyHistoryDetail" = "Ein Protokoll der Verbindungszeiten jedes Tunnels, nur auf diesem Gerät gespeichert";
 "onboardingPrivacyPublicIPDetail" = "Fragt nach dem Verbinden Ihre Adresse bei icanhazip.com ab";
 "onboardingPrivacyFooter" = "WGnext kommt ohne Konten und ohne Analysedaten aus.";

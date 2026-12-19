@@ -1246,7 +1246,6 @@
 "onboardingTopicMapHomeTitle" = "マップ";
 "onboardingTopicMapHomeSummary" = "起動時のマップ表示と自分の場所";
 "onboardingTopicPrivacyTitle" = "プライバシー";
-"onboardingTopicPrivacySummary" = "セッション履歴とグローバルIPの照会";
 "onboardingAppearanceTitle" = "外観";
 "onboardingAppearanceSubtitle" = "テーマとアクセントカラーを選んでください。タップするとすぐに反映されます。";
 "onboardingAppearancePreview" = "プレビュー";
@@ -1268,7 +1267,6 @@
 "onboardingMapHomeLocationDetail" = "オフの場合は時間帯から位置を推定します";
 "onboardingMapHomeFooter" = "位置情報はこのデバイスにのみ保存されます。地名の検索にはAppleのマップサービスを使用します。トンネルの場所は自分で割り当てるもので、IPアドレスから検索されることはありません。";
 "onboardingPrivacyTitle" = "プライバシー";
-"onboardingPrivacySubtitle" = "情報を保存または送信する機能が2つあります。使用するかどうかを選んでください。";
 "onboardingPrivacyHistoryDetail" = "各トンネルの接続日時の記録。このデバイスに保存されます";
 "onboardingPrivacyPublicIPDetail" = "接続後にicanhazip.comへIPアドレスを照会します";
 "onboardingPrivacyFooter" = "WGnextにはアカウント登録も利用状況の解析もありません。";

@@ -98,6 +98,8 @@ class SessionHistoryViewController: NSViewController {
         checkbox.title = tr("settingsSessionHistoryRecording")
         checkbox.setButtonType(.switch)
         checkbox.state = SessionHistoryStore.isRecordingEnabled ? .on : .off
+        // Strict privacy (set by an organization on macOS) keeps recording off.
+        checkbox.isEnabled = !PrivacySettings.isStrict
         return checkbox
     }()
 

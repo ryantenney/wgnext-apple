@@ -27,6 +27,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         Logger.configureGlobal(tagged: "APP", withFilePath: FileManager.logFileURL?.path)
+        PrivacySettings.startMonitoring()
         registerLoginItem(shouldLaunchAtLogin: true)
 
         var isLaunchedAtLogin = false

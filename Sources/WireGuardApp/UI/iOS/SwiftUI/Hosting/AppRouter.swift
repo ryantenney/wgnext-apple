@@ -26,6 +26,9 @@ final class AppRouter: NSObject, ObservableObject {
     weak var settingsNavigationController: UINavigationController?
     /// The onboarding flow while it is on screen.
     private weak var onboardingController: UIViewController?
+    /// The exported file waiting for the document picker; deleted when the
+    /// picker finishes either way. Held here because the picker's delegate is weak.
+    private var pendingExport: TemporaryExport?
 
     init(theme: AppTheme) {
         self.theme = theme
@@ -351,16 +354,16 @@ final class AppRouter: NSObject, ObservableObject {
     func exportConfig(for node: TunnelNode) {
         guard let configuration = node.container.tunnelConfiguration else { return }
         PrivateDataConfirmation.confirmAccess(to: tr("iosExportPrivateData")) { [weak self] in
+            guard let self = self, let export = TemporaryExport.make() else { return }
             let contents = configuration.asWgQuickConfig()
-            let fileName = "\(node.name).conf"
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
+            let url = export.directory.appendingPathComponent("\(node.name).conf")
             do {
                 try contents.write(to: url, atomically: true, encoding: .utf8)
             } catch {
+                export.remove()
                 return
             }
-            let exportVC = UIDocumentPickerViewController(forExporting: [url])
-            self?.present(exportVC)
+            self.presentExport(of: url, from: export) { UIDocumentPickerViewController(forExporting: [$0]) }
         }
     }
 
@@ -386,9 +389,13 @@ final class AppRouter: NSObject, ObservableObject {
         guard let manager = manager else { return }
         PrivateDataConfirmation.confirmAccess(to: tr("iosExportPrivateData")) { [weak self] in
             guard let self = self else { return }
-            guard let destinationDir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
-            let destinationURL = destinationDir.appendingPathComponent("wireguard-export.zip")
-            _ = FileManager.deleteFile(at: destinationURL)
+            // Older builds left the archive in Documents, where it stayed and
+            // went into backups.
+            if let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
+                _ = FileManager.deleteFile(at: documents.appendingPathComponent("wireguard-export.zip"))
+            }
+            guard let export = TemporaryExport.make() else { return }
+            let destinationURL = export.directory.appendingPathComponent("wireguard-export.zip")
 
             let count = manager.numberOfTunnels()
             let tunnelConfigurations = (0 ..< count).compactMap { manager.tunnel(at: $0).tunnelConfiguration }
@@ -410,14 +417,36 @@ final class AppRouter: NSObject, ObservableObject {
                                           failoverGroups: failoverGroups,
                                           tunnelInTunnelGroups: tunnelInTunnelGroups,
                                           to: destinationURL) { [weak self] error in
-                if let error = error {
-                    self?.showError(error)
+                guard let self = self else {
+                    export.remove()
                     return
                 }
-                let exportVC = UIDocumentPickerViewController(url: destinationURL, in: .exportToService)
-                self?.present(exportVC)
+                if let error = error {
+                    export.remove()
+                    self.showError(error)
+                    return
+                }
+                self.presentExport(of: destinationURL, from: export) {
+                    UIDocumentPickerViewController(url: $0, in: .exportToService)
+                }
             }
         }
+    }
+
+    /// Presents a picker for a file in `export`, which is deleted once the
+    /// picker is done with it: the file holds private keys in plain text.
+    private func presentExport(of url: URL, from export: TemporaryExport,
+                               makePicker: (URL) -> UIDocumentPickerViewController) {
+        pendingExport?.remove()
+        pendingExport = export
+        let picker = makePicker(url)
+        export.onFinish = { [weak self] in
+            if self?.pendingExport === export {
+                self?.pendingExport = nil
+            }
+        }
+        picker.delegate = export
+        present(picker)
     }
 
     func viewLog() {
@@ -431,6 +460,14 @@ final class AppRouter: NSObject, ObservableObject {
     /// Licence and copyright notices for WGnext and the components it ships.
     func showAcknowledgements() {
         pushOnSettings(AcknowledgementsViewController())
+    }
+
+    /// The server public IP discovery asks. `onChange` runs after a save.
+    func showIPLookupServer(onChange: @escaping () -> Void) {
+        let view = IPLookupServerView(onChange: onChange)
+        let controller = ThemedHostingController(rootView: AnyView(wrap(view)))
+        controller.navigationItem.title = tr("ipLookupServerTitle")
+        pushOnSettings(controller)
     }
 
     /// Hidden settings for testers; see `DebugMenu`.
@@ -479,6 +516,11 @@ final class AppRouter: NSObject, ObservableObject {
         } else {
             push(viewController)
         }
+    }
+
+    /// Pop the top screen of the Settings tab.
+    func popSettings() {
+        (settingsNavigationController ?? masterNavigationController)?.popViewController(animated: true)
     }
 
     /// Push a UIKit screen onto the Settings tab. Only the Settings root uses a
@@ -568,5 +610,55 @@ private struct OptionalStoreEnvironment: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+// MARK: - Temporary export files
+
+/// A private folder in the temporary directory for one export, removed when
+/// the document picker finishes or is cancelled.
+private final class TemporaryExport: NSObject, UIDocumentPickerDelegate {
+    let directory: URL
+    var onFinish: (() -> Void)?
+
+    private init(directory: URL) {
+        self.directory = directory
+    }
+
+    private static let prefix = "export-"
+
+    static func make() -> TemporaryExport? {
+        let temporary = FileManager.default.temporaryDirectory
+        // Folders left behind if the app was killed with a picker open.
+        let leftovers = (try? FileManager.default.contentsOfDirectory(at: temporary, includingPropertiesForKeys: nil)) ?? []
+        for url in leftovers where url.lastPathComponent.hasPrefix(prefix) {
+            try? FileManager.default.removeItem(at: url)
+        }
+        let directory = temporary.appendingPathComponent(prefix + UUID().uuidString, isDirectory: true)
+        do {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false,
+                                                    attributes: [.protectionKey: FileProtectionType.complete])
+        } catch {
+            return nil
+        }
+        return TemporaryExport(directory: directory)
+    }
+
+    func remove() {
+        try? FileManager.default.removeItem(at: directory)
+    }
+
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        finish()
+    }
+
+    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+        finish()
+    }
+
+    private func finish() {
+        remove()
+        onFinish?()
+        onFinish = nil
     }
 }
