@@ -22,8 +22,11 @@ struct SpeedTestNetworkContext {
 /// interface type (Wi-Fi / Cellular / Wired), Wi-Fi SSID (requires the
 /// Access Wi-Fi Info entitlement plus location authorization), cellular
 /// carrier and radio technology (LTE / 5G), and a one-shot reverse-geocoded
-/// location. Everything is optional and the collector always completes,
-/// within `timeout` at the latest.
+/// location. Everything but the interface type is collected only when
+/// `PrivacySettings.recordsSpeedTestContext` is on (off by default, always off
+/// under strict privacy): reverse geocoding sends the coordinates to Apple.
+/// Everything is optional and the collector always completes, within
+/// `timeout` at the latest.
 final class SpeedTestMetadataCollector: NSObject {
 
     private static var activeCollectors = [SpeedTestMetadataCollector]()
@@ -46,10 +49,15 @@ final class SpeedTestMetadataCollector: NSObject {
     }
 
     private func startCollecting(timeout: TimeInterval) {
-        collectCarrierInfo()
         collectPathInfo()
-        collectWifiSSID()
-        collectLocation()
+        // Where the test ran (location, Wi-Fi name, carrier) is recorded only
+        // when the user turned that on, and never under strict privacy. The
+        // interface type is read locally and says nothing about place.
+        if PrivacySettings.recordsSpeedTestContext {
+            collectCarrierInfo()
+            collectWifiSSID()
+            collectLocation()
+        }
 
         group.notify(queue: .main) { [weak self] in
             self?.complete()

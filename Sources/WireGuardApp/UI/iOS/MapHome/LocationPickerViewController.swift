@@ -52,6 +52,10 @@ class LocationPickerViewController: UITableViewController {
         if let clearOptionTitle = clearOptionTitle {
             rows.append(.clear(clearOptionTitle))
         }
+        // Strict privacy hides both: device location ends in a place-name
+        // lookup at Apple, and the map picker loads Apple map tiles for the
+        // area being placed. City search uses the built-in list.
+        guard !PrivacySettings.isStrict else { return rows }
         if offersCurrentLocation {
             rows.append(.currentDevice)
         }

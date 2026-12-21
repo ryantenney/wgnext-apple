@@ -24,6 +24,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
         SpotlightIndexer.indexAppIfNeeded()
         SensitiveExport.removeLeftovers()
+        PrivacySettings.startMonitoring()
 
         // Store builds only; a no-op without the STORE_GATING condition.
         ProEntitlement.shared.start()

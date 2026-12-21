@@ -337,6 +337,7 @@ targets:
       - path: Sources/Shared/VPNStatusData.swift
       - path: Sources/Shared/VPNTrafficData.swift
       - path: Sources/Shared/IPDiscoverySettings.swift
+      - path: Sources/Shared/PrivacySettings.swift
       - path: Sources/Shared/AppearanceStore.swift
       - path: Sources/Shared/DebugLanguage.swift
       - path: Sources/Shared/LanguageRedirect.swift
@@ -507,6 +508,8 @@ targets:
       - path: Sources/WireGuardApp/Store/ProAccess.swift
       - path: Sources/Shared/DebugLanguage.swift
       - path: Sources/Shared/LanguageRedirect.swift
+      - path: Sources/Shared/PrivacySettings.swift
+      - path: Sources/Shared/IPDiscoverySettings.swift
       - path: Sources/WireGuardApp/UI/iOS/SwiftUI/Model/OnboardingFlow.swift
     settings:
       base:

@@ -525,6 +525,14 @@ final class AppRouter: NSObject, ObservableObject {
         pushOnSettings(AcknowledgementsViewController())
     }
 
+    /// The server public IP discovery asks. `onChange` runs after a save.
+    func showIPLookupServer(onChange: @escaping () -> Void) {
+        let view = IPLookupServerView(onChange: onChange)
+        let controller = ThemedHostingController(rootView: AnyView(wrap(view)))
+        controller.navigationItem.title = tr("ipLookupServerTitle")
+        pushOnSettings(controller)
+    }
+
     /// Hidden settings for testers; see `DebugMenu`.
     func showDebugMenu() {
         let controller = ThemedHostingController(rootView: AnyView(wrap(DebugMenuView())))
@@ -571,6 +579,11 @@ final class AppRouter: NSObject, ObservableObject {
         } else {
             push(viewController)
         }
+    }
+
+    /// Pop the top screen of the Settings tab.
+    func popSettings() {
+        (settingsNavigationController ?? masterNavigationController)?.popViewController(animated: true)
     }
 
     /// Push a UIKit screen onto the Settings tab. Only the Settings root uses a

@@ -1279,7 +1279,7 @@
 "onboardingTopicMapHomeTitle" = "Map";
 "onboardingTopicMapHomeSummary" = "Open on the map and place yourself on it";
 "onboardingTopicPrivacyTitle" = "Privacy";
-"onboardingTopicPrivacySummary" = "Session history and public IP lookup";
+"onboardingTopicPrivacyChoicesSummary" = "Strict privacy, session history and public IP lookup";
 
 "onboardingAppearanceTitle" = "Appearance";
 "onboardingAppearanceSubtitle" = "Pick a theme and an accent color. Changes apply as you tap.";
@@ -1303,10 +1303,11 @@
 "onboardingMapHomeSubtitle" = "The map draws your connection from where you are to where your tunnel ends.";
 "onboardingMapHomeAtLaunchDetail" = "Start on the map instead of the tunnels list";
 "onboardingMapHomeLocationDetail" = "Otherwise your position is estimated from the time zone";
+"onboardingMapHomeStrictNote" = "Strict privacy is on, so the map places you by your time zone.";
 "onboardingMapHomeFooter" = "Your location is stored only on this device. Apple’s map service is used to look up place names. Tunnel locations are ones you assign yourself; nothing is looked up from IP addresses.";
 
 "onboardingPrivacyTitle" = "Privacy";
-"onboardingPrivacySubtitle" = "Two features keep or send information. Decide whether you want them.";
+"onboardingPrivacyChoicesSubtitle" = "Choose what WGnext may keep on this device or send to other servers.";
 "onboardingPrivacyHistoryDetail" = "A log of when each tunnel connected, kept on this device";
 "onboardingPrivacyPublicIPDetail" = "Asks icanhazip.com for your address after connecting";
 "onboardingPrivacyFooter" = "WGnext has no accounts and no analytics.";
@@ -1722,3 +1723,25 @@
 "settingsPreSharedKeyReminder180" = "Every 180 days";
 "settingsPreSharedKeyReminder365" = "Every year";
 "settingsPreSharedKeyReminderFooter" = "Tunnel details suggest replacing a preshared key once it’s this old. Replacing keys now and then limits how much recorded traffic a leaked key could expose.";
+
+// Privacy settings (Settings > Privacy and the onboarding privacy page)
+
+"settingsSectionPrivacy" = "Privacy";
+"privacyStrictTitle" = "Strict privacy";
+"privacyStrictDetail" = "Stops every request and record WGnext can do without";
+"privacyStrictManaged" = "Set by your organization";
+"privacyStrictOnFooter" = "Turned off while strict privacy is on: public IP discovery, session history, speed test locations, your current location and the map picker in Map Home, and captive portal checks in failover groups. Your own settings come back when you turn it off. A connected failover group picks up the change the next time it connects. Session history recorded earlier stays until you delete it.";
+"privacyStrictOffFooter" = "Strict privacy turns off public IP discovery, session history, speed test locations, place-name lookups and Apple map tiles in Map Home, and captive portal checks in failover groups, all at once.";
+"privacyIPLookupServer" = "IP lookup server";
+"privacyIPDiscoveryFooter" = "The lookup only goes through the tunnel. If the tunnel doesn’t carry traffic to the lookup server, it fails rather than going out over Wi-Fi or cellular.";
+"privacySpeedTestContextTitle" = "Record where speed tests run";
+"privacySpeedTestContextDetail" = "Location, Wi-Fi name and carrier. Apple’s map service looks up the place name.";
+
+// IP lookup server screen
+
+"ipLookupServerTitle" = "IP Lookup Server";
+"ipLookupServerSave" = "Save";
+"ipLookupServerUseDefault" = "Use icanhazip.com";
+"ipLookupServerInvalid" = "Enter an http or https address, such as https://ip.example.com.";
+"ipLookupServerFooter" = "The server has to reply to a plain GET request with your IP address as text, as icanhazip.com does. It sees your VPN exit address and when you connect. Running your own on the VPN server means nobody else does.";
+

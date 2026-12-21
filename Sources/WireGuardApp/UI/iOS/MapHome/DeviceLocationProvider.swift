@@ -93,6 +93,13 @@ final class DeviceLocationProvider: NSObject {
             self?.finish(.success(EndpointLocation(placemark: placemark, coordinate: coordinate)))
         }
 
+        // Strict privacy: no place-name lookup, which would send the
+        // coordinates to Apple. Callers don't reach here under strict privacy
+        // today; this keeps it that way if one ever does.
+        guard !PrivacySettings.isStrict else {
+            complete(nil)
+            return
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + DeviceLocationProvider.geocodeTimeout) {
             complete(nil)
         }

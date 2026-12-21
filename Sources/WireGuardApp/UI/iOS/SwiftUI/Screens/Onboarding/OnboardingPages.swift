@@ -33,7 +33,7 @@ extension OnboardingTopic {
         case .notifications: return tr("onboardingTopicNotificationsSummary")
         case .failover: return tr("onboardingTopicFailoverSummary")
         case .mapHome: return tr("onboardingTopicMapHomeSummary")
-        case .privacy: return tr("onboardingTopicPrivacySummary")
+        case .privacy: return tr("onboardingTopicPrivacyChoicesSummary")
         }
     }
 }
@@ -331,6 +331,8 @@ struct OnboardingMapHomePage: View {
     @State private var openAtLaunch = MapHomeSettings.isShownAtLaunch
     @State private var useDeviceLocation = EndpointLocationStore.userLocationMode == .deviceLocation
     @State private var locationDenied = false
+    /// Strict privacy keeps the map on the time zone estimate.
+    private let isStrict = PrivacySettings.isStrict
 
     var body: some View {
         OnboardingPage(icon: OnboardingTopic.mapHome.icon,
@@ -348,11 +350,15 @@ struct OnboardingMapHomePage: View {
                 ToggleRow(title: tr("mapHomeUseCurrentLocation"),
                           subtitle: tr("onboardingMapHomeLocationDetail"),
                           isOn: Binding(
-                            get: { useDeviceLocation },
+                            get: { useDeviceLocation && !isStrict },
                             set: { setUseDeviceLocation($0) }),
                           accent: accent)
+                    .disabled(isStrict)
+                    .opacity(isStrict ? 0.5 : 1)
             }
-            if locationDenied {
+            if isStrict {
+                OnboardingFootnote(text: tr("onboardingMapHomeStrictNote"))
+            } else if locationDenied {
                 OnboardingPermissionNote(message: tr("mapHomeLocationDeniedMessage"), accent: accent)
             } else {
                 OnboardingFootnote(text: tr("onboardingMapHomeFooter"))
@@ -391,30 +397,52 @@ struct OnboardingMapHomePage: View {
 struct OnboardingPrivacyPage: View {
     var accent: Color
 
-    @State private var recordSessionHistory = SessionHistoryStore.isRecordingEnabled
-    @State private var discoverPublicIP = IPDiscoverySettings.isEnabled
+    @State private var strictPrivacy = PrivacySettings.isStrict
+    @State private var recordSessionHistory = SessionHistoryStore.isRecordingPreferenceEnabled
+    @State private var discoverPublicIP = IPDiscoverySettings.isPreferenceEnabled
+    @State private var recordSpeedTestContext = PrivacySettings.speedTestContextPreference
+    private let isManaged = PrivacySettings.isManaged
 
     var body: some View {
         OnboardingPage(icon: OnboardingTopic.privacy.icon,
                        title: tr("onboardingPrivacyTitle"),
-                       subtitle: tr("onboardingPrivacySubtitle"),
+                       subtitle: tr("onboardingPrivacyChoicesSubtitle"),
                        accent: accent) {
+            GroupedCard {
+                ToggleRow(title: tr("privacyStrictTitle"),
+                          subtitle: isManaged ? tr("privacyStrictManaged") : tr("privacyStrictDetail"),
+                          isOn: Binding(
+                            get: { strictPrivacy },
+                            set: { strictPrivacy = $0; PrivacySettings.isStrictPreferenceEnabled = $0 }),
+                          accent: accent)
+                    .disabled(isManaged)
+            }
+            .padding(.bottom, 12)
             GroupedCard {
                 ToggleRow(title: tr("settingsSessionHistoryRecording"),
                           subtitle: tr("onboardingPrivacyHistoryDetail"),
                           isOn: Binding(
-                            get: { recordSessionHistory },
-                            set: { recordSessionHistory = $0; SessionHistoryStore.isRecordingEnabled = $0 }),
+                            get: { recordSessionHistory && !strictPrivacy },
+                            set: { recordSessionHistory = $0; SessionHistoryStore.isRecordingPreferenceEnabled = $0 }),
                           accent: accent)
                 RowDivider()
                 ToggleRow(title: tr("settingsViewDiscoverPublicIP"),
                           subtitle: tr("onboardingPrivacyPublicIPDetail"),
                           isOn: Binding(
-                            get: { discoverPublicIP },
-                            set: { discoverPublicIP = $0; IPDiscoverySettings.isEnabled = $0 }),
+                            get: { discoverPublicIP && !strictPrivacy },
+                            set: { discoverPublicIP = $0; IPDiscoverySettings.isPreferenceEnabled = $0 }),
+                          accent: accent)
+                RowDivider()
+                ToggleRow(title: tr("privacySpeedTestContextTitle"),
+                          subtitle: tr("privacySpeedTestContextDetail"),
+                          isOn: Binding(
+                            get: { recordSpeedTestContext && !strictPrivacy },
+                            set: { recordSpeedTestContext = $0; PrivacySettings.speedTestContextPreference = $0 }),
                           accent: accent)
             }
-            OnboardingFootnote(text: tr("onboardingPrivacyFooter"))
+            .disabled(strictPrivacy)
+            .opacity(strictPrivacy ? 0.5 : 1)
+            OnboardingFootnote(text: strictPrivacy ? tr("privacyStrictOnFooter") : tr("onboardingPrivacyFooter"))
         }
     }
 }

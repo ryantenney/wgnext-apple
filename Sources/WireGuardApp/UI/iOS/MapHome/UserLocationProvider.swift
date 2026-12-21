@@ -23,8 +23,15 @@ enum UserLocationProvider {
         let isManualOverride: Bool
     }
 
+    /// The mode in effect: strict privacy (`PrivacySettings`) turns device
+    /// location into the time zone estimate without forgetting the choice.
+    static var effectiveMode: UserLocationMode {
+        let mode = EndpointLocationStore.userLocationMode
+        return mode == .deviceLocation && PrivacySettings.isStrict ? .timeZone : mode
+    }
+
     static func current() -> ApproximateLocation {
-        switch EndpointLocationStore.userLocationMode {
+        switch effectiveMode {
         case .manual:
             if let override = EndpointLocationStore.userLocationOverride {
                 return location(from: override)
@@ -47,7 +54,7 @@ enum UserLocationProvider {
     /// is nothing to do); observers of
     /// `EndpointLocationStore.locationsDidChangeNotification` also fire.
     static func refreshDeviceLocationIfNeeded(completion: (() -> Void)? = nil) {
-        guard EndpointLocationStore.userLocationMode == .deviceLocation else {
+        guard effectiveMode == .deviceLocation else {
             completion?()
             return
         }
@@ -69,7 +76,7 @@ enum UserLocationProvider {
 
     /// Label for the current mode, for settings rows.
     static var modeDescription: String {
-        switch EndpointLocationStore.userLocationMode {
+        switch effectiveMode {
         case .timeZone:
             return tr("mapHomeAutomaticTimeZone")
         case .deviceLocation:
